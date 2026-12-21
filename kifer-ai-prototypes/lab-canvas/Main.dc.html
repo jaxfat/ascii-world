@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kifer.ai home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03050c}
+a{color:#5ae6ff}a:hover{color:#ffd36b}
+.nav a{color:#a8b1cf;text-decoration:none}.nav a:hover{color:#5ae6ff}
+@keyframes blink{50%{opacity:0}}
+.cur{animation:blink 1.1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.cur{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #03050c; color: #eef2ff; font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 16px; line-height: 1.55">
+
+<header style="border-bottom: 1px solid rgba(90,230,255,.18)">
+<div class="nav" style="max-width: 1200px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between">
+<a href="#top" style="font-weight: 700; font-size: 20px; color: #eef2ff; text-decoration: none">kifer<span style="color: {{accent}}">.ai</span><span class="cur" style="color: {{accent}}">_</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px">
+<a href="#lab">/lab</a><a href="#world">/ascii-world</a><a href="#log">/log</a><a href="#about">/about</a>
+</nav>
+</div>
+</header>
+
+<section id="top" style="position: relative; height: 600px; overflow: hidden; border-bottom: 1px solid rgba(90,230,255,.18)">
+<canvas ref="{{setCv}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<div style="position: relative; max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; align-items: center">
+<div style="max-width: 560px; padding: 32px; background: rgba(3,5,12,.78); border: 1px solid rgba(90,230,255,.35); border-radius: 10px">
+<p style="margin: 0 0 12px; font-size: 13px; color: #7dffb0">&gt; world.boot() · rendering in live ASCII</p>
+<h1 style="margin: 0; font-size: 64px; line-height: 1.02; font-weight: 700; letter-spacing: -1px">kifer<span style="color: {{accent}}">.ai</span></h1>
+<p style="margin: 16px 0 0; font-size: 18px; color: #c9d0e8">A retro lab for AI experiments, and a portfolio of what came out of them. Everything here is drawn in characters.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px">
+<a href="#lab" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 8px; background: {{accent}}; color: #001820; font-weight: 700; text-decoration: none">Enter the lab</a>
+<a href="#world" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 8px; border: 1px solid #a8b1cf; color: #eef2ff; text-decoration: none">See ASCII world</a>
+<button onClick="{{toggle}}" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid rgba(90,230,255,.35); background: transparent; color: #a8b1cf; font: inherit; font-size: 14px; cursor: pointer">{{skyLabel}}</button>
+</div>
+</div>
+</div>
+</section>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+
+<section id="world" style="padding: 96px 0 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[01] FEATURED</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">ASCII world</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; margin-top: 32px">
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 18px; color: #c9d0e8">A playable 3D world drawn entirely in ASCII, built version by version with Claude. It grew from a fly-over landscape into a planet you can explore with friends.</p>
+<p style="margin: 0; color: #a8b1cf">A huge futuristic Metropolis at the centre, psychedelic crystal and fungus lands, a hollow earth with its own sun, night creatures, flying cars, portals, and online play for everyone who has it open.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+<a href="https://claude.ai/artifact/JMrXSefUfnSqz6fdogoVoS" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 8px; background: #ff5fa2; color: #1a0010; font-weight: 700; text-decoration: none">Play it</a>
+<a href="#log" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 8px; border: 1px solid #a8b1cf; color: #eef2ff; text-decoration: none">Version log</a>
+</div>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="padding: 18px; border: 1px solid rgba(90,230,255,.25); border-radius: 10px; background: rgba(90,230,255,.04)">
+<div style="font-size: 26px; font-weight: 700; color: {{s.color}}">{{s.value}}</div>
+<div style="font-size: 13px; color: #a8b1cf">{{s.label}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="lab" style="padding: 96px 0 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[02] THE LAB</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">Experiments</h2>
+<p style="margin: 12px 0 0; max-width: 640px; color: #a8b1cf">Small things built to find out what is possible. Each slot is a cartridge: plug one in.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 32px">
+<a href="#world" style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid {{accent}}; border-radius: 10px; text-decoration: none; color: #eef2ff; background: rgba(90,230,255,.06)">
+<pre aria-hidden="true" style="margin: 0; font: inherit; font-size: 12px; line-height: 1.25; color: #7dffb0">   /\    .-.   ~~~
+  /##\  (@@@)  ~~~
+ /####\  '|'  ~~~~</pre>
+<span style="font-size: 12px; color: #ffd36b">SLOT 01 · LIVE</span>
+<span style="font-size: 20px; font-weight: 700">ASCII world</span>
+<span style="font-size: 14px; color: #a8b1cf">A 3D world in characters: voxel terrain, a city, a hollow earth, multiplayer.</span>
+</a>
+<sc-for list="{{slots}}" as="e" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px dashed rgba(168,177,207,.45); border-radius: 10px">
+<pre aria-hidden="true" style="margin: 0; font: inherit; font-size: 12px; line-height: 1.25; color: #3d4566">+-------------+
+|   . . . .   |
++-------------+</pre>
+<span style="font-size: 12px; color: #a8b1cf">SLOT {{e.n}} · EMPTY</span>
+<span style="font-size: 20px; font-weight: 700">[EXPERIMENT TITLE]</span>
+<span style="font-size: 14px; color: #a8b1cf">[One line on what it explores]</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="log" style="padding: 96px 0 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[03] VERSION LOG</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">How ASCII world grew</h2>
+<ol style="list-style: none; margin: 32px 0 0; padding: 0; border-left: 1px solid rgba(90,230,255,.35)">
+<sc-for list="{{log}}" as="v" hint-placeholder-count="7">
+<li style="position: relative; padding: 0 0 26px 28px">
+<span aria-hidden="true" style="position: absolute; left: -6px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: {{v.color}}"></span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline">
+<span style="font-weight: 700; color: {{v.color}}">{{v.ver}}</span>
+<span style="font-size: 18px; font-weight: 700">{{v.title}}</span>
+</div>
+<p style="margin: 4px 0 0; color: #a8b1cf">{{v.text}}</p>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section id="about" style="padding: 72px 0 96px; display: flex; flex-wrap: wrap; gap: 32px">
+<div style="flex: 999 1 460px; min-width: 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[04] ABOUT</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">Who runs the lab</h2>
+<p style="margin: 16px 0 0; font-size: 18px; color: #c9d0e8">[A FEW LINES ABOUT YOU: what you build, why retro, what you are exploring with AI]</p>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; padding: 24px; border: 1px solid rgba(90,230,255,.25); border-radius: 10px">
+<p style="margin: 0; font-size: 13px; color: #7dffb0">&gt; contact --open</p>
+<p style="margin: 12px 0 0; font-size: 18px; font-weight: 700">Say hello</p>
+<p style="margin: 6px 0 0; color: #a8b1cf">[YOUR EMAIL OR CONTACT LINK]</p>
+</div>
+</section>
+
+</main>
+
+<footer style="border-top: 1px solid rgba(90,230,255,.18)">
+<pre aria-hidden="true" style="margin: 0; padding: 18px 0 0; text-align: center; font: inherit; font-size: 12px; line-height: 1.2; color: #2a6a5a; overflow: hidden">.  ^    .-.     /\      ~~~~      /\/\      .-.   ^   .
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</pre>
+<p style="margin: 0; padding: 12px 32px 28px; text-align: center; font-size: 13px; color: #a8b1cf">kifer.ai · experiments in characters</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5ae6ff","options":["#5ae6ff","#ff5fa2","#ffd36b","#7dffb0"]},"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(p){
+    super(p);
+    this.state={night:false};
+    this.cv=null;
+    this.setCv=el=>{this.cv=el;if(el)this.start()};
+    this.toggle=()=>this.setState({night:!this.state.night},()=>this.draw(this.t||0,true));
+  }
+  // a small heightmap of value noise, wrapping at 256
+  build(){
+    if(this.H)return;
+    const N=256,H=new Float32Array(N*N);
+    const hs=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+    const vn=(x,y,p)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+      const a=hs(((xi%p)+p)%p,((yi%p)+p)%p),b=hs(((xi+1)%p+p)%p,((yi%p)+p)%p),c=hs(((xi%p)+p)%p,((yi+1)%p+p)%p),d=hs(((xi+1)%p+p)%p,((yi+1)%p+p)%p);
+      return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,amp=.5,f=1/64,p=4;for(let o=0;o<6;o++){s+=amp*vn(x*f,y*f,p);amp*=.5;f*=2;p*=2}H[y*N+x]=s}
+    let mn=1,mx=0;for(const v of H){if(v<mn)mn=v;if(v>mx)mx=v}
+    for(let i=0;i<H.length;i++)H[i]=Math.pow((H[i]-mn)/(mx-mn),1.4);
+    this.H=H;this.N=N;
+  }
+  start(){
+    this.build();
+    if(this.running)return;this.running=true;
+    this.mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMq=()=>this.loop();this.mq.addEventListener('change',this.onMq);
+    this.onRs=()=>this.draw(this.t||0,true);window.addEventListener('resize',this.onRs);
+    this.loop();
+  }
+  loop(){
+    cancelAnimationFrame(this.raf);
+    const step=t=>{this.t=t;this.draw(t,false);if(!this.mq.matches)this.raf=requestAnimationFrame(step)};
+    if(this.mq.matches)this.draw(performance.now(),true);else this.raf=requestAnimationFrame(step);
+  }
+  componentWillUnmount(){cancelAnimationFrame(this.raf);if(this.mq)this.mq.removeEventListener('change',this.onMq);window.removeEventListener('resize',this.onRs)}
+  // a voxel-space fly-over, written as characters
+  draw(t,force){
+    const cv=this.cv;if(!cv||!this.H)return;
+    if(!force&&t-(this.last||0)<40)return;this.last=t;
+    const W=cv.clientWidth,Hh=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+    if(!W||!Hh)return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const fs=13;g.font=`500 ${fs}px "IBM Plex Mono", ui-monospace, monospace`;g.textBaseline='top';
+    const cw=g.measureText('M').width,ch=Math.round(fs*1.15),cols=Math.ceil(W/cw),rows=Math.ceil(Hh/ch);
+    const N=this.N,H=this.H,hAt=(x,y)=>H[((y|0)&(N-1))*N+((x|0)&(N-1))],night=this.state.night;
+    const px=(t*.006)%N,py=120+Math.sin(t*.00007)*30,a=.25+Math.sin(t*.00004)*.35,ca=Math.cos(a),sa=Math.sin(a);
+    const camZ=Math.max(hAt(px,py),.3)*60+16,horizon=rows*.38,scale=rows*1.6;
+    const sky=night?[[4,8,24],[30,26,70]]:[[60,120,210],[200,220,240]],fog=night?[20,22,50]:[190,205,230];
+    const CH=new Array(cols*rows).fill(' '),CO=new Array(cols*rows).fill(null),yb=new Int32Array(cols).fill(rows);
+    const mix=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,p[2]+(q[2]-p[2])*k];
+    for(let z=1,dz=.25;z<150;z+=dz,dz*=1.02){
+      const fov=.9,lx=px+z*(ca-sa*fov),ly=py+z*(sa+ca*fov),rx=px+z*(ca+sa*fov),ry=py+z*(sa-ca*fov);
+      const f=Math.min(1,Math.pow(z/150,1.4));
+      for(let c=0;c<cols;c++){
+        if(yb[c]<=0)continue;
+        const u=c/cols,x=lx+(rx-lx)*u,y=ly+(ry-ly)*u,h=hAt(x,y),hw=Math.max(h,.3);
+        let top=Math.floor((camZ-hw*60)/z*scale/60+horizon);if(top>=yb[c])continue;if(top<0)top=0;
+        const sl=hAt(x+1,y)-hAt(x-1,y);let col,gl;
+        if(h<.3){const w=Math.sin(x*.7+y*.4+t*.003);col=night?[30,60,120]:[40,140,200];gl=w>.6?'~':w>-.2?'-':'.'}
+        else if(h<.34){col=[230,210,150];gl='.'}
+        else if(h<.62){col=night?[40,90,60]:[70,170,80];gl=sl>.01?';':sl<-.01?',':'"'}
+        else if(h<.8){col=[150,135,120];gl=sl>.01?'/':sl<-.01?'\\':'^'}
+        else{col=[240,245,255];gl='*'}
+        const lit=Math.max(.35,Math.min(1.25,1+sl*12))*(night?.55:1);
+        col=mix([col[0]*lit,col[1]*lit,col[2]*lit],fog,f*.9);
+        const cs=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;
+        for(let r=top;r<yb[c];r++){CH[r*cols+c]=gl;CO[r*cols+c]=cs}
+        yb[c]=top;
+      }
+    }
+    for(let c=0;c<cols;c++)for(let r=0;r<yb[c];r++){
+      const k=Math.min(1,r/Math.max(1,horizon)),s=mix(sky[0],sky[1],k);
+      let gl=k>.85?'=':k>.6?'-':k>.3?':':'.';
+      if(night&&((c*7919+r*104729)%97)===0){gl='*';CO[r*cols+c]='#eef2ff'}else CO[r*cols+c]=`rgb(${s[0]|0},${s[1]|0},${s[2]|0})`;
+      CH[r*cols+c]=gl;
+    }
+    const sx=Math.floor(cols*.78),sy=Math.floor(horizon*.35);
+    for(let r=-2;r<=2;r++)for(let c=-4;c<=4;c++){const d=Math.hypot(c/2,r);const i=(sy+r)*cols+sx+c;if(d<2.2&&sy+r>=0&&i>=0&&CO[i]&&(sy+r)<yb[sx+c]){CH[i]=d<1.1?'@':'o';CO[i]=night?'#dfe6ff':'#ffe9a8'}}
+    g.fillStyle='#03050c';g.fillRect(0,0,W,Hh);
+    for(let r=0;r<rows;r++){let c=0;while(c<cols){const i=r*cols+c,cs=CO[i];let e=c+1,s=CH[i];while(e<cols&&CO[r*cols+e]===cs){s+=CH[r*cols+e];e++}if(cs){g.fillStyle=cs;g.fillText(s,c*cw,r*ch)}c=e}}
+  }
+  renderVals(){
+    const accent=this.props.accent??'#5ae6ff';
+    return {
+      accent,setCv:this.setCv,toggle:this.toggle,skyLabel:this.state.night?'Daylight':'Night sky',
+      stats:[{value:'5120²',label:'cells in the world',color:'#5ae6ff'},{value:'7',label:'versions so far',color:'#ffd36b'},
+        {value:'2',label:'worlds: surface and hollow earth',color:'#ff5fa2'},{value:'online',label:'multiplayer in the browser',color:'#7dffb0'}],
+      slots:[{n:'02'},{n:'03'},{n:'04'}],
+      log:[
+        {ver:'v1',title:'Fly-over',text:'A 3D landscape drawn entirely in ASCII characters, rendered live in the browser.',color:'#a8b1cf'},
+        {ver:'v2',title:'The game',text:'Twelve shards to find, shades that hunt you at night, and a light staff to fight them.',color:'#a8b1cf'},
+        {ver:'v3',title:'Metropolis',text:'Skyscrapers you can enter, traffic, flying cars, saucers, a rocket and portals.',color:'#a8b1cf'},
+        {ver:'v4',title:'Ideas from other ASCII games',text:'Water reflections, rolling surf, a top-down view, pedestrians, a matter printer and the Words look.',color:'#a8b1cf'},
+        {ver:'v5',title:'A hundred times bigger',text:'A streamed 5120 by 5120 world, psychedelic regions and a hollow earth with its own sun.',color:'#ff5fa2'},
+        {ver:'v6',title:'Online',text:'Everyone who has the page open plays in the same world.',color:'#7dffb0'},
+        {ver:'v7',title:'The great Metropolis',text:'A huge city at the centre: neon towers, an old brick town and suburbs, on ring roads and avenues.',color:'#5ae6ff'}]
+    };
+  }
+}
+</script>
+</body>
+</html>

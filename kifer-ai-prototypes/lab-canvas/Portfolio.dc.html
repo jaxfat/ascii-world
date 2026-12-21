@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kifer.ai portfolio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03050c}
+a{color:#5ae6ff}a:hover{color:#ffd36b}
+.scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);pointer-events:none}
+.glow{text-shadow:0 0 12px rgba(90,230,255,.55)}
+.cmd:hover{background:rgba(90,230,255,.14)!important}
+@keyframes blink{50%{opacity:0}}
+.cur{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.cur{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #03050c; color: #eef2ff; font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 16px; line-height: 1.55">
+
+<header style="position: sticky; top: 0; z-index: 5; background: rgba(3,5,12,.92); border-bottom: 1px solid rgba(90,230,255,.2)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between">
+<a href="#boot" style="text-decoration: none; color: #eef2ff; font-weight: 700; font-size: 18px">KIFER<span style="color: {{accent}}">//</span>OS</a>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px">
+<a href="#skills" style="color: #a8b1cf; text-decoration: none">01 skills</a>
+<a href="#work" style="color: #a8b1cf; text-decoration: none">02 work</a>
+<a href="#process" style="color: #a8b1cf; text-decoration: none">03 process</a>
+<a href="#contact" style="color: #a8b1cf; text-decoration: none">04 contact</a>
+</nav>
+<span style="font-size: 13px; color: #7dffb0">● SYSTEM ONLINE</span>
+</div>
+</header>
+
+<section id="boot" style="position: relative; height: 680px; overflow: hidden; border-bottom: 1px solid rgba(90,230,255,.2)">
+<canvas ref="{{setCv}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<div class="scan" style="position: absolute; inset: 0"></div>
+<div style="position: relative; max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; align-items: center">
+<div style="width: 100%; max-width: 620px; background: rgba(3,5,12,.86); border: 1px solid {{accent}}; border-radius: 6px; box-shadow: 0 0 40px rgba(90,230,255,.18)">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid rgba(90,230,255,.3); font-size: 12px; color: #a8b1cf">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #ff5fa2"></span>
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #ffd36b"></span>
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7dffb0"></span>
+<span style="margin-left: 8px">kifer@metropolis: ~</span>
+</div>
+<div style="padding: 24px 28px 28px">
+<p style="margin: 0; font-size: 13px; color: #7dffb0; white-space: pre-line">&gt; boot kifer.ai --mode=retro-future
+[ok] neural link established
+[ok] ascii renderer online</p>
+<h1 class="glow" style="margin: 18px 0 0; font-size: 72px; line-height: 1; font-weight: 700; letter-spacing: -2px">kifer<span style="color: {{accent}}">.ai</span></h1>
+<p style="margin: 14px 0 0; font-size: 20px; color: #ffd36b">Building the future with AI, one character at a time.</p>
+<p style="margin: 10px 0 0; color: #c9d0e8">A portfolio of things made with AI: games, worlds, tools and experiments, rendered in a retro-futuristic style.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px">
+<a href="#work" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 4px; background: {{accent}}; color: #001820; font-weight: 700; text-decoration: none">View work</a>
+<a href="#console" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 4px; border: 1px solid #a8b1cf; color: #eef2ff; text-decoration: none">Open console<span class="cur" style="color: {{accent}}">_</span></a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+
+<section id="console" style="padding: 80px 0 0">
+<div style="border: 1px solid rgba(90,230,255,.35); border-radius: 6px; background: #060a16">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid rgba(90,230,255,.2)">
+<sc-for list="{{cmds}}" as="c" hint-placeholder-count="4">
+<button class="cmd" onClick="{{c.run}}" style="min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: #eef2ff; font: inherit; font-size: 14px; cursor: pointer">&gt; {{c.name}}</button>
+</sc-for>
+</div>
+<div aria-live="polite" style="padding: 20px 22px; min-height: 140px">
+<p style="margin: 0; color: #7dffb0">kifer@metropolis:~$ {{cmdName}}</p>
+<p style="margin: 8px 0 0; color: #c9d0e8; white-space: pre-line">{{cmdOut}}</p>
+</div>
+</div>
+</section>
+
+<section id="skills" style="padding: 96px 0 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[01] LOADED MODULES</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">AI skills</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 28px">
+<sc-for list="{{skills}}" as="s" hint-placeholder-count="8">
+<div style="padding: 20px; border: 1px solid rgba(90,230,255,.22); border-radius: 6px; background: rgba(90,230,255,.03); display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px"><span style="color: {{s.color}}">MOD.{{s.n}}</span><span style="color: {{s.stColor}}">{{s.status}}</span></div>
+<span style="font-size: 18px; font-weight: 700">{{s.name}}</span>
+<span style="font-size: 14px; color: #a8b1cf">{{s.text}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="work" style="padding: 96px 0 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[02] SELECTED WORK</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">Projects</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 28px; padding: 28px; border: 1px solid #ff5fa2; border-radius: 6px; background: rgba(255,95,162,.05)">
+<pre aria-hidden="true" style="flex: 1 1 300px; min-width: 0; margin: 0; font: inherit; font-size: 13px; line-height: 1.2; color: #5ae6ff; overflow: hidden">       !        |#|
+  _   |#|  ___  |#|   /\
+ |#|  |#|_|###| |#|  /##\
+ |#|##|#|#|###|#|#|_|####|
+=|#|##|#|#|###|#|#|#|####|=
+ <=o=>      ~~~   .-.  ^^^</pre>
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; color: #ff5fa2">FEATURED · LIVE · MULTIPLAYER</span>
+<h3 style="margin: 0; font-size: 30px">ASCII world</h3>
+<p style="margin: 0; color: #c9d0e8">A playable 3D world drawn entirely in characters, built with Claude across seven versions: a 5120² streamed planet, a futuristic Metropolis, psychedelic lands, a hollow earth, and online play for everyone who visits.</p>
+<p style="margin: 0; font-size: 14px; color: #a8b1cf">Canvas voxel renderer · procedural generation · Cloudflare Workers + Durable Objects relay</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+<a href="https://ascii-world.kifer-ai.workers.dev/" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 4px; background: #ff5fa2; color: #1a0010; font-weight: 700; text-decoration: none">Play online</a>
+<a href="#process" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 4px; border: 1px solid #a8b1cf; color: #eef2ff; text-decoration: none">How it was built</a>
+</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px">
+<sc-for list="{{slots}}" as="p" hint-placeholder-count="2">
+<div style="padding: 22px; border: 1px dashed rgba(168,177,207,.45); border-radius: 6px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #a8b1cf">PROJECT {{p.n}} · AWAITING UPLOAD</span>
+<span style="font-size: 20px; font-weight: 700">[PROJECT TITLE]</span>
+<span style="font-size: 14px; color: #a8b1cf">[What it does, and the AI skills it shows]</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="process" style="padding: 96px 0 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[03] PROCESS</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">How I build with AI</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 28px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<div style="padding: 20px; border-top: 2px solid {{s.color}}; background: rgba(255,255,255,.02)">
+<span style="font-size: 32px; font-weight: 700; color: {{s.color}}">{{s.n}}</span>
+<p style="margin: 6px 0 0; font-size: 18px; font-weight: 700">{{s.title}}</p>
+<p style="margin: 6px 0 0; font-size: 14px; color: #a8b1cf">{{s.text}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="contact" style="padding: 96px 0 104px">
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between; padding: 36px; border: 1px solid {{accent}}; border-radius: 6px">
+<div style="flex: 999 1 420px; min-width: 0">
+<p style="margin: 0; font-size: 13px; color: #ffd36b">[04] OPEN CHANNEL</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">Let's build something strange.</h2>
+<p style="margin: 12px 0 0; color: #a8b1cf">[A LINE ON WHAT YOU ARE OPEN TO: commissions, collaborations, jobs]</p>
+</div>
+<a href="#contact" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; border-radius: 4px; background: {{accent}}; color: #001820; font-weight: 700; text-decoration: none">[YOUR EMAIL]</a>
+</div>
+</section>
+</main>
+
+<footer style="border-top: 1px solid rgba(90,230,255,.2); padding: 18px 32px 26px; text-align: center; font-size: 13px; color: #a8b1cf">KIFER//OS · rendered in characters · <span style="color: #7dffb0">all systems nominal</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5ae6ff","options":["#5ae6ff","#ff5fa2","#ffd36b","#7dffb0"]},"$preview":{"width":1440,"height":3900}}'>
+class Component extends DCLogic {
+  constructor(p){
+    super(p);
+    this.state={cmd:'whoami'};
+    this.cv=null;
+    this.setCv=el=>{this.cv=el;if(el)this.start()};
+  }
+  // a skyline of neon towers, stars and flying cars, all in characters
+  build(){
+    if(this.B)return;
+    const r=(i,s)=>{let h=Math.imul(i,374761393)+Math.imul(s,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+    const B=[];
+    for(let L=0;L<3;L++){let x=-4;let i=0;while(x<400){const w=4+Math.floor(r(i,L*7+1)*(L===2?9:7));const t=L===0?.25:L===1?.45:.7;
+      const h=Math.floor((6+r(i,L*7+2)*22)*t*(1+.9*Math.exp(-Math.pow((x-200)/70,2))));
+      B.push({L,x,w,h,hue:Math.floor(r(i,L*7+3)*4),sp:r(i,L*7+4)<.3,seed:i*31+L});x+=w+Math.floor(r(i,L*7+5)*3);i++}}
+    this.B=B;this.r=r;
+  }
+  start(){
+    this.build();if(this.running)return;this.running=true;
+    this.mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMq=()=>this.loop();this.mq.addEventListener('change',this.onMq);
+    this.onRs=()=>this.draw(this.t||0,true);window.addEventListener('resize',this.onRs);
+    this.loop();
+  }
+  loop(){
+    cancelAnimationFrame(this.raf);
+    const step=t=>{this.t=t;this.draw(t,false);if(!this.mq.matches)this.raf=requestAnimationFrame(step)};
+    if(this.mq.matches)this.draw(4000,true);else this.raf=requestAnimationFrame(step);
+  }
+  componentWillUnmount(){cancelAnimationFrame(this.raf);if(this.mq)this.mq.removeEventListener('change',this.onMq);window.removeEventListener('resize',this.onRs)}
+  draw(t,force){
+    const cv=this.cv;if(!cv||!this.B)return;
+    if(!force&&t-(this.last||0)<70)return;this.last=t;
+    const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!W||!H)return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const fs=13;g.font='500 '+fs+'px "IBM Plex Mono", ui-monospace, monospace';g.textBaseline='top';
+    const cw=g.measureText('M').width,ch=Math.round(fs*1.2),cols=Math.ceil(W/cw),rows=Math.ceil(H/ch),r=this.r;
+    const CH=new Array(cols*rows).fill(' '),CO=new Array(cols*rows).fill('#0a1022');
+    const put=(c,rr,s,col)=>{if(c>=0&&c<cols&&rr>=0&&rr<rows){CH[rr*cols+c]=s;CO[rr*cols+c]=col}};
+    const tick=Math.floor(t/400),ground=rows-3,off=Math.floor((cols-400)/2);
+    for(let i=0;i<cols*rows;i+=1){const c=i%cols,rr=(i/cols)|0;if(rr<ground&&r(c,rr)<.012)put(c,rr,r(c,rr+tick%7)<.15?'*':'.',r(c,rr)<.004?'#ffd36b':'#3d4a78')}
+    const NE=[['#5ae6ff','#1f5f75'],['#ff5fa2','#6e2650'],['#ffd36b','#6d5a2a'],['#7dffb0','#2a6a4c']];
+    for(const b of this.B){
+      const dim=b.L===0?.35:b.L===1?.6:1,top=ground-b.h,x0=b.x+off,[nc,wc]=NE[b.hue];
+      const wall=b.L===0?'#1a2140':b.L===1?'#263058':'#334075';
+      for(let rr=Math.max(0,top);rr<ground;rr++)for(let c=x0;c<x0+b.w;c++){
+        const edge=c===x0||c===x0+b.w-1;let s=edge?'|':' ',col=wall;
+        if(!edge&&(rr-top)%2===1&&(c-x0)%2===1){const lit=r(b.seed*97+rr,c+Math.floor(tick/(3+b.seed%5)))>.45;s=lit?'#':'.';col=lit?(b.L===2?nc:wc):'#1a2140'}
+        if(b.L===2&&rr===top+2&&!edge&&b.hue!==2){s='=';col=nc}
+        put(c,rr,s,col);
+      }
+      for(let c=x0;c<x0+b.w;c++)put(c,top-1,'_',wall);
+      if(b.sp){const m=x0+(b.w>>1);for(let k=2;k<5+b.L*2;k++)put(m,top-k,'|',wall);put(m,top-5-b.L*2,(tick+b.seed)%4<2?'*':'.','#ff3b3b')}
+    }
+    for(let c=0;c<cols;c++){put(c,ground,'=','#2a3560');put(c,ground+1,(c+tick)%6===0?'-':' ','#ffd36b');put(c,ground+2,'=','#2a3560')}
+    for(let k=0;k<6;k++){const sp=1+(k%3),row=Math.floor(rows*(.12+k*.11)),dir=k%2?1:-1;let c=Math.floor(((t/1000)*sp*6*dir+k*53)%(cols+12));if(c<0)c+=cols+12;
+      const car=dir>0?'<=o=>':'<=o=>';for(let j=0;j<car.length;j++)put(c-6+j,row,car[j],k%2?'#ffd36b':'#5ae6ff');put(c-7+(dir>0?0:6),row,dir>0?'~':' ','#ff5fa2')}
+    g.fillStyle='#03050c';g.fillRect(0,0,W,H);
+    for(let rr=0;rr<rows;rr++){let c=0;while(c<cols){const i=rr*cols+c,cs=CO[i];let e=c+1,s=CH[i];while(e<cols&&CO[rr*cols+e]===cs){s+=CH[rr*cols+e];e++}g.fillStyle=cs;g.fillText(s,c*cw,rr*ch);c=e}}
+  }
+  renderVals(){
+    const accent=this.props.accent??'#5ae6ff';
+    const OUT={
+      whoami:'kifer: builder of retro-futuristic things with AI.\n[A SENTENCE OR TWO ABOUT YOU]',
+      skills:'Loaded: AI pair-building, real-time 3D in the browser, procedural worlds,\nmultiplayer on the edge, iterative prompt design, design prototyping.',
+      projects:'ascii-world ........ live, multiplayer, v7.0\n[project 02] ....... awaiting upload\n[project 03] ....... awaiting upload',
+      contact:'Open channel: [YOUR EMAIL]\nResponse time: [YOUR RESPONSE TIME]'};
+    const cur=this.state.cmd;
+    const cmds=['whoami','skills','projects','contact'].map(n=>({name:n,run:()=>this.setState({cmd:n}),
+      border:n===cur?accent:'rgba(168,177,207,.4)',bg:n===cur?'rgba(90,230,255,.12)':'transparent'}));
+    const C=['#5ae6ff','#ff5fa2','#ffd36b','#7dffb0'];
+    const sk=[['AI pair-building','Shipping software in conversation with Claude, version by version.'],
+      ['Real-time 3D in the browser','A voxel-space renderer that draws a world in characters on a canvas.'],
+      ['Procedural worlds','Noise-driven terrain, cities and regions streamed in as you travel.'],
+      ['Multiplayer on the edge','A live relay on Cloudflare Workers and Durable Objects.'],
+      ['Iterative prompt design','Turning loose ideas into precise briefs, then play-testing every build.'],
+      ['Design prototyping','Interactive site and app prototypes, like this one.'],
+      ['[YOUR SKILL]','[One line on what you can do with it]'],['[YOUR SKILL]','[One line on what you can do with it]']];
+    return {
+      accent,setCv:this.setCv,cmds,cmdName:cur,cmdOut:OUT[cur],
+      skills:sk.map((s,i)=>({n:String(i+1).padStart(2,'0'),name:s[0],text:s[1],color:C[i%4],
+        status:s[0].startsWith('[')?'EMPTY SLOT':'ACTIVE',stColor:s[0].startsWith('[')?'#a8b1cf':'#7dffb0'})),
+      slots:[{n:'02'},{n:'03'}],
+      steps:[{n:'01',title:'Imagine',text:'Start with a feeling or a reference: a world made of characters, a city that glows at night.',color:'#5ae6ff'},
+        {n:'02',title:'Brief',text:'Describe it to the AI in plain words, then sharpen the brief as the shape appears.',color:'#ff5fa2'},
+        {n:'03',title:'Play-test',text:'Run every version, find what feels wrong, and feed that straight back in.',color:'#ffd36b'},
+        {n:'04',title:'Ship',text:'Put it online, keep each version, and push the next idea further.',color:'#7dffb0'}]
+    };
+  }
+}
+</script>
+</body>
+</html>

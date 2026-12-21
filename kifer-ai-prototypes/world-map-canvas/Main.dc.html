@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kifer.ai world map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03050c}
+a{color:#5ae6ff}a:hover{color:#ffd36b}
+.loc:hover .lab,.loc:focus-visible .lab{background:#5ae6ff;color:#001820}
+@keyframes blink{50%{opacity:.15}}
+.blink{animation:blink 1.2s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.blink{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #03050c; color: #eef2ff; font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 16px; line-height: 1.55">
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 56px 32px 24px; text-align: center">
+<p style="margin: 0; font-size: 13px; letter-spacing: 4px; color: #ff5fa2">A PORTFOLIO YOU CAN EXPLORE</p>
+<h1 style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0)">kifer.ai</h1>
+<pre aria-hidden="true" style="display: inline-block; max-width: 100%; margin: 18px 0 0; font: inherit; font-weight: 700; font-size: clamp(6px, 1.55vw, 20px); line-height: 1.05; color: {{accent}}; text-shadow: 0 0 14px rgba(90,230,255,.5); text-align: left; overflow: hidden">{{banner}}</pre>
+<p style="margin: 22px auto 0; max-width: 640px; font-size: 18px; color: #c9d0e8">An island of AI experiments, drawn entirely in characters. Pick a landmark on the map to travel there.</p>
+<a href="#map" style="display: inline-flex; align-items: center; min-height: 48px; margin-top: 26px; padding: 0 28px; border: 2px solid #ffd36b; border-radius: 4px; color: #ffd36b; font-weight: 700; letter-spacing: 3px; text-decoration: none"><span class="blink">PRESS START</span></a>
+</section>
+
+<section id="map" style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 0">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 10px 16px; border: 1px solid rgba(90,230,255,.3); border-bottom: 0; border-radius: 6px 6px 0 0; background: #060a16; font-size: 13px">
+<span style="color: #a8b1cf">LOCATION <b style="color: #eef2ff">{{here.name}}</b></span>
+<span style="color: #a8b1cf">VISITED <b style="color: #eef2ff">{{visited}} / 5</b></span>
+<span style="color: #a8b1cf">QUESTS DONE <b style="color: #7dffb0">1</b></span>
+<span style="margin-left: auto; color: #7dffb0">● WORLD ONLINE</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; border: 1px solid rgba(90,230,255,.3); border-radius: 0 0 6px 6px; overflow: hidden">
+<div style="flex: 999 1 560px; min-width: 0; position: relative; aspect-ratio: 16 / 11; background: #03050c">
+<canvas ref="{{setCv}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<sc-for list="{{locs}}" as="l" hint-placeholder-count="5">
+<button class="loc" onClick="{{l.go}}" aria-label="Travel to {{l.name}}" aria-pressed="{{l.on}}" style="position: absolute; left: {{l.x}}%; top: {{l.y}}%; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span aria-hidden="true" style="font-size: 20px; font-weight: 700; color: {{l.color}}">{{l.glyph}}</span>
+<span class="lab" style="padding: 1px 6px; border: 1px solid {{l.color}}; border-radius: 3px; background: {{l.labBg}}; color: {{l.labFg}}; font-size: 12px; white-space: nowrap">{{l.name}}</span>
+</button>
+</sc-for>
+</div>
+<div aria-live="polite" style="flex: 1 1 340px; min-width: 0; padding: 26px 26px 28px; border-left: 1px solid rgba(90,230,255,.3); background: #060a16; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; letter-spacing: 2px; color: {{here.color}}">{{here.kicker}}</span>
+<h2 style="margin: 0; font-size: 30px; line-height: 1.1">{{here.name}}</h2>
+<p style="margin: 0; color: #c9d0e8">{{here.text}}</p>
+<ul style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{here.items}}" as="it" hint-placeholder-count="3">
+<li style="display: flex; gap: 10px; font-size: 14px"><span aria-hidden="true" style="color: {{here.color}}">&gt;</span><span style="color: #eef2ff">{{it}}</span></li>
+</sc-for>
+</ul>
+<sc-if value="{{here.hasLink}}" hint-placeholder-val="{{ false }}">
+<a href="{{here.href}}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 20px; border-radius: 4px; background: {{here.color}}; color: #03050c; font-weight: 700; text-decoration: none">{{here.cta}}</a>
+</sc-if>
+<p style="margin: auto 0 0; padding-top: 14px; font-size: 12px; color: #a8b1cf">Tip: pick another landmark on the map to travel.</p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 88px 32px 0">
+<p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #ffd36b">QUEST LOG</p>
+<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">Work, as quests</h2>
+<ol style="margin: 28px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 18px 20px; border: 1px solid #7dffb0; border-radius: 6px; background: rgba(125,255,176,.05)">
+<span style="font-weight: 700; color: #7dffb0">[x] COMPLETE</span>
+<span style="flex: 1 1 320px; min-width: 0"><b>ASCII world</b> <span style="color: #a8b1cf">· seven versions, from a fly-over to a multiplayer planet</span></span>
+<a href="https://ascii-world.kifer-ai.workers.dev/" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 4px; background: #7dffb0; color: #03140a; font-weight: 700; text-decoration: none">Play online</a>
+</li>
+<sc-for list="{{quests}}" as="q" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 18px 20px; border: 1px dashed rgba(168,177,207,.45); border-radius: 6px">
+<span style="font-weight: 700; color: #a8b1cf">[ ] NEW QUEST</span>
+<span style="flex: 1 1 320px; min-width: 0"><b>[PROJECT TITLE]</b> <span style="color: #a8b1cf">· [one line on what it shows]</span></span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<footer style="max-width: 1200px; margin: 0 auto; padding: 88px 32px 40px; text-align: center">
+<pre aria-hidden="true" style="margin: 0; font: inherit; font-size: 13px; line-height: 1.2; color: #2a6a8a; overflow: hidden">~ ~~ ~~~ ~~  ~~~ ~ ~~   ~~~~  ~ ~~~ ~~ ~  ~~~ ~~ ~</pre>
+<p style="margin: 12px 0 0; font-size: 13px; color: #a8b1cf">kifer.ai · an island of AI experiments · [YOUR EMAIL]</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5ae6ff","options":["#5ae6ff","#ff5fa2","#ffd36b","#7dffb0"]},"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  constructor(p){
+    super(p);
+    this.state={sel:0,seen:{0:true}};
+    this.cv=null;this.trav={from:0,to:0,t0:0};
+    this.setCv=el=>{this.cv=el;if(el)this.start()};
+  }
+  LOCS(){return [
+    {id:0,name:'The Spire',glyph:'A',x:50,y:44,color:'#5ae6ff',kicker:'ABOUT · THE HEART OF THE ISLAND',
+      text:'Home of kifer: [A FEW LINES ABOUT YOU, what you build and why retro-futuristic].',
+      items:['Builds with AI, version by version','Loves worlds made of characters','[WHERE YOU ARE BASED]']},
+    {id:1,name:'Skill Foundry',glyph:'#',x:26,y:30,color:'#ffd36b',kicker:'SKILLS · FORGED HERE',
+      text:'What gets made in the foundry, each skill proven by something you can play.',
+      items:['Building software with Claude','Real-time 3D in the browser','Procedural worlds and streaming','Multiplayer on Cloudflare Workers','[YOUR SKILL]']},
+    {id:2,name:'Project Harbor',glyph:'&',x:74,y:70,color:'#ff5fa2',kicker:'WORK · SHIPS IN PORT',
+      text:'Finished voyages. The flagship is ASCII world, a multiplayer planet drawn in text.',
+      items:['ASCII world: live, multiplayer, v7','[PROJECT 02]','[PROJECT 03]'],href:'https://ascii-world.kifer-ai.workers.dev/',cta:'Board ASCII world'},
+    {id:3,name:'Hollow Lab',glyph:'n',x:27,y:72,color:'#7dffb0',kicker:'EXPERIMENTS · BELOW GROUND',
+      text:'Half-finished ideas and strange tests live down here. Some of them come back up as projects.',
+      items:['[EXPERIMENT 01]','[EXPERIMENT 02]','[EXPERIMENT 03]']},
+    {id:4,name:'Signal Tower',glyph:'!',x:76,y:26,color:'#c77dff',kicker:'CONTACT · OPEN CHANNEL',
+      text:'Send a signal. [WHAT YOU ARE OPEN TO: commissions, collaborations, jobs].',
+      items:['[YOUR EMAIL]','[YOUR SOCIAL LINK]'],href:'#map',cta:'Send a signal'}]}
+  go(id){
+    if(id===this.state.sel)return;
+    this.trav={from:this.state.sel,to:id,t0:performance.now()};
+    this.setState({sel:id,seen:{...this.state.seen,[id]:true}});
+    if(this.mq&&this.mq.matches)this.draw(performance.now(),true);
+  }
+  start(){
+    if(this.running)return;this.running=true;
+    const hs=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+    const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+      const a=hs(xi,yi),b=hs(xi+1,yi),c=hs(xi,yi+1),d=hs(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+    this.fbm=(x,y)=>{let s=0,a=.5,f=1;for(let o=0;o<5;o++){s+=a*vn(x*f,y*f);a*=.5;f*=2}return s};this.hs=hs;
+    this.mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMq=()=>this.loop();this.mq.addEventListener('change',this.onMq);
+    this.onRs=()=>this.draw(performance.now(),true);window.addEventListener('resize',this.onRs);
+    this.loop();
+  }
+  loop(){
+    cancelAnimationFrame(this.raf);
+    const step=t=>{this.draw(t,false);if(!this.mq.matches)this.raf=requestAnimationFrame(step)};
+    if(this.mq.matches)this.draw(performance.now(),true);else this.raf=requestAnimationFrame(step);
+  }
+  componentWillUnmount(){cancelAnimationFrame(this.raf);if(this.mq)this.mq.removeEventListener('change',this.onMq);window.removeEventListener('resize',this.onRs)}
+  draw(t,force){
+    const cv=this.cv;if(!cv||!this.fbm)return;
+    if(!force&&t-(this.last||0)<60)return;this.last=t;
+    const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!W||!H)return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const fs=12;g.font='500 '+fs+'px "IBM Plex Mono", ui-monospace, monospace';g.textBaseline='top';
+    const cw=g.measureText('M').width,ch=Math.round(fs*1.15),cols=Math.ceil(W/cw),rows=Math.ceil(H/ch);
+    const L=this.LOCS(),wv=t*.0012,tick=Math.floor(t/500);
+    const segs=L.slice(1).map(l=>[50,44,l.x,l.y]);
+    const dSeg=(px,py,s)=>{const [ax,ay,bx,by]=s,vx=bx-ax,vy=by-ay,k=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy)));return Math.hypot(px-ax-vx*k,(py-ay-vy*k)*.69)};
+    g.fillStyle='#03050c';g.fillRect(0,0,W,H);
+    for(let r=0;r<rows;r++){let run='',rc=null,rx=0;
+      const flush=()=>{if(run){g.fillStyle=rc;g.fillText(run,rx*cw,r*ch)}run=''};
+      for(let c=0;c<cols;c++){
+        const px=c/cols*100,py=r/rows*100,dx=(px-50)/48,dy=(py-50)/44,fall=Math.hypot(dx,dy);
+        const h=this.fbm(c*.09,r*.13)*1.15-fall*fall*.75;let s,col;
+        const road=Math.min(...segs.map(sg=>dSeg(px,py,sg)));
+        const city=Math.hypot(px-50,(py-44)*.69);
+        if(h<.28){const w=Math.sin(c*.5+r*.8+wv*2);s=w>.7?'~':w>-.1?'-':' ';col=h<.18?'#1f4f8a':'#2f7fb8'}
+        else if(city<6){const lit=this.hs(c*7+r,tick+c)>.5;s=(c+r)%2?(lit?'#':'|'):'=';col=lit?'#5ae6ff':'#3a4a78'}
+        else if(road<.9){s=(c+r)%2?'.':':';col='#ffd36b'}
+        else if(h<.32){s='.';col='#d9c48f'}
+        else if(h<.5){s=this.hs(c,r)<.5?',':'"';col='#3f9a52'}
+        else if(h<.6){s='&';col='#2b7a3e'}
+        else if(h<.7){s='^';col='#8d8f9e'}
+        else{s='A';col='#e8eef8'}
+        if(col!==rc){flush();rc=col;rx=c}run+=s;
+      }flush()}
+    // the traveller: glides along to the chosen landmark
+    const tr=this.trav,k=this.mq.matches?1:Math.min(1,(t-tr.t0)/900),e=k*k*(3-2*k);
+    const A=L[tr.from],B=L[tr.to],px=(A.x+(B.x-A.x)*e)/100*W,py=(A.y+(B.y-A.y)*e)/100*H-ch*2.2;
+    g.font='700 '+(fs+6)+'px "IBM Plex Mono", ui-monospace, monospace';g.fillStyle='#ffffff';
+    if(k<1||Math.floor(t/400)%2===0||this.mq.matches)g.fillText('@',px-cw*.6,py);
+  }
+  renderVals(){
+    const accent=this.props.accent??'#5ae6ff';
+    const F={K:['#  #','# # ','##  ','# # ','#  #'],I:['###',' # ',' # ',' # ','###'],F:['####','#   ','### ','#   ','#   '],
+      E:['####','#   ','### ','#   ','####'],R:['### ','#  #','### ','# # ','#  #'],'.':['  ','  ','  ','  ','##'],A:[' ## ','#  #','####','#  #','#  #']};
+    const banner=[0,1,2,3,4].map(r=>[...'KIFER.AI'].map(ch=>F[ch][r].replace(/#/g,'██').replace(/ /g,'  ')).join('  ')).join('\n');
+    const sel=this.state.sel,L=this.LOCS(),cur=L[sel];
+    return {
+      accent,banner,setCv:this.setCv,visited:Object.keys(this.state.seen).length,
+      here:{...cur,hasLink:!!cur.href},
+      locs:L.map(l=>({...l,on:l.id===sel?'true':'false',go:()=>this.go(l.id),
+        labBg:l.id===sel?l.color:'rgba(3,5,12,.85)',labFg:l.id===sel?'#03050c':'#eef2ff'})),
+      quests:[{n:2},{n:3}]
+    };
+  }
+}
+</script>
+</body>
+</html>

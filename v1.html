@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII world</title>
+<meta name="claude:search" content="A walkable 3D landscape drawn entirely with ASCII characters in the browser. Glide over islands, mountains, forests and seas made of letters and symbols, with a day and night cycle, drifting clouds, stars and a sun. Controls are keyboard, mouse drag or touch buttons. Similar to a voxel-space terrain renderer or a text-mode flight demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--glass:light-dark(rgba(255,255,255,.82),rgba(8,10,20,.72));--ink:light-dark(#0b0d18,#eef1ff);--dim:light-dark(#3a4058,#a9b0cc);--acc:#ffb347}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#05070f;color:var(--ink);font:15px/1.45 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.panel{position:fixed;background:var(--glass);backdrop-filter:blur(8px);border-radius:10px;padding:10px 14px}
+#top{top:12px;left:12px;max-width:calc(100vw - 24px)}
+#top h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+#top p{margin:4px 0 0;color:var(--dim);font-size:13px}
+#ctl{top:12px;right:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:200px}
+#ctl label{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#ctl input[type=range]{width:110px;accent-color:var(--acc)}
+#ctl select,#ctl button{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid var(--dim);background:transparent;color:var(--ink);min-height:34px;cursor:pointer}
+#ctl button[aria-pressed=true]{background:var(--acc);color:#1a1000;border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#fps{color:var(--dim)}
+#pad{position:fixed;bottom:14px;left:14px;display:none;grid-template-columns:repeat(3,52px);gap:6px}
+#pad button{width:52px;height:52px;border-radius:10px;border:0;background:var(--glass);color:var(--ink);font:700 18px "IBM Plex Mono",monospace;touch-action:none}
+#alt{position:fixed;bottom:14px;right:14px;display:none;flex-direction:column;gap:6px}
+#alt button{width:52px;height:52px;border-radius:10px;border:0;background:var(--glass);color:var(--ink);font:700 18px "IBM Plex Mono",monospace;touch-action:none}
+@media (pointer:coarse){#pad{display:grid}#alt{display:flex}#help{display:none}}
+@media(max-width:640px){#ctl{top:auto;bottom:140px;right:12px;min-width:0}#ctl .hide-s{display:none}#top p{display:none}}
+#help{bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--dim);white-space:nowrap}
+#help b{color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="ASCII 3D landscape"></canvas>
+
+<div class="panel" id="top">
+  <h1>ASCII world</h1>
+  <p>Every pixel here is a character. Walk, fly, watch the day turn.</p>
+</div>
+
+<div class="panel" id="ctl">
+  <button id="tour" aria-pressed="true">Auto tour: on</button>
+  <label>Time <input id="tod" type="range" min="0" max="1" step="0.001" value="0.3"></label>
+  <label class="hide-s">Day speed <input id="spd" type="range" min="0" max="1" step="0.01" value="0.15"></label>
+  <label>Detail
+    <select id="res"><option value="16">Chunky</option><option value="12" selected>Normal</option><option value="9">Fine</option></select>
+  </label>
+  <span id="fps">-- fps</span>
+</div>
+
+<div class="panel" id="help"><b>WASD</b> / arrows move · <b>drag</b> to look · <b>Q E</b> fly up/down · <b>Shift</b> run</div>
+
+<div id="pad">
+  <span></span><button data-k="KeyW" aria-label="Forward">^</button><span></span>
+  <button data-k="KeyA" aria-label="Turn left">&lt;</button><button data-k="KeyS" aria-label="Back">v</button><button data-k="KeyD" aria-label="Turn right">&gt;</button>
+</div>
+<div id="alt">
+  <button data-k="KeyQ" aria-label="Fly up">+</button>
+  <button data-k="KeyE" aria-label="Fly down">-</button>
+</div>
+
+<script>
+{
+// ---------- noise ----------
+const hash=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+const sm=t=>t*t*(3-2*t);
+function vnoise(x,y,p){
+  const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  const x0=((xi%p)+p)%p,y0=((yi%p)+p)%p,x1=(x0+1)%p,y1=(y0+1)%p;
+  const u=sm(xf),v=sm(yf);
+  const a=hash(x0,y0),b=hash(x1,y0),c=hash(x0,y1),d=hash(x1,y1);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+function fbm(x,y,p,oct,seed=0){
+  let s=0,amp=.5,tot=0;
+  for(let i=0;i<oct;i++){s+=amp*vnoise(x+seed*17.3,y+seed*9.1,p);tot+=amp;x*=2;y*=2;p*=2;amp*=.5}
+  return s/tot;
+}
+
+// ---------- world ----------
+const N=512,MASK=N-1,HMAX=75;
+const H=new Float32Array(N*N),R=new Float32Array(N*N),M=new Uint8Array(N*N);
+const NX=new Float32Array(N*N),NY=new Float32Array(N*N),NZ=new Float32Array(N*N);
+const WATER=0,SAND=1,GRASS=2,TREE=3,ROCK=4,SNOW=5;
+let WL;
+(function build(){
+  let mn=1e9,mx=-1e9;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const fx=x/128,fy=y/128;
+    const n=fbm(fx,fy,4,7,1);
+    const r=1-Math.abs(2*fbm(fx*2,fy*2,8,6,7)-1);
+    const m=Math.max(0,Math.min(1,(n-.45)/.25));
+    const h=n*.8+r*r*.55*m;
+    H[y*N+x]=h;if(h<mn)mn=h;if(h>mx)mx=h;
+  }
+  for(let i=0;i<N*N;i++)H[i]=Math.pow((H[i]-mn)/(mx-mn),1.35)*HMAX;
+  WL=HMAX*.17;
+  // trees
+  const bump=new Float32Array(N*N);
+  for(let i=0;i<9000;i++){
+    const tx=Math.floor(hash(i,11)*N),ty=Math.floor(hash(i,23)*N),h=H[ty*N+tx];
+    if(h<WL+4||h>HMAX*.55||hash(tx>>4,ty>>4)<.35)continue;
+    const sz=2.5+hash(i,5)*3;
+    for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+      const d=Math.hypot(dx,dy);if(d>2.8)continue;
+      const k=((ty+dy)&MASK)*N+((tx+dx)&MASK),b=sz*(1-d/3);
+      if(b>bump[k])bump[k]=b;
+    }
+  }
+  for(let i=0;i<N*N;i++){
+    const h=H[i];
+    let m=h<WL?WATER:h<WL+3?SAND:h<HMAX*.58?GRASS:h<HMAX*.78?ROCK:SNOW;
+    if(bump[i]>0&&m===GRASS){m=TREE}
+    M[i]=m;R[i]=Math.max(WL,h+(m===TREE?bump[i]:0));
+  }
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=y*N+x;
+    const hl=R[y*N+((x-1)&MASK)],hr=R[y*N+((x+1)&MASK)],hu=R[((y-1)&MASK)*N+x],hd=R[((y+1)&MASK)*N+x];
+    let nx=hl-hr,ny=hu-hd,nz=2.2;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+    NX[i]=nx;NY[i]=ny;NZ[i]=nz;
+    if(M[i]===GRASS&&nz<.72)M[i]=ROCK;
+    if(M[i]===SNOW&&nz<.6)M[i]=ROCK;
+  }
+})();
+const ground=(x,y)=>{
+  const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;
+  const g=(a,b)=>R[(b&MASK)*N+(a&MASK)];
+  return (g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy;
+};
+
+// materials: base colour + glyph ramp from dark to bright
+const MAT=[
+  {c:[38,104,170],g:" .-~~=~"},
+  {c:[222,198,140],g:" .:;+*%"},
+  {c:[96,168,72],g:" .,;vYW"},
+  {c:[34,112,58],g:" ^AT&#@"},
+  {c:[138,126,118],g:" .:=+#%"},
+  {c:[238,242,250],g:" .:*#@@"},
+];
+MAT.forEach(m=>m.k=[...m.g].map(c=>c.charCodeAt(0)));
+const CLOUD=[..." .:-=o&@"].map(c=>c.charCodeAt(0));
+
+// ---------- palette (12-bit quantised colours) ----------
+const PAL=[];
+const BPAL=[];for(let k=0;k<4096;k++){PAL[k]=`rgb(${((k>>8)&15)*17},${((k>>4)&15)*17},${(k&15)*17})`;BPAL[k]=`rgb(${((k>>8)&15)*5},${((k>>4)&15)*5},${(k&15)*6})`}
+const q=(r,g,b)=>((Math.min(255,Math.max(0,r))*15/255+.5|0)<<8)|((Math.min(255,Math.max(0,g))*15/255+.5|0)<<4)|(Math.min(255,Math.max(0,b))*15/255+.5|0);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const mix3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+
+// ---------- state ----------
+const S={px:180,py:300,a:0.4,pitch:0,alt:0,t:0.3};
+let camZ=0;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false});
+let cols=0,rows=0,cw=0,chh=0,fs=12,CH,CK,CB,ybuf,dpr=1;
+const FONT=s=>`700 ${s}px "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace`;
+
+function resize(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=innerWidth,Hh=innerHeight;
+  cv.width=W*dpr;cv.height=Hh*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.font=FONT(fs);
+  cw=ctx.measureText('M'.repeat(100)).width/100;chh=Math.round(fs*1.12);
+  cols=Math.floor(W/cw);rows=Math.floor(Hh/chh);
+  CH=new Uint8Array(cols*rows);CK=new Uint16Array(cols*rows);CB=new Uint16Array(cols*rows);ybuf=new Int32Array(cols);
+}
+
+// ---------- input ----------
+const keys={};
+let tour=true,lastInput=0;
+function stopTour(){if(tour){tour=false;tourBtn.setAttribute('aria-pressed','false');tourBtn.textContent='Auto tour: off'}}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1;if(/^(Key[WASDQE]|Arrow)/.test(e.code)){stopTour();e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.code]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);stopTour()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;S.a+= (e.clientX-drag.x)*.005;S.pitch=Math.max(-rows*.6,Math.min(rows*.6,S.pitch+(e.clientY-drag.y)*.06*(12/fs)));drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+document.querySelectorAll('[data-k]').forEach(b=>{
+  const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;stopTour()});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>keys[k]=0);
+});
+const tourBtn=document.getElementById('tour'),tod=document.getElementById('tod'),spd=document.getElementById('spd'),res=document.getElementById('res'),fpsEl=document.getElementById('fps');
+tourBtn.addEventListener('click',()=>{tour=!tour;tourBtn.setAttribute('aria-pressed',tour);tourBtn.textContent='Auto tour: '+(tour?'on':'off')});
+tod.addEventListener('input',()=>S.t=+tod.value);
+res.addEventListener('change',()=>{fs=+res.value;resize()});
+
+// ---------- sky / lighting for time of day ----------
+function env(t){
+  const th=(t-.25)*Math.PI*2;            // t=.25 sunrise, .5 noon, .75 sunset
+  let sx=Math.cos(th+Math.PI)*-1,sy=.35,sz=Math.sin(th);
+  sx=-Math.cos(th);const l=Math.hypot(sx,sy,sz);sx/=l;sy/=l;sz/=l;
+  const day=Math.max(0,Math.min(1,(sz+.12)/.4));
+  const dusk=Math.max(0,1-Math.abs(sz)/.28)*(sz>-.2?1:0);
+  const top=mix3([4,7,22],[58,122,210],day);
+  let hor=mix3([16,22,52],[178,208,236],day);
+  hor=mix3(hor,[246,140,78],dusk*.75);
+  let sun=mix3([70,88,150],[255,246,226],day);sun=mix3(sun,[255,160,90],dusk*.6);
+  const amb=lerp(.16,.36,day);
+  return {sx,sy,sz,day,dusk,top,hor,sun,amb};
+}
+
+// ---------- render ----------
+function render(time){
+  const E=env(S.t);
+  const fov=1.15,tanH=Math.tan(fov/2);
+  const fr=(cols*cw/2)/tanH/chh;               // focal length in rows
+  const horizon=rows*.42+S.pitch;
+  const ca=Math.cos(S.a),sa=Math.sin(S.a);
+  ybuf.fill(rows);
+  const maxD=520;
+  // moonlight when the sun is down
+  const lx=E.sz>0?E.sx:-E.sx,ly=E.sz>0?E.sy:-E.sy,lz=Math.abs(E.sz)+.05;
+  const ll=Math.hypot(lx,ly,lz);
+  const Lx=lx/ll,Ly=ly/ll,Lz=lz/ll;
+  const lightK=E.sz>0?1:.45;
+  const tw=time*.0015;
+  let z=.8,dz=.25;
+  while(z<maxD){
+    const lxp=S.px+z*(ca+sa*tanH),lyp=S.py+z*(sa-ca*tanH);
+    const ddx=(-2*z*sa*tanH)/cols,ddy=(2*z*ca*tanH)/cols;
+    const inv=fr/z;
+    const f=Math.pow(z/maxD,1.25);
+    let x=lxp+ddx*.5,y=lyp+ddy*.5;
+    for(let c=0;c<cols;c++,x+=ddx,y+=ddy){
+      const yb=ybuf[c];if(yb<=0)continue;
+      const ix=Math.floor(x)&MASK,iy=Math.floor(y)&MASK,i=iy*N+ix;
+      const h=z<90?ground(x,y):R[i];
+      let sy=((camZ-h)*inv+horizon)|0;
+      if(sy>=yb)continue;
+      if(sy<0)sy=0;
+      const m=M[i],mt=MAT[m];
+      let L,gl;
+      if(m===WATER){
+        const w=Math.sin(ix*.7+tw*3+Math.sin(iy*.5+tw))*.5+.5;
+        L=(.35+.65*w*Lz)*lightK;
+        const spec=Math.max(0,1-Math.abs(((S.a-Math.atan2(ly,lx))+Math.PI*3)%(Math.PI*2)-Math.PI)*2)*w*(E.day+.3);
+        L+=spec*.6;
+      }else{
+        L=Math.max(0,NX[i]*Lx+NY[i]*Ly+NZ[i]*Lz)*lightK;
+      }
+      const lum=E.amb+L*(1-E.amb);
+      const b=Math.min(1,(.15+lum)*(1-f*.5));
+      const am=E.amb*1.4,r=mt.c[0]*(am+L*1.15*E.sun[0]/255),g=mt.c[1]*(am+L*1.15*E.sun[1]/255),bb=mt.c[2]*(am+L*1.15*E.sun[2]/255);
+      const fogT=Math.min(1,f*1.1);
+      const key=q(lerp(r,E.hor[0],fogT),lerp(g,E.hor[1],fogT),lerp(bb,E.hor[2],fogT));
+      const gi=Math.max(1,Math.min(mt.k.length-1,(b*(mt.k.length-1)+.5)|0));
+      const code=mt.k[gi];
+      for(let ry=sy;ry<yb;ry++){const o=ry*cols+c;CH[o]=code;CK[o]=key;CB[o]=key}
+      ybuf[c]=sy;
+    }
+    z+=dz;dz*=1.012;
+  }
+  // sky
+  const sunYaw=Math.atan2(E.sy,E.sx),sunP=Math.asin(E.sz);
+  const moonYaw=sunYaw+Math.PI,moonP=-sunP;
+  const wind=time*.00002;
+  for(let c=0;c<cols;c++){
+    const yaw=S.a+(c/cols-.5)*fov;
+    const cy=Math.cos(yaw),sy2=Math.sin(yaw);
+    for(let r=0,yb=ybuf[c];r<yb;r++){
+      const o=r*cols+c;
+      const p=Math.atan((horizon-r)/fr);
+      const tt=Math.max(0,Math.min(1,p/.9));
+      let col=mix3(E.hor,E.top,Math.pow(tt,.6));
+      const skyK=q(col[0],col[1],col[2]);
+      let code=tt<.06?61:tt<.2?45:tt<.45?58:46;
+      // stars
+      if(E.day<.9){
+        const sxk=Math.floor(yaw*260)&4095,syk=Math.floor(p*240);
+        const hs=hash(sxk,syk+999);
+        if(hs>.985&&p>0){const tw2=hash(sxk,syk)>.5?42:46;code=hs>.997?43:tw2;const v=255*(1-E.day)*(.6+.4*Math.sin(time*.003+hs*50));col=mix3(col,[v,v,v*1.05],.9)}
+      }
+      // sun & moon
+      let dyaw=((yaw-sunYaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+      const ds=Math.hypot(dyaw*Math.cos(p),(p-sunP)*1.0);
+      if(ds<.22&&E.sz>-.15){
+        if(ds<.055){code=64;col=[255,250,215]}
+        else if(ds<.09){code=79;col=mix3([255,230,150],col,.1)}
+        else {const g=1-(ds-.09)/.13;if(hash(c,r)<g*.8){code=ds<.14?42:46;col=mix3(col,[255,210,120],g*.8)}}
+      }
+      let dm=((yaw-moonYaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+      const dmn=Math.hypot(dm*Math.cos(p),p-moonP);
+      if(dmn<.045&&moonP>-.05){code=dmn<.03?64:40;col=[225,230,245]}
+      // clouds on a plane above the camera
+      if(p>.02){
+        const k=Math.min(30,1/Math.tan(p));
+        const u=S.px*.004+cy*k*.5+wind*40,v=S.py*.004+sy2*k*.5+wind*15;
+        let d=fbm(u,v,1024,4,3)-.5;
+        d=d*2.6*Math.min(1,p*6);
+        if(d>0){
+          const lit=mix3([235,238,245],E.sun,.35),cl=mix3(lit,[40,46,70],1-Math.max(E.day,.12));
+          const ci=Math.min(CLOUD.length-1,1+(d*(CLOUD.length-1))|0);
+          code=CLOUD[ci];col=mix3(col,cl,Math.min(1,.45+d));
+        }
+      }
+      CH[o]=code;CK[o]=q(col[0],col[1],col[2]);CB[o]=skyK;
+    }
+  }
+  // draw (runs of same colour per row)
+  const bg=E.top;
+  ctx.fillStyle=`rgb(${bg[0]*.35|0},${bg[1]*.35|0},${bg[2]*.35|0})`;
+  ctx.fillRect(0,0,cv.width/dpr,cv.height/dpr);
+  ctx.font=FONT(fs);ctx.textBaseline='top';
+  const ox=((cv.width/dpr)-cols*cw)/2,oy=((cv.height/dpr)-rows*chh)/2;
+  for(let r=0;r<rows;r++){
+    let c=0;const base=r*cols;
+    while(c<cols){
+      const k=CK[base+c],kb=CB[base+c];let s='',c0=c;
+      while(c<cols&&CK[base+c]===k&&CB[base+c]===kb){s+=String.fromCharCode(CH[base+c]);c++}
+      ctx.fillStyle=BPAL[kb];ctx.fillRect(ox+c0*cw,oy+r*chh,(c-c0)*cw+.6,chh+.6);if(s.trim()){ctx.fillStyle=PAL[k];ctx.fillText(s,ox+c0*cw,oy+r*chh)}
+    }
+  }
+}
+
+// ---------- loop ----------
+let last=performance.now(),fpsAcc=0,fpsN=0,fpsT=0;
+function step(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const run=keys.ShiftLeft||keys.ShiftRight?3:1;
+  let fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+  let turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  let up=(keys.KeyQ?1:0)-(keys.KeyE?1:0);
+  if(tour){fwd=.8;turn=Math.sin(now*.00013)*.35;S.pitch+=(-rows*.05-S.pitch)*dt*.5}
+  S.a+=turn*dt*1.6;
+  const sp=34*run*fwd*dt;
+  S.px=((S.px+Math.cos(S.a)*sp)%N+N)%N;S.py=((S.py+Math.sin(S.a)*sp)%N+N)%N;
+  S.alt=Math.max(0,Math.min(220,S.alt+up*60*dt));
+  if(tour){
+    // look ahead so the tour rises over hills
+    let ahead=0;for(let d=0;d<60;d+=6)ahead=Math.max(ahead,ground(S.px+Math.cos(S.a)*d,S.py+Math.sin(S.a)*d));
+    const tgt=ahead+14+S.alt;camZ+=(tgt-camZ)*Math.min(1,dt*1.5);
+  }else{
+    const tgt=ground(S.px,S.py)+6+S.alt;camZ+=(tgt-camZ)*Math.min(1,dt*6);
+    camZ=Math.max(camZ,ground(S.px,S.py)+3);
+  }
+  S.t=(S.t+dt*(+spd.value)*.02)%1;
+  if(document.activeElement!==tod)tod.value=S.t;
+  render(now);
+  fpsAcc+=dt;fpsN++;
+  if(now-fpsT>500){fpsEl.textContent=`${fpsAcc?Math.round(fpsN/fpsAcc):"--"} fps · ${cols}×${rows} chars`;fpsT=now;fpsAcc=0;fpsN=0}
+  requestAnimationFrame(step);
+}
+
+function start(d){
+  if(d&&typeof d.px==='number')Object.assign(S,d);
+  if(d&&d.tour===false){tour=true;stopTour()}
+  tod.value=S.t;
+  camZ=ground(S.px,S.py)+22;
+  resize();addEventListener('resize',resize);
+  requestAnimationFrame(t=>{last=t;step(t)});
+}
+window.claude?.hot?.snapshot?.(()=>({px:S.px,py:S.py,a:S.a,pitch:S.pitch,alt:S.alt,t:S.t,tour}));
+const go=d=>document.fonts.load(FONT(12)).catch(()=>{}).then(()=>start(d));
+window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

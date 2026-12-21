@@ -50,12 +50,12 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <div class="panel" id="start">
   <h1>ASCII world <span>2.0</span></h1>
   <p>Twelve glowing shards rest inside stone circles scattered across the island. Find them all.</p>
-  <p>At night the shades come out. Run, or hide inside a circle whose shard you already hold.</p>
+  <p>At night the shades come out. Run, fight them with your light staff, or hide inside a circle whose shard you already hold.</p>
   <div class="row">
     <button class="main" id="play">Play</button>
     <button id="watch">Just watch</button>
   </div>
-  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run</p>
+  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff</p>
 </div>
 
 <details class="panel" id="lab">
@@ -79,6 +79,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <div id="alt">
   <button data-k="Space" aria-label="Jump or fly up">J</button><button data-act="fly" aria-label="Toggle fly">F</button>
   <button data-k="KeyE" aria-label="Fly down">-</button><button data-act="map" aria-label="Toggle map">M</button>
+  <button data-act="fire" aria-label="Fire staff">*</button>
 </div>
 
 <script>
@@ -196,7 +197,7 @@ function updShadow(Lx,Ly,Lz,rowsPer){
 }
 
 // ================= sprites =================
-const PINE=0,OAK=1,CACT=2,BOULD=3,STONE=4,GEM=5,BIRD=6,SHADE=7;
+const PINE=0,OAK=1,CACT=2,BOULD=3,STONE=4,GEM=5,BIRD=6,SHADE=7,BOLT=8,SPARK=9;
 const RAW=[
   [["A"],[" ^ ","/#\\"],[" ^ ","/#\\"," | "],["  ^  "," /#\\ ","/###\\","  |  "],
    ["   ^   ","  /#\\  "," /###\\ ","  /#\\  "," /###\\ ","/#####\\","   |   "],
@@ -211,6 +212,8 @@ const RAW=[
   [["v"],["\\v/"]],
   [["\""],["/oo\\"],[" .--. ","( oo )"," /  \\ "],["  .--.  "," / oo \\ ","|  ~~  |","  /  \\  ","_/    \\_"],
    ["   .--.   ","  /    \\  "," | o  o | "," |  ~~  | ","  \\ || /  "," / /  \\ \\ ","/_/    \\_\\"]],
+  [["*"],["<*>"],[" | ","-*-"," | "]],
+  [["."],["+"]],
 ];
 const BIRD2=[["-"],["_v_"]];
 const pad=l=>{const w=Math.max(...l.map(s=>s.length));const a=l.map(s=>s.padEnd(w));a.w=w;return a};
@@ -224,6 +227,8 @@ const CMAP=[
   {},
   {},
   {'o':'Y','"':'Y'},
+  {},
+  {},
 ];
 const CLS={G:[44,140,58],L:[134,212,92],D:[20,80,38],B:[116,76,42],C:[64,160,76],S:[164,158,150],T:[96,92,90],R:[90,232,255],K:[22,22,34],X:[110,70,160],Y:[255,60,36]};
 
@@ -267,7 +272,7 @@ function safeAt(x,y,r=15){for(let i=0;i<SITES.length;i++)if(GEMS[i].got&&Math.hy
 function updateMobs(dt,now,E){
   const night=SET.mobs&&isNight(E);
   if(night!==S.wasNight){
-    if(night){msg('Night falls. The shades are hunting.',4000);nextSpawn=now+5000}
+    if(night){msg('Night falls. The shades are hunting. Click or X fires your staff.',4500);nextSpawn=now+5000}
     else{S.hearts=3;msg('Dawn. The shades fade away.',3500)}
     S.wasNight=night;
   }
@@ -277,7 +282,7 @@ function updateMobs(dt,now,E){
     for(let tries=0;tries<12;tries++){
       const an=Math.random()*Math.PI*2,r=95+Math.random()*60,x=(S.px+Math.cos(an)*r+N)%N,y=(S.py+Math.sin(an)*r+N)%N;
       if(matAt(x,y)===WATER||safeAt(x,y,22))continue;
-      MOBS.push({t:SHADE,x,y,z:ground(x,y),vz:0,h:5,k:mobK++,fade:0,dying:false});break;
+      MOBS.push({t:SHADE,x,y,z:ground(x,y),vz:0,h:5,k:mobK++,fade:0,dying:false,hp:2,hurt:0,stun:0});break;
     }
     nextSpawn=now+3500;
   }
@@ -295,6 +300,7 @@ function updateMobs(dt,now,E){
     const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
     let sp=(17+deep*7)*(matAt(m.x,m.y)===WATER?.4:1);
     if(hide&&d<40)sp*=.3;
+    if(m.stun>now)sp=0;
     let nx=m.x+ux*sp*dt,ny=m.y+uy*sp*dt;
     const sf=safeAt(nx,ny,16);
     if(sf){const ax=wd(nx-sf.x),ay=wd(ny-sf.y),al=Math.hypot(ax,ay)||1;nx=sf.x+ax/al*16;ny=sf.y+ay/al*16}
@@ -318,6 +324,45 @@ function hit(m,now){
   msg(home?'The shades took you. You wake in a stone circle.':'The shades took you. You wake where you started.',4500);
 }
 
+// ================= light staff =================
+const BOLTS=[];let lastShot=0;
+const maxCharge=()=>4+Math.floor(GEMS.filter(g=>g.got).length/3);
+function fire(now){
+  if(!S.playing||now-lastShot<220)return;
+  if(S.charge<1){if(now-lastShot>700)msg('The staff is recharging...',900);lastShot=now;return}
+  S.charge--;lastShot=now;S.recoil=now;
+  const tanH=Math.tan(1.15/2),fr=(cols*cw/2)/tanH/chh,horizon=rows*.42+S.pitch,V=110;
+  const ca=Math.cos(S.a),sa=Math.sin(S.a),z0=camZ-1.2;
+  let vx=ca*V,vy=sa*V,vz=(horizon-rows*.5)/fr*V;
+  // gentle aim assist toward a shade near the crosshair
+  let tgt=null,td=150;
+  for(const m of MOBS){if(m.dying)continue;const dx=wd(m.x-S.px),dy=wd(m.y-S.py),d=Math.hypot(dx,dy);
+    if(d<td&&Math.abs(wrapA(Math.atan2(dy,dx)-S.a))<.2){td=d;tgt=m}}
+  if(tgt){const dx=wd(tgt.x-S.px),dy=wd(tgt.y-S.py),d=Math.hypot(dx,dy)||1;vx=dx/d*V;vy=dy/d*V;vz=(tgt.z+2.5-z0)/d*V}
+  BOLTS.push({t:BOLT,x:(S.px+ca*2+N)%N,y:(S.py+sa*2+N)%N,z:z0,vx,vy,vz,h:1.4,life:1.6,k:0});
+}
+function burst(x,y,z,n){
+  for(let i=0;i<n;i++)BOLTS.push({t:SPARK,x,y,z,vx:Math.random()*24-12,vy:Math.random()*24-12,vz:Math.random()*16,h:1,life:.35+Math.random()*.4,k:i});
+}
+function zap(m,b,now){
+  m.hp--;m.hurt=now+180;m.stun=now+700;
+  const l=Math.hypot(b.vx,b.vy)||1;m.x=(m.x+b.vx/l*5+N)%N;m.y=(m.y+b.vy/l*5+N)%N;
+  if(m.hp<=0){m.dying=true;burst(m.x,m.y,m.z+2.5,14);S.kills=(S.kills||0)+1;msg(`Shade banished  (${S.kills})`,1400)}
+}
+function updateBolts(dt,now){
+  for(let i=BOLTS.length-1;i>=0;i--){
+    const b=BOLTS[i];b.life-=dt;
+    if(b.t===SPARK){b.x=(b.x+b.vx*dt+N)%N;b.y=(b.y+b.vy*dt+N)%N;b.vz-=30*dt;b.z+=b.vz*dt;if(b.life<=0)BOLTS.splice(i,1);continue}
+    let dead=b.life<=0;
+    for(let k=0;k<3&&!dead;k++){
+      b.x=(b.x+b.vx*dt/3+N)%N;b.y=(b.y+b.vy*dt/3+N)%N;b.z+=b.vz*dt/3;
+      if(b.z<ground(b.x,b.y)){dead=true;break}
+      for(const m of MOBS){if(m.dying)continue;if(Math.hypot(wd(m.x-b.x),wd(m.y-b.y))<3&&Math.abs(b.z-(m.z+2.5))<4){zap(m,b,now);dead=true;break}}
+    }
+    if(dead){BOLTS.splice(i,1);burst(b.x,b.y,b.z,6)}
+  }
+}
+
 // ================= minimap =================
 const MW=32,MH=16,MAPG=[],MAPC=[];
 {
@@ -328,7 +373,7 @@ const MW=32,MH=16,MAPG=[],MAPC=[];
 
 // ================= state =================
 const SET={look:1,tint:1,fs:12,shadows:true,edges:true,objects:true,mobs:true};
-const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300};
+const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0};
 let camZ=40,onGround=false;
 const msgs=[];const msg=(t,ms=3000)=>{msgs.length=0;msgs.push({t,until:performance.now()+ms})};
 
@@ -474,21 +519,22 @@ function render(T,E){
   // ---- sprites ----
   if(SET.objects){
     const SD=230;
-    for(const o of (MOBS.length?SP.concat(MOBS):SP)){
+    const extra=MOBS.length||BOLTS.length?MOBS.concat(BOLTS):null;
+    for(const o of (extra?SP.concat(extra):SP)){
       const dx=wd(o.x-S.px),dy=wd(o.y-S.py),depth=dx*ca+dy*sa;
       if(depth<1.2||depth>SD)continue;
       const side=-dx*sa+dy*ca;
       if(Math.abs(side)>depth*tanH+12)continue;
       const sc=(side/(depth*tanH)*.5+.5)*cols,baseR=(camZ-o.z)*fr/depth+horizon,hr=o.h*fr/depth;
-      const em=o.t===GEM,mob=o.t===SHADE;
+      const em=o.t===GEM,mob=o.t===SHADE,glow=o.t===BOLT||o.t===SPARK;
       if(o.t===GEM&&o.got)continue;
-      if(hr<.45&&!em&&!mob&&o.t!==BIRD)continue;
+      if(hr<.45&&!em&&!mob&&!glow&&o.t!==BIRD)continue;
       const L=o.t===BIRD&&((T*.006+o.j)&1)?ARTB:ART[o.t];
       let a=L[0];for(const l of L)if(l.length<=hr+.5)a=l;
       let s=1;if(a===L[L.length-1]&&hr>a.length*1.25)s=Math.min(1.8,hr/a.length);
       const w=a.w,oh=Math.max(1,Math.round(a.length*s)),ow=Math.max(1,Math.round(w*s));
       const c0=Math.round(sc-ow/2),r1=Math.floor(baseR),r0=r1-oh+1;
-      const f=Math.min(1,Math.pow(depth/maxD,1.3)*1.1*fogK)*(em?.3:mob?.45:1);
+      const f=Math.min(1,Math.pow(depth/maxD,1.3)*1.1*fogK)*(em||glow?.3:mob?.45:1);
       const shd=shOn?SH[((o.y|0)&MASK)*N+((o.x|0)&MASK)]/255:1;
       const d=(.3+.7*shd)*(.35+.65*Lz)*lk,mp=CMAP[o.t];
       const gemC=em?hue((T*.00015+o.k*.083)%1):null;
@@ -501,11 +547,13 @@ function render(T,E){
           const ch=ar[Math.min(w-1,(cc/s)|0)];if(ch===' ')continue;
           if(mob&&o.fade<1&&hash(cc*7+rr,(T/90|0)+o.k*13)>o.fade)continue;
           const oo=row*cols+col;if(ZB[oo]<=depth)continue;
-          const cls=em?'E':o.t===BIRD?'K':mob?(mp[ch]||'X'):mp[ch]||'S';
+          const cls=glow?'W':em?'E':o.t===BIRD?'K':mob?(mp[ch]||'X'):mp[ch]||'S';
           let key=cache[cls];
           if(key===undefined){
             let c3;
-            if(cls==='E'){const p=.8+.2*Math.sin(T*.006+o.k);c3=[gemC[0]*p,gemC[1]*p,gemC[2]*p]}
+            if(mob&&o.hurt>T)c3=[255,250,240];
+            else if(cls==='W'){const p=o.t===BOLT?1:Math.min(1,o.life*2.5);c3=o.t===BOLT?[255,244,180]:[255*p,190*p,90*p]}
+            else if(cls==='E'){const p=.8+.2*Math.sin(T*.006+o.k);c3=[gemC[0]*p,gemC[1]*p,gemC[2]*p]}
             else if(cls==='Y'){const p=.8+.2*Math.sin(T*.012+o.k);c3=[255*p,60*p,36*p]}
             else if(cls==='X'){const b=CLS.X,p=.4+amb+d*.3;c3=[b[0]*p,b[1]*p,b[2]*p]}
             else if(cls==='R'){const p=S.won?1.2:.75+.25*Math.sin(T*.003+o.k);const b=CLS.R;c3=[b[0]*p,b[1]*p,b[2]*p]}
@@ -591,6 +639,17 @@ function hud(T){
     let near=1e9;for(const q of MOBS)if(!q.dying)near=Math.min(near,Math.hypot(wd(q.x-S.px),wd(q.y-S.py)));
     if(S.safe&&night)put(rows-2,49,' SAFE IN CIRCLE ',ACC);
     else if(near<45&&blink)put(rows-2,49,' !! SHADES NEAR ',ink?'#fff':'#fff',ink?'#b0102a':'#c4142a');
+    // light staff, crosshair and charge
+    {
+      const rec=now-S.recoil<120?1:0,hot=now-S.recoil<220,ready=S.charge>=1;
+      const ST=[" \\ | / ","  .*.  "," -(@)- ","  '|'  ","   |   ","   |   ","   |   "];
+      const sc=Math.round(cols*.66),sr=rows-ST.length+rec;
+      const head=hot?'#fff6c0':ready?(ink?'#a06a00':'#ffd36b'):(ink?'#8a8070':'#6a6048'),shaft=ink?'#5a3a1a':'#9a6a3a';
+      for(let i=0;i<ST.length;i++){if(i===0&&!hot)continue;ctx.fillStyle=i<3?head:shaft;ctx.fillText(ST[i],ox+sc*cw,oy+(sr+i)*chh)}
+      ctx.fillStyle=ready?HF:'#777';ctx.fillText('+',ox+(cols>>1)*cw,oy+Math.round(rows*.5)*chh);
+      const mxC=maxCharge(),c=Math.floor(S.charge);
+      put(rows-2,67,` STAFF ${'*'.repeat(c)}${'.'.repeat(Math.max(0,mxC-c))} `,ink?'#a06a00':'#ffd36b');
+    }
     if(S.map){
       const mc=cols-MW-2,mr=rows-MH-3;
       put(mr-1,mc-1,' MAP'.padEnd(MW+2));
@@ -614,6 +673,7 @@ addEventListener('keydown',e=>{
   keys[e.code]=1;
   if(e.code==='KeyF'&&S.playing){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}
   if(e.code==='KeyM'&&S.playing)S.map=!S.map;
+  if(e.code==='KeyX'&&S.playing)fire(performance.now());
   if(e.code==='Enter'&&!S.playing)startPlay();
   if(/^(Key[WASDQE]|Arrow|Space)/.test(e.code)){e.preventDefault();if(!S.playing&&$('start').hidden)startPlay()}
 });
@@ -621,6 +681,7 @@ addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 let drag=null;
 cv.addEventListener('pointerdown',e=>{
+  if(S.playing&&e.button===0&&document.pointerLockElement===cv)fire(performance.now());
   if(S.playing&&e.pointerType==='mouse'&&document.pointerLockElement!==cv){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(_){}}
   drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);
 });
@@ -638,7 +699,9 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
   if(!S.playing)startPlay();
-  if(b.dataset.act==='fly'){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}else S.map=!S.map;
+  const act=b.dataset.act;
+  if(act==='fire')fire(performance.now());
+  else if(act==='fly'){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}else S.map=!S.map;
 }));
 function startPlay(){
   $('start').hidden=true;S.playing=true;S.tour=false;S.fly=false;
@@ -697,7 +760,9 @@ function step(now){
       }
     }
     updateMobs(dt,now,env(S.t));
-  }else for(const m of MOBS)m.dying=true;
+    updateBolts(dt,now);
+    S.charge=Math.min(maxCharge(),S.charge+dt*.8);
+  }else{for(const m of MOBS)m.dying=true;BOLTS.length=0}
   if(!S.playing)for(let i=MOBS.length-1;i>=0;i--)if((MOBS[i].fade-=dt)<=0)MOBS.splice(i,1);
   if(S.tour&&!S.playing){
     S.a+=Math.sin(now*.00013)*.35*dt*1.6;S.pitch+=(-rows*.05-S.pitch)*dt*.5;

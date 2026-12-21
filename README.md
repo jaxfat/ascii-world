@@ -21,8 +21,10 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 - You can't fly at night.
 - You have three hearts (`<3`). A shade that reaches you takes one and knocks you back. Lose all three and you wake in the nearest stone circle you've claimed, or where you started.
 - A stone circle whose shard you hold is a **sanctuary**: shades can't enter it.
+- Your **light staff** fires bolts of light (click, or X). Two hits banish a shade in a shower of sparks, and each hit stuns it and knocks it back. A gentle aim assist pulls bolts toward a shade near the crosshair.
+- The staff holds 4 charges and refills about one every 1.25 seconds. Every 3 shards you collect add another charge, up to 8.
 - At dawn the shades dissolve and your hearts refill.
-- The HUD shows your hearts, a day/night countdown, a warning when shades are near, `!` marks on the compass and map, and a red flash when you're hit. The Lab panel can turn night creatures off.
+- The HUD shows your hearts, a day/night countdown, a warning when shades are near, `!` marks on the compass and map, and a red flash when you're hit, plus your staff's charges. The Lab panel can turn night creatures off.
 
 ### Controls
 
@@ -36,8 +38,9 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 | E | Descend while flying |
 | F | Toggle walk / fly |
 | M | Toggle the ASCII minimap |
+| Click (mouse captured) or X | Fire the light staff |
 | Shift | Run |
-| Touch buttons | Move, jump, fly and map on phones and tablets |
+| Touch buttons | Move, jump, fly, map and fire on phones and tablets |
 
 ## The Lab panel
 

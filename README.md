@@ -13,6 +13,19 @@ Open `index.html` in any modern browser. No build step or server needed.
 
 Twelve glowing shards rest inside stone circles around the island. A compass across the top points to the remaining shards and shows how far away the nearest one is. Walk or fly into a shard to collect it.
 
+### Night
+
+When the sun sets, **shades** come out: hunched ASCII creatures with glowing red eyes that track you across the island.
+
+- They move a little slower than you walk at deep night and much slower than you run (Shift), and they wade badly through water.
+- You can't fly at night.
+- You have three hearts (`<3`). A shade that reaches you takes one and knocks you back. Lose all three and you wake in the nearest stone circle you've claimed, or where you started.
+- A stone circle whose shard you hold is a **sanctuary**: shades can't enter it.
+- At dawn the shades dissolve and your hearts refill.
+- The HUD shows your hearts, a day/night countdown, a warning when shades are near, `!` marks on the compass and map, and a red flash when you're hit. The Lab panel can turn night creatures off.
+
+### Controls
+
 | Input | Action |
 | --- | --- |
 | W / S | Forward / back |
@@ -36,6 +49,7 @@ Twelve glowing shards rest inside stone circles around the island. A compass acr
 | Sun shadows | on / off | Cast shadows from hills and mountains |
 | Outlines | on / off | Rim light and `/ ^ \` glyphs along silhouettes |
 | Objects | on / off | Trees, cacti, boulders, standing stones, shards and birds |
+| Night creatures | on / off | The shades that hunt you after dark |
 | Time, Day speed | sliders | Sun position and how fast the day turns |
 
 ## How it works

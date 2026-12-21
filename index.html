@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII world 4.0</title>
-<meta name="claude:search" content="A playable 3D island drawn entirely with ASCII characters. Walk or fly across beaches, deserts, meadows of flowers, forests and snowy mountains, with sun shadows, moving clouds and a day and night cycle, explore Metropolis, a skyscraper city with lit windows, traffic, flying cars you can drive, planes, flying saucers, a launching rocket, portals and enterable towers, and find twelve glowing shards while shadowy creatures hunt you at night. Water reflects the world, surf rolls onto the beaches, a top-down map view, pedestrians, neon signs, a matter printer for upgrades, and a Words look where everything is spelled out. A lab panel switches between looks such as vivid colour, green phosphor terminal and ink on paper. Similar to a voxel-space terrain renderer or a text-mode exploration game.">
+<title>ASCII world 5.0</title>
+<meta name="claude:search" content="A playable 3D world drawn entirely with ASCII characters, 5120 by 5120 cells and generated as you travel, with psychedelic regions (a crystal forest, glowing fungus fields, a rainbow desert, strange coloured lakes under pulsing aurora skies) and a hollow earth inside the planet reached through caves, lit by a small inner sun. Walk or fly across beaches, deserts, meadows of flowers, forests and snowy mountains, with sun shadows, moving clouds and a day and night cycle, explore Metropolis, a skyscraper city with lit windows, traffic, flying cars you can drive, planes, flying saucers, a launching rocket, portals and enterable towers, and find twelve glowing shards while shadowy creatures hunt you at night. Water reflects the world, surf rolls onto the beaches, a top-down map view, pedestrians, neon signs, a matter printer for upgrades, and a Words look where everything is spelled out. A lab panel switches between looks such as vivid colour, green phosphor terminal and ink on paper. Similar to a voxel-space terrain renderer or a text-mode exploration game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -48,16 +48,16 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <canvas id="cv" aria-label="ASCII 3D island"></canvas>
 
 <div class="panel" id="start">
-  <h1>ASCII world <span>4.0</span></h1>
-  <p>Welcome to Metropolis: skyscrapers, traffic, flying cars, saucers and a rocket that launches from the edge of town. Portals link the city to the far corners of the island.</p>
-  <p>New: banished shades break into matter. Spend it at the matter printer in any tower lobby. Press <b>V</b> for a top-down view, and try <b>Words</b> in the Lab.</p>
-  <p>Twelve glowing shards rest inside stone circles scattered across the island. Find them all.</p>
+  <h1>ASCII world <span>5.0</span></h1>
+  <p>The world is now a hundred times bigger, and strange. Portals in Metropolis lead to a crystal forest, glowing fungus fields and a rainbow desert under pulsing skies.</p>
+  <p>Follow the rising embers to a cave and climb down into the <b>hollow earth</b>, where a small sun burns inside the planet. Press <b>M</b> for the world map.</p>
+  <p>Twelve glowing shards rest inside stone circles: nine across the surface, three in the hollow earth. Find them all.</p>
   <p>At night the shades come out. Run, fight them with your light staff, or hide inside a circle whose shard you already hold.</p>
   <div class="row">
     <button class="main" id="play">Play</button>
     <button id="watch">Just watch</button>
   </div>
-  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff · <b>G</b> get in / out of cars · <b>V</b> top-down view · walk into doors and portals</p>
+  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff · <b>G</b> get in / out of cars · <b>V</b> top-down view · walk into doors, portals and caves</p>
 </div>
 
 <details class="panel" id="lab">
@@ -109,126 +109,205 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const mix3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 
 // ================= world =================
-const N=512,MASK=N-1,NN=N*N,HMAX=80;
+// v5: the world is 5120 x 5120 cells, 100 times the area of v4. It is far too big to hold at once, so it is
+// generated on demand, 64 x 64 tiles at a time, into a 1024 x 1024 window that travels with you:
+// a ring buffer where world cell (x,y) lives at (x&1023, y&1023). Every cell is a pure function of (x,y,layer).
+// Layer 0 is the surface; layer 1 is the hollow earth inside it.
+const N=5120,Q=1024,MASK=Q-1,NN=Q*Q,HMAX=80,TS=64,TW=N/TS,TQ=Q/TS,VIEW=440;
 const wd=d=>((d%N)+N*1.5)%N-N/2;              // wrapped delta
 const wrapA=a=>((a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI;
-const H=new Float32Array(NN),R=new Float32Array(NN),MO=new Float32Array(NN),M=new Uint8Array(NN);
-const COL=new Uint8Array(NN*3),NX=new Float32Array(NN),NY=new Float32Array(NN),NZ=new Float32Array(NN);
-const AO=new Float32Array(NN),SH=new Uint8Array(NN).fill(255);
-const WATER=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,SNOW=5,FLOWER=6,DUNE=7,BLDG=8,ROAD=9,PLAZA=10,PAD=11;
-let WL=0;
+const R=new Float32Array(NN),M=new Uint8Array(NN),COL=new Uint8Array(NN*3);
+const NX=new Float32Array(NN),NY=new Float32Array(NN),NZ=new Float32Array(NN).fill(1);
+const AO=new Float32Array(NN).fill(1),SH=new Uint8Array(NN).fill(255),BID=new Uint16Array(NN);
+const DSH=new Uint8Array(NN).fill(255),GLW=new Uint8Array(NN),EXW=new Uint8Array(NN);
+const WATER=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,SNOW=5,FLOWER=6,DUNE=7,BLDG=8,ROAD=9,PLAZA=10,PAD=11,
+  CRYST=12,FUNG=13,PRISM=14,MOSS=15,BASALT=16;
+const isCityM=m=>m>=BLDG&&m<=PAD;
+const WL=HMAX*.17;
+let _h,_mo,_ex,_rt;
+// raw noise for one cell; every period divides the world size, so the world wraps seamlessly
+function rawCell(x,y,L){
+  const fx=x/128,fy=y/128;
+  if(!L){
+    const n=fbm(fx,fy,40,7,1),r=1-Math.abs(2*fbm(fx*2,fy*2,80,6,7)-1),m=clamp((n-.45)/.25,0,1);
+    _h=n*.8+r*r*.55*m+(fbm(x/640,y/640,8,4,41)-.5)*.55;     // + continents and oceans
+    _mo=fbm(fx*1.5,fy*1.5,60,5,11);
+    _ex=fbm(x/320,y/320,16,4,61);_rt=fbm(x/1024,y/1024,5,3,71);
+  }else{
+    const n=fbm(fx,fy,40,6,101),r=1-Math.abs(2*fbm(fx*1.5,fy*1.5,60,5,107)-1);
+    _h=n*.85+r*r*.45*clamp((n-.4)/.3,0,1);
+    _mo=fbm(fx*1.3,fy*1.3,52,5,111);_ex=0;_rt=fbm(x/512,y/512,10,3,113);
+  }
+}
+// calibration: sample each layer once so heights, moisture and region types spread over their full range
+const CAL=[0,1].map(L=>{
+  const hs=[],ms=[],es=[],rs=[];
+  for(let j=0;j<6400;j++){const x=(j%80)*64+((hash(j,5)*64)|0),y=((j/80)|0)*64+((hash(j,6)*64)|0);rawCell(x,y,L);hs.push(_h);ms.push(_mo);es.push(_ex);rs.push(_rt)}
+  const q=(a,p)=>{const s=Float64Array.from(a).sort();return s[clamp((p*s.length)|0,0,s.length-1)]};
+  const C={hmn:q(hs,.002),hmx:q(hs,.998),mmn:q(ms,.002),mmx:q(ms,.998),rq1:q(rs,.36),rq2:q(rs,.68)};
+  // exotic regions cover about a fifth of the dry land
+  const land=es.filter((e,j)=>Math.pow(clamp((hs[j]-C.hmn)/(C.hmx-C.hmn),0,1),1.35)*HMAX>WL+2.2);
+  C.ext=q(land.length?land:es,.79);
+  return C;
+});
 // ---- Metropolis: a square city on a 16-cell grid of roads ----
-const CR=64,CB=16,BID=new Uint16Array(NN),BLD=[],CITY={portal:null,port:null,parks:[]};
-let CX=0,CY=0,CITYZ=0,PADX=0,PADY=0;
+const CR=64,CB=16,BLD=[],BLK=[],CITY={portal:null,port:null,parks:[]};
+let CX=0,CY=0,PADX=0,PADY=0,CITYON=false;const CITYZ=WL+5;
 const inCity=(x,y,m=0)=>Math.max(Math.abs(wd(x-CX)),Math.abs(wd(y-CY)))<CR+m;
 const BPAL=[[124,152,184],[92,112,142],[172,170,164],[72,92,114],[156,132,108],[64,142,152],[186,194,206],[114,102,146],[150,84,74]];
 const TOWERS=['Aurora','Zenith','Halcyon','Meridian','Obsidian','Vertex','Solace','Nimbus','Cobalt','Helix','Atlas','Lumen','Quasar','Echo','Paragon','Vega','Orion','Kestrel','Sable','Juniper'];
+let CAVES=[];
+let _H,_MO,_M,_R,_B,_X,_T;
+// everything about one world cell, before slopes, colours and lighting
+function cellInfo(x,y,L){
+  rawCell(x,y,L);const C=CAL[L];
+  let h=Math.pow(clamp((_h-C.hmn)/(C.hmx-C.hmn),0,1),1.35)*HMAX;const mo=clamp((_mo-C.mmn)/(C.mmx-C.mmn),0,1);
+  let m,r,b=0,xs=0,ty=_rt<C.rq1?1:_rt<C.rq2?2:3;
+  if(!L){
+    xs=clamp((_ex-C.ext)/.03,0,1);
+    let can=0;
+    if(h<WL)m=WATER;else if(h<WL+2.2)m=SAND;
+    else if(h<HMAX*.6){
+      if(xs>.5)m=ty===1?CRYST:ty===2?FUNG:PRISM;
+      else{
+        if(h>WL+3&&h<HMAX*.56&&mo>.55){const cn=fbm(x/16,y/16,320,3,21);if(cn>.46)can=Math.min(6,(cn-.46)*45)*clamp((mo-.55)*12,0,1)}
+        m=can>.5?FOREST:mo<.34?DUNE:(mo>.42&&mo<.6&&hash(x,y+77)<.08)?FLOWER:GRASS;
+      }
+    }else if(h<HMAX*.8)m=ROCK;else m=SNOW;
+    r=Math.max(WL,h+(m===FOREST?can:0));
+    if(CITYON){
+      const a=wd(x-CX),bb=wd(y-CY),e=Math.max(a<0?-a-1:a,bb<0?-bb-1:bb);
+      if(e<CR+CB){
+        xs=0;
+        if(e>=CR){const t=sm((e-CR+1)/CB);h=lerp(CITYZ,h,t);r=Math.max(WL,h);m=h<WL?WATER:h<WL+2.2?SAND:(t<.6||m===WATER||m===SAND||m>=CRYST)?GRASS:m}
+        else{
+          h=r=CITYZ;
+          const ga=((a%16)+16)%16,gb=((bb%16)+16)%16;m=(ga<4||gb<4||a>=CR-4||bb>=CR-4)?ROAD:PLAZA;
+          const bx=Math.floor((a-4)/16),by=Math.floor((bb-4)/16);
+          if(bx>=-4&&bx<4&&by>=-4&&by<4){
+            const K=BLK[(by+4)*8+bx+4],a0=bx*16+4,b0=by*16+4,a1=Math.min(a0+12,CR-4),b1=Math.min(b0+12,CR-4);
+            const inB=g=>a>=a0+g&&a<a1-g&&bb>=b0+g&&bb<b1-g;
+            if(K.type==='pad'){if(inB(0))m=PAD}
+            else if(K.type==='park'){if(inB(1))m=GRASS}
+            else if(K.type==='bld'&&inB(K.mg)){m=BLDG;h=r=K.bh;b=K.n+1}
+          }
+        }
+      }
+    }
+  }else{
+    // the hollow earth: terraced mesas, fungus jungles, crystal fields and a glowing inner sea
+    h=lerp(h,Math.round(h/6)*6,.55);
+    for(const c of CAVES){const d=Math.hypot(wd(x-c.x),wd(y-c.y));if(d<26)h=lerp(Math.max(h,WL+5),h,sm(clamp((d-14)/12,0,1)))}
+    if(h<WL)m=WATER;else if(h<WL+1.6)m=SAND;else if(h>HMAX*.62)m=BASALT;
+    else m=mo>.58?FUNG:mo<.36?CRYST:MOSS;
+    r=Math.max(WL,h);
+  }
+  _H=h;_MO=mo;_M=m;_R=r;_B=b;_X=xs;_T=ty;
+}
+const zAt=(x,y,L)=>{cellInfo(((x|0)%N+N)%N,((y|0)%N+N)%N,L);return _R};
 function buildCity(){
   let best=1e9;
   for(let k=0;k<300;k++){
     const x=(hash(k,501)*N)|0,y=(hash(k,502)*N)|0;let sc=0;
-    for(let b=-80;b<=80;b+=16)for(let a=-80;a<=80;a+=16){const h=H[((y+b)&MASK)*N+((x+a)&MASK)];sc+=h<WL?(WL-h)*1.5+6:Math.abs(h-(WL+5))}
+    for(let b=-80;b<=80;b+=16)for(let a=-80;a<=80;a+=16){cellInfo((x+a+N)%N,(y+b+N)%N,0);const h=_H;sc+=h<WL?(WL-h)*1.5+6:Math.abs(h-(WL+5))}
     if(sc<best){best=sc;CX=x;CY=y}
-  }
-  CITYZ=WL+5;
-  for(let b=-CR-CB;b<CR+CB;b++)for(let a=-CR-CB;a<CR+CB;a++){
-    const i=((CY+b)&MASK)*N+((CX+a)&MASK),e=Math.max(a<0?-a-1:a,b<0?-b-1:b);
-    if(e>=CR){
-      const t=sm((e-CR+1)/CB),h=lerp(CITYZ,H[i],t);H[i]=h;R[i]=Math.max(WL,h);
-      M[i]=h<WL?WATER:h<WL+2.2?SAND:(t<.6||M[i]===WATER||M[i]===SAND)?GRASS:M[i];continue;
-    }
-    H[i]=R[i]=CITYZ;
-    const ga=((a%16)+16)%16,gb=((b%16)+16)%16;
-    M[i]=(ga<4||gb<4||a>=CR-4||b>=CR-4)?ROAD:PLAZA;
   }
   for(let by=-4;by<4;by++)for(let bx=-4;bx<4;bx++){
     const a0=bx*16+4,b0=by*16+4,a1=Math.min(a0+12,CR-4),b1=Math.min(b0+12,CR-4),hs=hash(bx+50,by+70);
-    const setM=(m,mg)=>{for(let b=b0+mg;b<b1-mg;b++)for(let a=a0+mg;a<a1-mg;a++)M[((CY+b)&MASK)*N+((CX+a)&MASK)]=m};
-    if(bx===3&&by===3){setM(PAD,0);PADX=(CX+(a0+a1)/2+N)%N;PADY=(CY+(b0+b1)/2+N)%N;continue}
+    const K={type:'none'};BLK[(by+4)*8+bx+4]=K;
+    if(bx===3&&by===3){K.type='pad';PADX=(CX+(a0+a1)/2+N)%N;PADY=(CY+(b0+b1)/2+N)%N;continue}
     if(bx===-1&&by===-1){CITY.portal=[(a0+a1)/2,(b0+b1)/2];continue}
     if(bx===0&&by===-1){CITY.port=[a0,b0,a1,b1];continue}
-    if(hs<.13&&!(bx>=-1&&bx<=0&&by>=-1&&by<=0)){setM(GRASS,1);CITY.parks.push([a0,b0,a1,b1]);continue}
+    if(hs<.13&&!(bx>=-1&&bx<=0&&by>=-1&&by<=0)){K.type='park';CITY.parks.push([a0,b0,a1,b1]);continue}
     const mg=1+((hash(bx+9,by+3)*2)|0),dc=Math.max(Math.abs((a0+a1)/2),Math.abs((b0+b1)/2))/CR;
     const bh=CITYZ+8+Math.pow(1-dc,1.5)*88*(.45+.55*hs)+hash(bx,by+11)*6,n=BLD.length;
+    Object.assign(K,{type:'bld',mg,bh,n});
     BLD.push({k:n,cx:(CX+(a0+a1)/2+N)%N,cy:(CY+(b0+b1)/2+N)%N,hw:(a1-a0)/2-mg,hh:(b1-b0)/2-mg,bh,
       col:BPAL[(hash(bx+3,by+5)*BPAL.length)|0],name:TOWERS[n%TOWERS.length]+' Tower'});
-    for(let b=b0+mg;b<b1-mg;b++)for(let a=a0+mg;a<a1-mg;a++){const i=((CY+b)&MASK)*N+((CX+a)&MASK);M[i]=BLDG;R[i]=H[i]=bh;BID[i]=n+1}
   }
+  CITYON=true;
 }
-(function build(){
-  let mn=1e9,mx=-1e9,mmn=1e9,mmx=-1e9;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const fx=x/128,fy=y/128,i=y*N+x;
-    const n=fbm(fx,fy,4,7,1);
-    const r=1-Math.abs(2*fbm(fx*2,fy*2,8,6,7)-1);
-    const m=clamp((n-.45)/.25,0,1);
-    const h=n*.8+r*r*.55*m;
-    H[i]=h;if(h<mn)mn=h;if(h>mx)mx=h;
-    const mo=fbm(fx*1.5,fy*1.5,6,5,11);MO[i]=mo;if(mo<mmn)mmn=mo;if(mo>mmx)mmx=mo;
+buildCity();
+// ---- colour of one cell ----
+const FL=[[240,60,96],[255,210,50],[170,100,240],[250,250,250],[255,130,40]];
+const LAKE=[null,[150,70,240],[120,255,70],[255,70,190]];   // strange lakes in the crystal, fungus and rainbow lands
+function colorCell(x,y,m,h,mo,ty,b,xs,L,i){
+  let j=.9+hash(x*3+1,y*5+2)*.2,c,gl=0;
+  switch(m){
+    case WATER:
+      if(L){c=mix3([90,250,210],[20,70,150],Math.sqrt(clamp((WL-h)/14,0,1)));gl=120;j=1}
+      else if(xs>.35){c=mix3(LAKE[ty],[20,10,40],Math.sqrt(clamp((WL-h)/18,0,1))*.6);gl=ty===3?171:170;j=1}
+      else{c=mix3([60,210,200],[10,44,112],Math.sqrt(clamp((WL-h)/14,0,1)));j=1}
+      break;
+    case SAND:c=L?[226,206,150]:[238,216,160];break;
+    case GRASS:c=mix3([182,190,72],[50,156,62],clamp((mo-.34)*2.6,0,1));break;
+    case FLOWER:c=FL[(hash(x+5,y+9)*FL.length)|0];j=1;break;
+    case FOREST:c=mix3([20,84,40],[58,134,56],hash(x>>1,y>>1));break;
+    case DUNE:c=mix3([242,192,108],[196,134,70],.5+.5*Math.sin(x*.32+y*.13+mo*18));break;
+    case ROCK:c=mix3([160,136,112],[94,88,92],.5+.5*Math.sin(h*1.2+x*.012));if(mo<.38)c=mix3(c,[180,106,72],.45);break;
+    case BLDG:c=BLD[b-1].col;j=.94+hash(x,y)*.12;break;
+    case ROAD:{const a=wd(x-CX),bb=wd(y-CY),ga=((a%16)+16)%16,gb=((bb%16)+16)%16;c=[58,60,68];j=.9+hash(x,y)*.2;
+      if((ga===2&&gb>=4&&(bb&3)<2)||(gb===2&&ga>=4&&(a&3)<2)){c=[206,184,92];j=1}break}
+    case PLAZA:c=((x+y)&1)?[166,162,152]:[148,144,136];j=1;break;
+    case PAD:{const r=Math.hypot(wd(x-PADX),wd(y-PADY));c=r>2.6&&r<3.8?((((x+y)>>1)&1)?[232,192,40]:[34,34,36]):[112,114,120];j=1;break}
+    case CRYST:c=mix3([150,232,255],[196,150,255],hash(x>>1,y>>1));if(hash(x,y+3)<.06){c=[235,250,255];gl=150}break;
+    case FUNG:c=mix3([74,30,96],[40,18,62],hash(x>>1,y>>1));if(hash(x,y+5)<.09){c=hue(hash(x>>2,y>>2),.6);gl=230;j=1}break;
+    case PRISM:c=hue(((x*.011+y*.007+h*.03)%1+1)%1,.6);j=1;break;
+    case MOSS:c=mix3([40,150,120],[96,206,110],mo);if(hash(x,y+7)<.025){c=[120,255,230];gl=200}break;
+    case BASALT:c=mix3([84,70,86],[52,46,60],hash(x>>1,y>>1));if(hash(x,y+9)<.02){c=[255,120,40];gl=210}break;
+    default:c=[244,248,255];j=1;
   }
-  for(let i=0;i<NN;i++){H[i]=Math.pow((H[i]-mn)/(mx-mn),1.35)*HMAX;MO[i]=(MO[i]-mmn)/(mmx-mmn)}
-  WL=HMAX*.17;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const i=y*N+x,h=H[i],mo=MO[i];
-    let can=0;
-    if(h>WL+3&&h<HMAX*.56&&mo>.55){const cn=fbm(x/16,y/16,32,3,21);if(cn>.46)can=Math.min(6,(cn-.46)*45)*clamp((mo-.55)*12,0,1)}
-    let m;
-    if(h<WL)m=WATER;else if(h<WL+2.2)m=SAND;
-    else if(h<HMAX*.6)m=can>.5?FOREST:mo<.34?DUNE:(mo>.42&&mo<.6&&hash(x,y+77)<.08)?FLOWER:GRASS;
-    else if(h<HMAX*.8)m=ROCK;else m=SNOW;
-    M[i]=m;R[i]=Math.max(WL,h+(m===FOREST?can:0));
-  }
-  buildCity();
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const i=y*N+x;
-    const hl=R[y*N+((x-1)&MASK)],hr=R[y*N+((x+1)&MASK)],hu=R[((y-1)&MASK)*N+x],hd=R[((y+1)&MASK)*N+x];
-    let nx=hl-hr,ny=hu-hd,nz=2.2;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
-    NX[i]=nx;NY[i]=ny;NZ[i]=nz;
-    const m=M[i];
-    if((m===GRASS||m===DUNE||m===FLOWER||m===SAND)&&nz<.7)M[i]=ROCK;
-    if(m===SNOW&&nz<.55)M[i]=ROCK;
-  }
-  const FL=[[240,60,96],[255,210,50],[170,100,240],[250,250,250],[255,130,40]];
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const i=y*N+x,h=H[i],mo=MO[i];let j=.9+hash(x*3+1,y*5+2)*.2,c;
-    switch(M[i]){
-      case WATER:c=mix3([60,210,200],[10,44,112],Math.sqrt(clamp((WL-h)/14,0,1)));j=1;break;
-      case SAND:c=[238,216,160];break;
-      case GRASS:c=mix3([182,190,72],[50,156,62],clamp((mo-.34)*2.6,0,1));break;
-      case FLOWER:c=FL[(hash(x+5,y+9)*FL.length)|0];j=1;break;
-      case FOREST:c=mix3([20,84,40],[58,134,56],hash(x>>1,y>>1));break;
-      case DUNE:c=mix3([242,192,108],[196,134,70],.5+.5*Math.sin(x*.32+y*.13+mo*18));break;
-      case ROCK:c=mix3([160,136,112],[94,88,92],.5+.5*Math.sin(h*1.2+x*.012));if(mo<.38)c=mix3(c,[180,106,72],.45);break;
-      case BLDG:c=BLD[BID[i]-1].col;j=.94+hash(x,y)*.12;break;
-      case ROAD:{const a=wd(x-CX),b=wd(y-CY),ga=((a%16)+16)%16,gb=((b%16)+16)%16;c=[58,60,68];j=.9+hash(x,y)*.2;
-        if((ga===2&&gb>=4&&(b&3)<2)||(gb===2&&ga>=4&&(a&3)<2)){c=[206,184,92];j=1}break}
-      case PLAZA:c=((x+y)&1)?[166,162,152]:[148,144,136];j=1;break;
-      case PAD:{const r=Math.hypot(wd(x-PADX),wd(y-PADY));c=r>2.6&&r<3.8?((((x+y)>>1)&1)?[232,192,40]:[34,34,36]):[112,114,120];j=1;break}
-      default:c=[244,248,255];j=1;
-    }
-    COL[i*3]=clamp(c[0]*j,0,255);COL[i*3+1]=clamp(c[1]*j,0,255);COL[i*3+2]=clamp(c[2]*j,0,255);
+  COL[i*3]=clamp(c[0]*j,0,255);COL[i*3+1]=clamp(c[1]*j,0,255);COL[i*3+2]=clamp(c[2]*j,0,255);GLW[i]=gl;
+}
+// ---- tiles: generate one 64 x 64 tile (plus a margin for slopes and shading) into the window ----
+const GM=5,GS=TS+2*GM,GG=GS*GS;
+const sR=new Float32Array(GG),sH=new Float32Array(GG),sMO=new Float32Array(GG),sM=new Uint8Array(GG),sX=new Uint8Array(GG),sT=new Uint8Array(GG),sB=new Uint16Array(GG);
+const tA=new Float32Array(GG),tB=new Float32Array(GG);
+const TKEY=new Int32Array(TQ*TQ).fill(-1),TSP=new Array(TQ*TQ).fill(null).map(()=>[]);
+const tkey=(tx,ty)=>S.layer*TW*TW+ty*TW+tx;
+let tileSprites=null;    // set once the sprite types exist
+function genTile(tx,ty){
+  const L=S.layer,x0=tx*TS-GM,y0=ty*TS-GM;
+  for(let v=0;v<GS;v++)for(let u=0;u<GS;u++){
+    cellInfo((x0+u+N)%N,(y0+v+N)%N,L);const j=v*GS+u;
+    sR[j]=_R;sM[j]=_M;sH[j]=_H;sMO[j]=_MO;sX[j]=_X*255;sT[j]=_T;sB[j]=_B;
   }
   // ambient occlusion: how far a cell sits below its blurred neighbourhood
-  const tmp=new Float32Array(NN),bl=new Float32Array(NN);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let k=-4;k<=4;k++)s+=R[y*N+((x+k)&MASK)];tmp[y*N+x]=s/9}
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let k=-4;k<=4;k++)s+=tmp[((y+k)&MASK)*N+x];bl[y*N+x]=s/9}
-  for(let i=0;i<NN;i++)AO[i]=clamp(1-(bl[i]-R[i])*.08,M[i]>=BLDG?.62:.38,1.12);
-})();
+  for(let v=0;v<GS;v++)for(let u=4;u<GS-4;u++){let s=0;for(let k=-4;k<=4;k++)s+=sR[v*GS+u+k];tA[v*GS+u]=s/9}
+  for(let v=4;v<GS-4;v++)for(let u=4;u<GS-4;u++){let s=0;for(let k=-4;k<=4;k++)s+=tA[(v+k)*GS+u];tB[v*GS+u]=s/9}
+  for(let v=GM;v<GM+TS;v++)for(let u=GM;u<GM+TS;u++){
+    const j=v*GS+u,x=(x0+u+N)%N,y=(y0+v+N)%N,i=(y&MASK)*Q+(x&MASK);
+    let nx=sR[j-1]-sR[j+1],ny=sR[j-GS]-sR[j+GS],nz=2.2;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+    let m=sM[j];
+    if((m===GRASS||m===DUNE||m===FLOWER||m===SAND||m===MOSS)&&nz<.7)m=L?BASALT:ROCK;
+    if(m===SNOW&&nz<.55)m=ROCK;
+    NX[i]=nx;NY[i]=ny;NZ[i]=nz;M[i]=m;R[i]=sR[j];BID[i]=sB[j];SH[i]=255;EXW[i]=sX[j];
+    AO[i]=clamp(1-(tB[j]-sR[j])*.08,isCityM(m)?.62:.38,1.12);
+    DSH[i]=m===WATER?Math.min(30,(WL-sH[j])*5)|0:0;      // shallow water near the shore is where the surf breaks
+    colorCell(x,y,m,sH[j],sMO[j],sT[j],sB[j],sX[j],L,i);
+  }
+  const slot=(tx&(TQ-1))+((ty&(TQ-1))*TQ);
+  TSP[slot]=tileSprites?tileSprites(tx,ty,L):[];TKEY[slot]=tkey(tx,ty);
+}
+// nearest tiles first; keep the 15 x 15 tiles around you loaded (at least 448 cells in every direction)
+const TORD=[];for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++)TORD.push([dx,dy]);TORD.sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]));
+function streamTiles(ms){
+  const t0=performance.now(),ptx=Math.floor(S.px/TS),pty=Math.floor(S.py/TS);let n=0;
+  for(const [dx,dy] of TORD){
+    const tx=((ptx+dx)%TW+TW)%TW,ty=((pty+dy)%TW+TW)%TW,slot=(tx&(TQ-1))+((ty&(TQ-1))*TQ);
+    if(TKEY[slot]===tkey(tx,ty))continue;
+    genTile(tx,ty);n++;
+    if(performance.now()-t0>ms)break;
+  }
+  return n;
+}
 const ground=(x,y)=>{
   const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;
-  const i0=(yi&MASK)*N+(xi&MASK);if(M[i0]>=BLDG)return R[i0];   // city: crisp walls, flat streets
-  const g=(a,b)=>R[(b&MASK)*N+(a&MASK)];
+  const i0=(yi&MASK)*Q+(xi&MASK);if(isCityM(M[i0]))return R[i0];   // city: crisp walls, flat streets
+  const g=(a,b)=>R[(b&MASK)*Q+(a&MASK)];
   return (g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy;
 };
-const matAt=(x,y)=>M[((y|0)&MASK)*N+((x|0)&MASK)];
-// distance from each water cell to the nearest land (for rolling surf), capped at 30
-const DSH=new Uint8Array(NN).fill(255);
-{
-  const q=new Int32Array(NN);let qh=0,qt=0;
-  for(let i=0;i<NN;i++)if(M[i]!==WATER){DSH[i]=0;q[qt++]=i}
-  while(qh<qt){const i=q[qh++],d=DSH[i];if(d>=30)continue;const x=i&MASK,y=i>>9;
-    for(const j of [y*N+((x+1)&MASK),y*N+((x-1)&MASK),((y+1)&MASK)*N+x,((y-1)&MASK)*N+x])if(DSH[j]===255){DSH[j]=d+1;q[qt++]=j}}
-}
+const matAt=(x,y)=>M[((y|0)&MASK)*Q+((x|0)&MASK)];
 
 // cloud texture (128x128, tiles over the world at 4 units per texel)
 const CT=new Float32Array(128*128);
@@ -242,10 +321,10 @@ function updShadow(Lx,Ly,Lz,rowsPer){
   const hl=Math.hypot(Lx,Ly)||1e-3,dx=Lx/hl,dy=Ly/hl,te=Lz/hl;
   for(let k=0;k<rowsPer;k++){
     const y=shRow;shRow=(shRow+1)&MASK;
-    for(let x=0;x<N;x++){
-      const i=y*N+x,h0=R[i];let lit=255,t=1.2;
+    for(let x=0;x<Q;x++){
+      const i=y*Q+x,h0=R[i];let lit=255,t=1.2;
       while(t<110){
-        if(R[(((y+dy*t)|0)&MASK)*N+(((x+dx*t)|0)&MASK)]>h0+t*te+.4){lit=0;break}
+        if(R[(((y+dy*t)|0)&MASK)*Q+(((x+dx*t)|0)&MASK)]>h0+t*te+.4){lit=0;break}
         t=t*1.1+.6;
       }
       SH[i]=lit;
@@ -255,7 +334,8 @@ function updShadow(Lx,Ly,Lz,rowsPer){
 
 // ================= sprites =================
 const PINE=0,OAK=1,CACT=2,BOULD=3,STONE=4,GEM=5,BIRD=6,SHADE=7,BOLT=8,SPARK=9,
-  CAR=10,FCAR=11,PLANE=12,SHIP=13,ROCKET=14,PORTAL=15,LAMP=16,DOOR=17,SPIRE=18,PED=19,SIGN=20;
+  CAR=10,FCAR=11,PLANE=12,SHIP=13,ROCKET=14,PORTAL=15,LAMP=16,DOOR=17,SPIRE=18,PED=19,SIGN=20,
+  CRYSTAL=21,MUSH=22,CAVE=23,SHAFT=24;
 const RAW=[
   [["A"],[" ^ ","/#\\"],[" ^ ","/#\\"," | "],["  ^  "," /#\\ ","/###\\","  |  "],
    ["   ^   ","  /#\\  "," /###\\ ","  /#\\  "," /###\\ ","/#####\\","   |   "],
@@ -283,8 +363,18 @@ const RAW=[
   [["|"],["*","|"],[" * "," | ","/|\\"," | "," | "]],
   [["i"],["o","|"],[" o ","/|\\","/ \\"]],
   [["#"]],
+  // crystal spires
+  [["^"],["/\\","\\/"],[" /\\ ","/||\\","\\||/"," \\/ "],["  /\\  "," /||\\ ","/ || \\","| || |","\\ || /"," \\||/ ","  \\/  "],
+   ["    /\\      ","   /||\\  /\\ ","  / || \\/||\\"," /  ||  \\||/","|   ||   \\/ ","|   ||   |  "," \\  ||  /|  ","  \\ || / |  ","   \\||/__|  "]],
+  // giant glowing mushrooms
+  [["T"],["(O)"," | "],[" .-o-. ","(o O o)"," '-|-' ","   |   "],["   .-~~~-.   "," .'o  O  o'. ","(___o___O___)","     | |     ","     | |     ","    /   \\    "],
+   ["      .--~~~~--.      ","   .-' o   O   o '-.   "," .'  O    o    O    '. ","(______o___O___o______)","        |     |        ","        |     |        ","        |     |        ","       /       \\       "]],
+  // cave mouths down to the hollow earth
+  [["n"],["/^\\"],[" /^^\\ ","/ __ \\","|/vv\\|"],["   /^^^\\   ","  /     \\  "," /  ___  \\ ","/  /...\\  \\","| | vvv | |"]],
+  // shafts of daylight that lead back up
+  [["|"],["|","|"],[" | ","|||","|||"," | "],["  |  "," ||| ","|||||","|||||","|||||"," ||| ","  |  "]],
 ];
-const DEFC=['S','S','S','S','S','S','S','X','W','W','V','V','S','U','S','P','T','J','T','V','N'];
+const DEFC=['S','S','S','S','S','S','S','X','W','W','V','V','S','U','S','P','T','J','T','V','N','P','O','S','H'];
 const BIRD2=[["-"],["_v_"]];
 const pad=l=>{const w=Math.max(...l.map(s=>s.length));const a=l.map(s=>s.padEnd(w));a.w=w;return a};
 const ART=RAW.map(t=>t.map(pad)),ARTB=BIRD2.map(pad);
@@ -310,44 +400,55 @@ const CMAP=[
   {'*':'A'},
   {'o':'F'},
   {},
+  {},
+  {'|':'T','/':'T','\\':'T'},
+  {'.':'K','_':'K','v':'Y'},
+  {},
 ];
 const CLS={F:[232,188,150],G:[44,140,58],L:[134,212,92],D:[20,80,38],B:[116,76,42],C:[64,160,76],S:[164,158,150],T:[96,92,90],R:[90,232,255],K:[22,22,34],X:[110,70,160],Y:[255,60,36]};
 
-let SP=[];
-{
-  const cnt=[0,0,0,0],cap=[1400,900,450,450];
-  for(let k=0;k<60000;k++){
-    const x=hash(k,1)*N,y=hash(k,2)*N,i=((y|0)&MASK)*N+((x|0)&MASK),m=M[i],h=H[i],mo=MO[i],r=hash(k,3);
-    let t=-1;
-    if(m===GRASS&&h>HMAX*.33&&mo>.42&&r<.5)t=PINE;
-    else if(m===FOREST&&r<.05)t=PINE;
-    else if((m===GRASS||m===FLOWER)&&h<HMAX*.4&&mo>.4&&r<.3)t=OAK;
-    else if(m===DUNE&&r<.22)t=CACT;
-    else if((m===ROCK||m===GRASS||m===SAND||m===DUNE)&&r<.025)t=BOULD;
-    if(t<0||cnt[t]>=cap[t])continue;cnt[t]++;
-    const hs=hash(k,4);
-    SP.push({t,x,y,z:ground(x,y)-.3,h:[9+hs*6,6.5+hs*4,4+hs*2.5,1.6+hs*1.6][t],k});
+// ================= landmarks of the big world: caves, shard circles, portals =================
+const dist2=(a,x,y)=>Math.hypot(wd(a.x-x),wd(a.y-y));
+const slopeAt=(x,y,L)=>{const a=zAt(x+2,y,L),c=zAt(x-2,y,L),b=zAt(x,y+2,L),d=zAt(x,y-2,L);return Math.hypot(a-c,b-d)/4};
+// try places from place(k) until one passes ok(material,height,x,y) and is flat enough
+function findSpot(tries,L,ok,maxSlope,place){
+  for(let k=0;k<tries;k++){
+    const [x,y]=place(k),X=((x|0)%N+N)%N,Y=((y|0)%N+N)%N;cellInfo(X,Y,L);const m=_M;
+    if(!ok(m,_H,X,Y)||slopeAt(X,Y,L)>maxSlope)continue;
+    return {x:X+.5,y:Y+.5,m};
   }
+  return null;
 }
+const rnd=(k,s)=>hash(k,s)*N;
+const around=(c,k,s,r0,r1)=>{const an=hash(k,s)*6.283,r=r0+hash(k,s+1)*(r1-r0);return [c.x+Math.cos(an)*r,c.y+Math.sin(an)*r]};
+const CTR={x:CX,y:CY},EXO=m=>m===CRYST||m===FUNG||m===PRISM;
+// eight cave mouths lead down into the hollow earth; the first is a short walk from Metropolis
+for(let n=0;n<8;n++){
+  const s=findSpot(6000,0,(m,h,x,y)=>(m===GRASS||m===ROCK||m===DUNE||m===FOREST||m===FLOWER||EXO(m))&&h>WL+5&&!inCity(x,y,30)&&!CAVES.some(c=>dist2(c,x,y)<500),
+    .45,k=>n?[rnd(k,1201+n*3),rnd(k,1202+n*3)]:around(CTR,k,1290,130,240));
+  if(s)CAVES.push(s);
+}
+// twelve shards: nine on the surface (three of them near the city), three in the hollow earth
 const SITES=[];
-for(let k=0;k<8000&&SITES.length<12;k++){
-  const x=hash(k,91)*N,y=hash(k,92)*N,i=((y|0)&MASK)*N+((x|0)&MASK),m=M[i],h=H[i];
-  if(!(m===GRASS||m===DUNE||m===FLOWER))continue;
-  if(NZ[i]<.88||h<WL+4||h>HMAX*.55||inCity(x,y,40))continue;
-  if(SITES.some(s=>Math.hypot(wd(s.x-x),wd(s.y-y))<80))continue;
-  SITES.push({x,y});
-}
-SP=SP.filter(o=>!SITES.some(s=>Math.hypot(wd(s.x-o.x),wd(s.y-o.y))<13));
+const siteOK=L=>(m,h,x,y)=>(L?(m===MOSS||m===CRYST||m===FUNG):(m===GRASS||m===DUNE||m===FLOWER||EXO(m)))&&h>WL+4&&h<HMAX*.55&&(L||!inCity(x,y,40))&&
+  !SITES.some(s=>s.L===L&&dist2(s,x,y)<(L?250:SITES.length<3?150:480))&&!CAVES.some(c=>dist2(c,x,y)<40);
+for(let n=0;n<9;n++){const s=findSpot(6000,0,siteOK(0),.2,k=>n<3?around(CTR,k,1300+n*7,160,600):[rnd(k,1310+n*5),rnd(k,1311+n*5)]);if(s){s.L=0;SITES.push(s)}}
+for(let n=0;n<3;n++){const c=CAVES[n%CAVES.length];const s=findSpot(6000,1,siteOK(1),.2,k=>around(c,k,1400+n*7,80,350));if(s){s.L=1;SITES.push(s)}}
+let SP=[];
 const GEMS=[];
 SITES.forEach((s,n)=>{
-  for(let j=0;j<7;j++){const an=j/7*Math.PI*2+n,x=s.x+Math.cos(an)*9,y=s.y+Math.sin(an)*9;SP.push({t:STONE,x,y,z:ground(x,y)-.5,h:6+hash(n,j)*3,k:j})}
-  const g={t:GEM,x:s.x,y:s.y,z0:ground(s.x,s.y)+3,z:0,h:2.6,k:n,got:false};SP.push(g);GEMS.push(g);
+  for(let j=0;j<7;j++){const an=j/7*Math.PI*2+n,x=s.x+Math.cos(an)*9,y=s.y+Math.sin(an)*9;SP.push({t:STONE,x,y,z:zAt(x,y,s.L)-.5,h:6+hash(n,j)*3,k:j,L:s.L})}
+  const g={t:GEM,x:s.x,y:s.y,z0:zAt(s.x,s.y,s.L)+3,z:0,h:2.6,k:n,got:false,L:s.L};SP.push(g);GEMS.push(g);
 });
-const FLOCKS=[0,1,2,3].map(n=>({cx:hash(n,301)*N,cy:hash(n,302)*N,r:40+hash(n,303)*60,w:(.05+hash(n,304)*.05)*(n&1?1:-1),z:HMAX*.75+hash(n,305)*25}));
+CAVES.forEach((c,n)=>{
+  c.z=zAt(c.x,c.y,0);SP.push({t:CAVE,x:c.x,y:c.y,z:c.z-.3,h:12,k:n,far:true});
+  c.iz=zAt(c.x,c.y,1);SP.push({t:SHAFT,x:c.x,y:c.y,z:c.iz-.2,h:34,k:n,far:true,L:1});
+});
+const FLOCKS=[0,1,2,3,4,5,6,7].map(n=>{const [cx,cy]=n<3?around(CTR,n,1600,80,500):[hash(n,301)*N,hash(n,302)*N];
+  return {cx,cy,r:40+hash(n,303)*60,w:(.05+hash(n,304)*.05)*(n&1?1:-1),z:HMAX*.75+hash(n,305)*25}});
 FLOCKS.forEach(f=>{for(let j=0;j<7;j++)SP.push({t:BIRD,f,j,x:0,y:0,z:f.z,h:2.4,k:j})});
 
 // ================= Metropolis: street furniture, traffic, aircraft, portals =================
-SP=SP.filter(o=>o.t===BIRD||!inCity(o.x,o.y,2));
 const cpos=(a,b)=>[(CX+a+N)%N,(CY+b+N)%N];
 for(let by=-4;by<4;by++)for(let bx=-4;bx<4;bx++){const [x,y]=cpos(bx*16+4.5,by*16+4.5);SP.push({t:LAMP,x,y,z:CITYZ,h:5,k:bx*8+by})}
 BLD.forEach((B,n)=>{B.dx=B.cx;B.dy=(B.cy-B.hh-.6+N)%N;SP.push({t:DOOR,x:B.dx,y:B.dy,z:CITYZ,h:3,k:n})});
@@ -357,20 +458,55 @@ BLD.forEach((B,n)=>{B.dx=B.cx;B.dy=(B.cy-B.hh-.6+N)%N;SP.push({t:DOOR,x:B.dx,y:B
   art:[pad([' '+B.name.split(' ')[0].toUpperCase()+' '])]}));
 for(const [a0,b0,a1,b1] of CITY.parks)for(let j=0;j<3;j++){const [x,y]=cpos(a0+2+hash(a0+j,b0)*(a1-a0-4),b0+2+hash(b0+j,a0)*(b1-b0-4));SP.push({t:OAK,x,y,z:CITYZ-.3,h:6+hash(j,a0)*3,k:j})}
 
-const PNAME={[DUNE]:'the Desert',[SNOW]:'the Mountains',[ROCK]:'the Mountains',[GRASS]:'the Meadows',[SAND]:'the Beach',[FLOWER]:'the Flower Fields'};
+const PNAME={[DUNE]:'the Desert',[SNOW]:'the Mountains',[ROCK]:'the Mountains',[GRASS]:'the Meadows',[SAND]:'the Beach',[FLOWER]:'the Flower Fields',
+  [CRYST]:'the Crystal Forest',[FUNG]:'the Fungus Fields',[PRISM]:'the Rainbow Desert'};
 const PORTALS=[];
 {
   const [x0,y0]=cpos(CITY.portal[0],CITY.portal[1]);PORTALS.push({x:x0,y:y0,name:'Metropolis'});
-  for(const ms of [[DUNE],[SNOW,ROCK],[GRASS],[SAND,FLOWER]]){
-    for(let k=0;k<20000;k++){
-      const x=hash(k,701+ms[0])*N,y=hash(k,702+ms[0])*N,i=((y|0)&MASK)*N+((x|0)&MASK);
-      if(!ms.includes(M[i])||NZ[i]<(M[i]===ROCK||M[i]===SNOW?.7:.85)||inCity(x,y,60))continue;
-      if(PORTALS.some(p=>Math.hypot(wd(p.x-x),wd(p.y-y))<110)||SITES.some(s=>Math.hypot(wd(s.x-x),wd(s.y-y))<25))continue;
-      PORTALS.push({x,y,name:PNAME[M[i]]});break;
+  [[CRYST],[DUNE],[FUNG],[SNOW,ROCK],[PRISM],[GRASS],[SAND,FLOWER]].forEach((ms,n)=>{
+    const s=findSpot(30000,0,(m,h,x,y)=>ms.includes(m)&&!inCity(x,y,60)&&!PORTALS.some(p=>dist2(p,x,y)<700)&&!SITES.some(q=>dist2(q,x,y)<25)&&!CAVES.some(c=>dist2(c,x,y)<25),
+      ms[0]===SNOW?.45:.22,k=>[rnd(k,1501+n*3),rnd(k,1502+n*3)]);
+    if(s)PORTALS.push({x:s.x,y:s.y,name:PNAME[s.m]});
+  });
+  PORTALS.forEach((p,n)=>{p.z=zAt(p.x,p.y,0)-.2;SP.push({t:PORTAL,x:p.x,y:p.y,z:p.z,h:7,k:n,far:true})});
+}
+// the fixed objects of each layer, and the trees, crystals and mushrooms each tile grows
+const SPL=[SP.filter(o=>!o.L),SP.filter(o=>o.L===1)];
+tileSprites=(tx,ty,L)=>{
+  const out=[],key=((ty*TW+tx)*2+L)*977+13;
+  for(let k=0;k<150;k++){
+    const u=hash(k,key)*TS,v=hash(k,key+1)*TS,j=((v|0)+GM)*GS+((u|0)+GM),m=sM[j],h=sH[j],mo=sMO[j],r=hash(k,key+2);
+    let t=-1;
+    if(!L){
+      if(m===GRASS&&h>HMAX*.33&&mo>.42&&r<.5)t=PINE;
+      else if(m===FOREST&&r<.05)t=PINE;
+      else if((m===GRASS||m===FLOWER)&&h<HMAX*.4&&mo>.4&&r<.3)t=OAK;
+      else if(m===DUNE&&r<.22)t=CACT;
+      else if((m===ROCK||m===GRASS||m===SAND||m===DUNE)&&r<.025)t=BOULD;
+      else if(m===CRYST&&r<.3)t=CRYSTAL;
+      else if(m===FUNG&&r<.3)t=MUSH;
+      else if(m===PRISM&&r<.03)t=CRYSTAL;
+    }else{
+      if(m===FUNG&&r<.35)t=MUSH;else if(m===CRYST&&r<.3)t=CRYSTAL;else if(m===MOSS&&r<.07)t=MUSH;else if((m===BASALT||m===MOSS)&&r<.04)t=BOULD;
     }
+    if(t<0)continue;
+    const x=tx*TS+u,y=ty*TS+v;
+    if(!L&&inCity(x,y,2))continue;
+    if(SITES.some(s=>s.L===L&&dist2(s,x,y)<13)||CAVES.some(c=>dist2(c,x,y)<9)||(!L&&PORTALS.some(p=>dist2(p,x,y)<6)))continue;
+    const hs=hash(k,key+3),big=L?1.7:1;
+    out.push({t,x,y,z:sR[j]-.3,h:t===CRYSTAL?(5+hs*9)*big:t===MUSH?(4+hs*5)*big*(L&&m===FUNG?1.4:1):[9+hs*6,6.5+hs*4,4+hs*2.5,1.6+hs*1.6][t],k:(k*7+key)&1023});
   }
-  SP=SP.filter(o=>!PORTALS.some(p=>Math.hypot(wd(p.x-o.x),wd(p.y-o.y))<6));
-  PORTALS.forEach((p,n)=>{p.z=ground(p.x,p.y)-.2;SP.push({t:PORTAL,x:p.x,y:p.y,z:p.z,h:7,k:n,far:true})});
+  return out;
+};
+// sprites near you: the layer's fixed objects plus whatever grows on the loaded tiles within reach
+function nearSprites(){
+  const L=S.layer,out=SPL[L].slice(),ptx=Math.floor(S.px/TS),pty=Math.floor(S.py/TS);
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){
+    const tx=((ptx+dx)%TW+TW)%TW,ty=((pty+dy)%TW+TW)%TW,s=(tx&(TQ-1))+((ty&(TQ-1))*TQ);
+    if(TKEY[s]===tkey(tx,ty))for(const o of TSP[s])out.push(o);
+  }
+  if(!L)out.push(...VEH,...AIR,...PEDS);
+  return out;
 }
 
 const VPAL=[[220,40,40],[240,200,40],[40,120,230],[232,232,236],[34,34,40],[40,180,90],[250,120,30],[160,60,200]];
@@ -422,7 +558,7 @@ function updateCity(now,dt,E){
     }
   }
   // the rocket: rolls out, counts down, launches, repeats
-  const R0=ROCK0,tt=(Ts+30)%95,dist=Math.hypot(wd(PADX-S.px),wd(PADY-S.py)),tell=S.playing&&!S.inside&&dist<220;
+  const R0=ROCK0,tt=(Ts+30)%95,dist=Math.hypot(wd(PADX-S.px),wd(PADY-S.py)),tell=S.playing&&!S.inside&&!S.layer&&dist<220;
   if(tt<75){
     R0.z=CITYZ;R0.lift=false;if(tt<65)R0.cd=0;
     if(tt>65&&tell){const n=Math.ceil(75-tt);if(n!==R0.cd){R0.cd=n;msg(`Rocket launch in ${n}`,950)}}
@@ -434,6 +570,9 @@ function updateCity(now,dt,E){
     if(ft<6)for(let j=0;j<2;j++)FX.push({t:SPARK,x:PADX+(Math.random()-.5)*3,y:PADY+(Math.random()-.5)*3,z:CITYZ,vx:(Math.random()-.5)*24,vy:(Math.random()-.5)*24,vz:Math.random()*3,g:0,h:3,life:1.5+Math.random(),col:[180,180,186],k:j});
   }
   // portal sparkles
+  // embers rise from every cave mouth, so you can find them from afar
+  if(!S.layer)for(const c of CAVES)if(Math.random()<dt*9&&Math.hypot(wd(c.x-S.px),wd(c.y-S.py))<300)
+    FX.push({t:SPARK,x:c.x+(Math.random()-.5)*3,y:c.y+(Math.random()-.5)*3,z:c.z+2,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,vz:5+Math.random()*4,g:0,h:1,life:3.5,col:[255,110+Math.random()*80,40],k:0});
   PORTALS.forEach((p,n)=>{if(Math.random()<dt*5&&Math.hypot(wd(p.x-S.px),wd(p.y-S.py))<160)
     FX.push({t:SPARK,x:p.x+(Math.random()-.5)*4,y:p.y+(Math.random()-.5)*4,z:p.z+Math.random()*6,vx:0,vy:0,vz:2,g:0,h:1,life:1,col:hue((Ts*.1+n*.2)%1),k:0})});
   for(let i=FX.length-1;i>=0;i--){const p=FX[i];p.life-=dt;if(p.life<=0){if(p.home)gainMatter();FX.splice(i,1);continue}
@@ -449,12 +588,12 @@ function updateCity(now,dt,E){
 // ================= night creatures ("shades") =================
 const MOBS=[];let nextSpawn=0,mobK=0;
 const isNight=E=>E.sz<-.04;
-function safeAt(x,y,r=15){for(let i=0;i<SITES.length;i++)if(GEMS[i].got&&Math.hypot(wd(SITES[i].x-x),wd(SITES[i].y-y))<r)return SITES[i];return null}
+function safeAt(x,y,r=15){for(let i=0;i<SITES.length;i++)if(GEMS[i].got&&!SITES[i].L&&Math.hypot(wd(SITES[i].x-x),wd(SITES[i].y-y))<r)return SITES[i];return null}
 function updateMobs(dt,now,E){
   const night=SET.mobs&&isNight(E);
   if(night!==S.wasNight){
     if(night){msg('Night falls. The shades are hunting. Click or X fires your staff.',4500);nextSpawn=now+5000}
-    else{S.hearts=S.maxH;msg('Dawn. The shades fade away.',3500)}
+    else if(!S.layer){S.hearts=S.maxH;msg('Dawn. The shades fade away.',3500)}
     S.wasNight=night;
   }
   if(night&&S.fly&&!S.ride){S.fly=false;S.vz=0;msg('The night air is too heavy to fly. A flying car can.',2500)}
@@ -471,7 +610,7 @@ function updateMobs(dt,now,E){
   const circ=safeAt(S.px,S.py),hide=circ||S.inside||S.ride;
   if(night&&circ&&!S.safe)msg('Safe inside the stone circle.',2000);
   S.safe=!!circ;
-  const inB=(x,y)=>M[((y|0)&MASK)*N+((x|0)&MASK)]===BLDG;
+  const inB=(x,y)=>M[((y|0)&MASK)*Q+((x|0)&MASK)]===BLDG;
   for(let i=MOBS.length-1;i>=0;i--){
     const m=MOBS[i];
     if(m.dying){m.fade-=dt*.7;if(m.fade<=0)MOBS.splice(i,1);continue}
@@ -500,8 +639,9 @@ function hit(m,now){
   S.px=(S.px+dx/d*9+N)%N;S.py=(S.py+dy/d*9+N)%N;S.vz=14;
   if(S.hearts>0){msg(`Caught! ${S.hearts} ${S.hearts>1?'hearts':'heart'} left. Run!`,2500);return}
   let home=null,hd=1e9;
-  SITES.forEach((s,i)=>{if(!GEMS[i].got)return;const q=Math.hypot(wd(s.x-S.px),wd(s.y-S.py));if(q<hd){hd=q;home=s}});
+  SITES.forEach((s,i)=>{if(!GEMS[i].got||s.L)return;const q=Math.hypot(wd(s.x-S.px),wd(s.y-S.py));if(q<hd){hd=q;home=s}});
   if(home){S.px=(home.x+4)%N;S.py=home.y}else{S.px=S.sx;S.py=S.sy}
+  streamTiles(300);
   S.hearts=S.maxH;S.vz=0;S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.invuln=now+3000;
   for(const q of MOBS)q.dying=true;nextSpawn=now+6000;
   msg(home?'The shades took you. You wake in a stone circle.':'The shades took you. You wake where you started.',4500);
@@ -681,13 +821,25 @@ function renderInterior(T,E){
 function usePortal(n,now){
   const d=PORTALS[(n+1)%PORTALS.length];
   S.px=(d.x+Math.cos(S.a)*6+N)%N;S.py=(d.y+Math.sin(S.a)*6+N)%N;
+  streamTiles(300);   // the far end of the portal is usually outside the loaded window: build it now
   S.pz=Math.max(ground(S.px,S.py),WL)+(S.ride&&!S.ride.fly?2.6:4.5);camZ=S.pz;S.vz=0;S.pcd=now+2500;S.pflash=now;
   for(const m of MOBS)m.dying=true;
   for(let j=0;j<30;j++)FX.push({t:SPARK,x:d.x,y:d.y,z:d.z+3,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,vz:Math.random()*10,g:10,h:1,life:1,col:hue(Math.random()),k:j});
   msg(`Portal  ->  ${d.name}`,2500);
 }
+// down a cave into the hollow earth, or up a shaft of light back to the surface
+function goLayer(L,c,now){
+  S.layer=L;S.fly=false;S.vz=0;S.top=false;S.region=null;S.exw=0;
+  TKEY.fill(-1);R.fill(-60);M.fill(BASALT);COL.fill(0);GLW.fill(0);EXW.fill(0);
+  const an=S.a;S.px=(c.x+Math.cos(an)*7+N)%N;S.py=(c.y+Math.sin(an)*7+N)%N;
+  streamTiles(450);
+  const E=env(S.t);updShadow(E.lx,E.ly,E.lz,Q);
+  S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.pcd=now+2500;S.pflash=now;
+  for(const m of MOBS)m.dying=true;BOLTS.length=0;
+  msg(L?'You climb down into the hollow earth. A small sun burns inside the world.':'You climb back up into the open air.',4500);
+}
 function toggleRide(){
-  if(!S.playing||S.inside)return;
+  if(!S.playing||S.inside||S.layer)return;
   if(S.ride){
     const v=S.ride;S.ride=null;v.parked=true;v.x=S.px;v.y=S.py;
     v.z=v.fly?Math.max(ground(S.px,S.py),S.pz-3.5):Math.max(ground(S.px,S.py),WL);
@@ -701,17 +853,26 @@ function toggleRide(){
 }
 
 // ================= minimap =================
-const MW=32,MH=16,MAPG=[],MAPC=[];
-{
-  const G={[WATER]:['~',[60,130,220]],[SAND]:['.',[236,214,160]],[GRASS]:[',',[110,190,80]],[FLOWER]:[',',[230,120,170]],
-    [FOREST]:['&',[40,140,64]],[DUNE]:[':',[226,172,96]],[ROCK]:['^',[170,156,142]],[SNOW]:['A',[244,248,255]],
-    [BLDG]:['#',[206,210,222]],[ROAD]:['+',[130,130,140]],[PLAZA]:['.',[190,188,178]],[PAD]:['=',[232,196,60]]};
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const g=G[matAt(x*16+8,y*32+16)];MAPG.push(g[0]);MAPC.push(`rgb(${g[1].join(',')})`)}
+// the whole world (or the whole hollow earth) at about 107 x 213 cells per character, built the first time it is shown
+const MW=48,MH=24,MSX=N/MW,MSY=N/MH,MAPS=[];
+const MAPGL={[WATER]:['~',[60,130,220]],[SAND]:['.',[236,214,160]],[GRASS]:[',',[110,190,80]],[FLOWER]:[',',[230,120,170]],
+  [FOREST]:['&',[40,140,64]],[DUNE]:[':',[226,172,96]],[ROCK]:['^',[170,156,142]],[SNOW]:['A',[244,248,255]],
+  [BLDG]:['#',[206,210,222]],[ROAD]:['+',[130,130,140]],[PLAZA]:['#',[206,210,222]],[PAD]:['=',[232,196,60]],
+  [CRYST]:['*',[170,230,255]],[FUNG]:['T',[220,90,255]],[PRISM]:['%',[255,120,200]],[MOSS]:['"',[70,200,140]],[BASALT]:['^',[150,110,130]]};
+function mapFor(L){
+  if(MAPS[L])return MAPS[L];
+  const G=[],C=[];
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    cellInfo((x*MSX+MSX/2)|0,(y*MSY+MSY/2)|0,L);let g=MAPGL[_M];
+    if(_M===WATER&&(L||_X>.35))g=['~',L?[90,240,200]:LAKE[_T]];
+    G.push(g[0]);C.push(`rgb(${g[1].map(v=>v|0).join(',')})`);
+  }
+  return MAPS[L]={G,C};
 }
 
 // ================= state =================
 const SET={look:1,tint:1,fs:12,shadows:true,edges:true,objects:true,mobs:true,words:false};
-const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0,top:false,zoom:1,matter:0,maxH:3,upg:0};
+const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0,top:false,zoom:1,matter:0,maxH:3,upg:0,layer:0,exw:0};
 S.px=(CX-100+N)%N;S.py=(CY+2+N)%N;S.a=0;   // the opening fly-over heads down Metropolis main street
 let camZ=40,onGround=false;
 const msgs=[];const msg=(t,ms=3000)=>{msgs.length=0;msgs.push({t,until:performance.now()+ms})};
@@ -756,19 +917,38 @@ function fin(r,g,b){
   }
   return q5(gm(r),gm(g),gm(b));
 }
-const hue=(h,l=.62)=>{const f=n=>{const k=(n+h*12)%12;return l-.9*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))};return [f(0)*255,f(8)*255,f(4)*255]};
+const hue=(h,l=.62)=>{h=((h%1)+1)%1;const f=n=>{const k=(n+h*12)%12;return l-.9*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))};return [f(0)*255,f(8)*255,f(4)*255]};
 
 const RAMP=[" .-~~=~"," .:;+*%"," .,;\"vW"," .;%&@@"," .:=+#%"," .:+*#@"," .:*o%@"," .,-~=~",
-  " .:-=+#"," .,-:=+"," .:;=+#"," .-=+#%"].map(s=>[...s].map(c=>c.charCodeAt(0)));
+  " .:-=+#"," .,-:=+"," .:;=+#"," .-=+#%",
+  " .,:;+*"," .,ooO@"," .-~=*%"," .,;\"%&"," .:=#%@"].map(s=>[...s].map(c=>c.charCodeAt(0)));
 const WG=[..." .-~-~~="].map(c=>c.charCodeAt(0));
 // "Words" look: everything is spelled out by what it is
-const TWORD=['WATER','SAND','GRASS','FOREST','ROCK','SNOW','FLOWERS','DUNES','TOWER','ROAD','PLAZA','LAUNCHPAD'];
+const TWORD=['WATER','SAND','GRASS','FOREST','ROCK','SNOW','FLOWERS','DUNES','TOWER','ROAD','PLAZA','LAUNCHPAD','CRYSTAL','FUNGUS','RAINBOW','MOSS','BASALT'];
 const TWU=TWORD.map(w=>[...w].map(c=>c.charCodeAt(0))),TWL=TWORD.map(w=>[...w.toLowerCase()].map(c=>c.charCodeAt(0)));
 const wordAt=(m,c,r,bright)=>{const a=bright?TWU[m]:TWL[m];return a[(c+r*3)%a.length]};
 const WORDS=['PINE','OAK','CACTUS','BOULDER','RUNESTONE','SHARD','BIRD','SHADE','LIGHT','SPARK','CAR','FLYINGCAR','PLANE','SAUCER',
-  'ROCKET','PORTAL','LAMP','DOOR','SPIRE','PERSON','SIGN'];
+  'ROCKET','PORTAL','LAMP','DOOR','SPIRE','PERSON','SIGN','CRYSTAL','MUSHROOM','CAVE','LIGHT'];
 
 function env(t){
+  if(S.layer)return envInner();
+  const E=envSurf(t);
+  // the psychedelic lands: the sky pulses through colours the deeper you go into them
+  const w=S.exw;
+  if(w>.01){
+    const T=performance.now(),p=.5+.5*Math.sin(T*.0011),q1=hue(T*.00004,.42),q2=hue(T*.00004+.3,.6);
+    E.top=mix3(E.top,[q1[0]*.8,q1[1]*.6,q1[2]],w*(.45+.3*p));E.hor=mix3(E.hor,q2,w*(.35+.25*p));E.psy=w;
+  }
+  return E;
+}
+// inside the hollow earth: a small sun wanders low around the rim, and it is always day
+function envInner(){
+  const T=performance.now(),an=T*.00002,p=.5+.5*Math.sin(T*.0007);
+  const sx=Math.cos(an),sy=Math.sin(an),sz=.26;const l=Math.hypot(sx,sy,sz);
+  return{sx:sx/l,sy:sy/l,sz:sz/l,day:1,dusk:.3,top:mix3([70,24,80],[110,40,90],p),hor:mix3([236,140,86],[255,170,110],p),
+    sun:[1.2,.84,.6],amb:.4,ac:[1.05,.92,1.05],lx:sx/l,ly:sy/l,lz:sz/l,lk:1,inner:true,psy:.25};
+}
+function envSurf(t){
   const th=(t-.25)*Math.PI*2;
   let sx=-Math.cos(th),sy=.35,sz=Math.sin(th);const l=Math.hypot(sx,sy,sz);sx/=l;sy/=l;sz/=l;
   const day=clamp((sz+.12)/.4,0,1),dusk=Math.max(0,1-Math.abs(sz)/.3)*(sz>-.2?1:0);
@@ -785,7 +965,7 @@ function render(T,E){
   const LOOK=SET.look,fov=1.15,tanH=Math.tan(fov/2),fr=(cols*cw/2)/tanH/chh,horizon=rows*.42+S.pitch;
   const ca=Math.cos(S.a),sa=Math.sin(S.a);
   ybuf.fill(rows);ZB.fill(1e9);MC.fill(254);ED.fill(0);RF.fill(0);
-  const maxD=560,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,amb=E.amb,AC=E.ac,sun=E.sun,hor=E.hor,refl=E.top;
+  const maxD=VIEW,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,amb=E.amb,AC=E.ac,sun=E.sun,hor=E.hor,refl=E.top;
   const tw=T*.0015,wu=T*.00035,wv=T*.00012,cover=.52,fogK=LOOK===1?.85:1,shOn=SET.shadows;
   const sdir=Math.atan2(Ly,Lx),nightK=1-E.day,INB=S.inside?S.inside.b+1:0;
   for(let c=0;c<cols;c++){const y=S.a+(c/cols-.5)*fov;spc[c]=Math.max(0,1-Math.abs(wrapA(y-sdir))*1.6)}
@@ -799,14 +979,17 @@ function render(T,E){
     let x=lxp+ddx*.5,y=lyp+ddy*.5;
     for(let c=0;c<cols;c++,x+=ddx,y+=ddy){
       const yb=ybuf[c];if(yb<=0)continue;
-      const ix=Math.floor(x)&MASK,iy=Math.floor(y)&MASK,i=iy*N+ix;
+      const ix=Math.floor(x)&MASK,iy=Math.floor(y)&MASK,i=iy*Q+ix;
       let m=M[i],h=near?ground(x,y):R[i];
       if(INB&&BID[i]===INB){m=PLAZA;h=CITYZ}
       let top=((camZ-h)*inv+horizon)|0;
       if(top>=yb)continue;if(top<0)top=0;
       const cv0=CT[(((iy>>2)+(wv|0))&127)*128+(((ix>>2)+(wu|0))&127)];
       const cs=1-.6*clamp((cv0-cover)/(1-cover)*2,0,1);
-      const br=COL[i*3],bgc=COL[i*3+1],bbc=COL[i*3+2];
+      let br=COL[i*3],bgc=COL[i*3+1],bbc=COL[i*3+2];const gl=GLW[i];
+      if(m===PRISM||gl===171){   // the rainbow desert and its lakes cycle through every colour
+        const q=hue((Math.floor(x)*.011+Math.floor(y)*.007+R[i]*.03-T*.00009),.6);br=q[0];bgc=q[1];bbc=q[2];
+      }
       let r,g,b,code,foam=0,wb=-1;
       if(m===WATER){
         const w=Math.sin(ix*.7+tw*3+Math.sin(iy*.5+tw))*.5+.5;
@@ -825,12 +1008,18 @@ function render(T,E){
         }
       }else{
         const d=Math.max(0,NX[i]*Lx+NY[i]*Ly+NZ[i]*Lz)*lk*cs*(shOn?.28+.72*SH[i]/255:1),a=amb*AO[i];
-        const sl=m>=ROAD?nightK*.6:0;   // street lights warm the city floor at night
+        const sl=m>=ROAD&&m<=PAD?nightK*.6:0;   // street lights warm the city floor at night
         r=br*(a*AC[0]+d*sun[0]+sl*1.15);g=bgc*(a*AC[1]+d*sun[1]+sl*.95);b=bbc*(a*AC[2]+d*sun[2]+sl*.65);
         const rp=RAMP[m],lum=(a+d+sl)*(1-f*.4);
         code=rp[Math.max(1,Math.min(rp.length-1,(lum*(rp.length-1)+.5)|0))];
-        if((m===ROCK||m===SNOW)&&z<140){const sn=-NX[i]*sa+NY[i]*ca;if(sn>.62)code=92;else if(sn<-.62)code=47}
+        if((m===ROCK||m===SNOW||m===BASALT)&&z<140){const sn=-NX[i]*sa+NY[i]*ca;if(sn>.62)code=92;else if(sn<-.62)code=47}
+        if(m===CRYST&&z<160&&hash(ix*7+iy,(T/220|0)+ix)>.982){code=42;r=g=b=255}   // crystal glints
         if(SET.words)wb=lum>.55?1:0;
+      }
+      if(gl){   // things that glow on their own: fungus caps, crystal seams, strange lakes; brightest at night
+        const p=gl/255*(.55+.45*Math.sin(T*.003+ix*.13+iy*.11))*(.3+.7*Math.max(nightK,E.inner?.55:0))*1.5;
+        r=Math.max(r,br*p);g=Math.max(g,bgc*p);b=Math.max(b,bbc*p);
+        if(m!==WATER&&p>.6&&z<200)code=m===FUNG?111:m===BASALT?42:43;
       }
       if(SET.words&&m===WATER&&!foam&&code!==42)wb=E.day>.5?1:0;
       const key=fin(lerp(r,hor[0],f),lerp(g,hor[1],f),lerp(b,hor[2],f));
@@ -869,16 +1058,29 @@ function render(T,E){
       const skyK=fin(col[0],col[1],col[2]);
       let code=tt<.05?61:tt<.18?45:tt<.42?58:46;
       col=mix3(col,[col[0]*.7,col[1]*.7,col[2]*.75],.5);
-      if(E.day<.9&&p>0){
+      if(E.inner){
+        // hollow earth: the far side of the world arches overhead, hazy with distance
+        if(p>.03){
+          const k=Math.min(30,1/Math.tan(p))*14,d=cloudAt(S.px/14+cy*k+40,S.py/14+sy*k+90),fz=Math.min(1,(p-.03)*5);
+          const land=d>.5,lc=land?mix3([70,150,90],[150,70,170],clamp((d-.5)*3.5,0,1)):[40,140,150];
+          col=mix3(col,lc,.5*fz);code=land?(d>.68?37:d>.58?59:44):(hash(c,r+(T/400|0))>.9?126:45);
+        }
+      }else if(E.day<.9&&p>0){
         const sxk=Math.floor(yaw*260)&4095,syk=Math.floor(p*240),hs=hash(sxk,syk+999);
         if(hs>.985){code=hs>.997?43:hash(sxk,syk)>.5?42:46;const v=255*(1-E.day)*(.6+.4*Math.sin(T*.003+hs*50));col=mix3(col,[v,v,v*1.05],.9)}
       }
-      const ds=Math.hypot(wrapA(yaw-sunYaw)*Math.cos(p),p-sunP);
+      if(E.psy&&p>.04&&p<.95){
+        // auroras: ribbons of colour that ripple across the sky over the strange lands
+        const bnd=Math.sin(yaw*2.2+p*7+T*.0007+Math.sin(yaw*4.1-T*.0005)*1.4);
+        if(bnd>.5){const a=Math.min(.95,(bnd-.5)*2*E.psy*(1.4-E.day*.5)*1.6),q=hue(yaw*.16+p*.6+T*.00007,.6);col=mix3(col,q,a);if(a>.25)code=a>.55?126:58}
+      }
+      const sk=E.inner?1+.18*Math.sin(T*.0021):1,ds=Math.hypot(wrapA(yaw-sunYaw)*Math.cos(p),p-sunP)/sk;
       if(ds<.22&&E.sz>-.15){
-        if(ds<.055){code=64;col=[255,250,215]}
-        else if(ds<.09){code=79;col=[255,228,150]}
+        if(ds<.055){code=64;col=E.inner?[255,236,190]:[255,250,215]}
+        else if(ds<.09){code=79;col=E.inner?[255,170,90]:[255,228,150]}
         else{const g=1-(ds-.09)/.13;if(hash(c,r)<g*.8){code=ds<.14?42:46;col=mix3(col,[255,210,120],g*.8)}}
       }
+      if(E.inner){CH[o]=code;CK[o]=fin(col[0],col[1],col[2]);CKB[o]=skyK;continue}
       const dm=Math.hypot(wrapA(yaw-moonYaw)*Math.cos(p),p-moonP);
       if(dm<.045&&moonP>-.05){code=dm<.03?64:40;col=[225,230,245]}
       if(p>.015){
@@ -897,11 +1099,11 @@ function render(T,E){
   // ---- sprites ----
   if(SET.objects){
     const SD=230;
-    const all=SP.concat(MOBS,BOLTS,FX,VEH,AIR,PEDS);
+    const all=nearSprites().concat(MOBS,BOLTS,S.layer?[]:FX);
     for(const o of all){
       if(o===S.ride)continue;
       const dx=wd(o.x-S.px),dy=wd(o.y-S.py),depth=dx*ca+dy*sa;
-      if(depth<1.2||depth>(o.far?520:SD))continue;
+      if(depth<1.2||depth>(o.far?VIEW:SD))continue;
       const side=-dx*sa+dy*ca;
       if(Math.abs(side)>depth*tanH+12)continue;
       const sc=(side/(depth*tanH)*.5+.5)*cols,baseR=(camZ-o.z)*fr/depth+horizon,hr=o.h*fr/depth;
@@ -915,7 +1117,7 @@ function render(T,E){
       const w=a.w,oh=Math.max(1,Math.round(a.length*s)),ow=Math.max(1,Math.round(w*s));
       const c0=Math.round(sc-ow/2),r1=Math.floor(baseR),r0=r1-oh+1;
       const f=Math.min(1,Math.pow(depth/maxD,1.3)*1.1*fogK)*(em||glow||o.far?.3:mob?.45:1);
-      const shd=shOn?SH[((o.y|0)&MASK)*N+((o.x|0)&MASK)]/255:1;
+      const shd=shOn?SH[((o.y|0)&MASK)*Q+((o.x|0)&MASK)]/255:1;
       const d=(.3+.7*shd)*(.35+.65*Lz)*lk,mp=CMAP[o.t];
       const gemC=em?hue((T*.00015+o.k*.083)%1):null;
       const cache={};
@@ -930,7 +1132,7 @@ function render(T,E){
           else if(SET.words&&!o.art&&!glow)ch=WORDS[o.t][(cc+rr*3)%WORDS[o.t].length];
           if(mob&&o.fade<1&&hash(cc*7+rr,(T/90|0)+o.k*13)>o.fade)continue;
           const oo=row*cols+col;if(ZB[oo]<=zd)continue;
-          const cls=glow?'W':em?'E':o.t===BIRD?'K':mp[ch]||DEFC[o.t],live=cls==='P'||cls==='Q'||cls==='N';
+          const cls=glow?'W':em?'E':o.t===BIRD?'K':mp[ch]||DEFC[o.t],live=cls==='P'||cls==='Q'||cls==='N'||cls==='O';
           let key=live?undefined:cache[cls];
           if(key===undefined){
             let c3;
@@ -941,6 +1143,7 @@ function render(T,E){
             else if(cls==='J')c3=[90,230,255];
             else if(cls==='N'){const fl=hash(o.k*7+cc,(T/130|0))>.985?.3:1,q=hue((o.k*.37)%1,.62),p=(.7+.55*nightK)*fl;c3=[q[0]*p+30,q[1]*p+30,q[2]*p+30]}
             else if(cls==='Z')c3=[230,180,110];
+            else if(cls==='O'){const q=hue(o.k*.137+T*.00003+rr*.04,.6),p=(.75+.35*Math.sin(T*.003+o.k+cc*.3))*(.75+.45*Math.max(nightK,E.inner?.5:0));c3=[q[0]*p,q[1]*p,q[2]*p]}
             else if(cls==='A')c3=((T/450|0)+o.k)&1?[255,50,40]:[70,14,12];
             else if(cls==='Q')c3=hue((T*.0004+cc*.12)%1);
             else if(cls==='P')c3=hue((T*.00025+o.k*.21+(rr+cc)*.035)%1,.6);
@@ -1015,18 +1218,18 @@ function render(T,E){
 }
 
 // ================= top-down view: the same world as a lit ASCII map, north up =================
-const TOPG=[126,46,34,38,94,42,42,126,35,46,58,61];
-const TOPS=['A','@','Y','o','n','*','v','%','*','.','=','+','>','O','^','@','.','+','i','i',''];
+const TOPG=[126,46,34,38,94,42,42,126,35,46,58,61,42,111,37,34,94];
+const TOPS=['A','@','Y','o','n','*','v','%','*','.','=','+','>','O','^','@','.','+','i','i','','^','T','n','|'];
 const TOPC={[PINE]:[60,170,80],[OAK]:[90,190,80],[CACT]:[80,170,90],[BOULD]:[170,160,150],[STONE]:[150,230,255],[BIRD]:[40,40,50],
   [SHADE]:[255,60,40],[BOLT]:[255,244,180],[SPARK]:[255,190,90],[PLANE]:[235,235,245],[SHIP]:[150,255,230],[ROCKET]:[240,240,240],
-  [LAMP]:[255,236,170],[DOOR]:[230,180,110],[SPIRE]:[255,60,50]};
+  [LAMP]:[255,236,170],[DOOR]:[230,180,110],[SPIRE]:[255,60,50],[CRYSTAL]:[190,240,255],[MUSH]:[230,110,255],[CAVE]:[255,90,60],[SHAFT]:[255,240,170]};
 function renderTop(T,E){
   const sc=S.zoom,asp=chh/cw*sc,amb=E.amb,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,sun=E.sun,AC=E.ac,nightK=1-E.day,hor=E.hor;
   const fogC=(r,g,b,dd)=>{const f=Math.min(1,Math.max(0,(dd-120)/260));return fin(lerp(r,hor[0],f),lerp(g,hor[1],f),lerp(b,hor[2],f))};
   for(let r=0;r<rows;r++){
     const wy=S.py+(r-rows/2+.5)*asp;
     for(let c=0;c<cols;c++){
-      const wx=S.px+(c-cols/2+.5)*sc,ix=Math.floor(wx)&MASK,iy=Math.floor(wy)&MASK,i=iy*N+ix,m=M[i],o=r*cols+c;
+      const wx=S.px+(c-cols/2+.5)*sc,ix=Math.floor(wx)&MASK,iy=Math.floor(wy)&MASK,i=iy*Q+ix,m=M[i],o=r*cols+c;
       const shd=SET.shadows?.3+.7*SH[i]/255:1;
       let cr=COL[i*3],cg=COL[i*3+1],cb=COL[i*3+2],code=TOPG[m],l,sl=0;
       if(m===WATER){
@@ -1038,10 +1241,10 @@ function renderTop(T,E){
           if(fo>0){code=fo>.5?61:126;cr=lerp(cr,236,fo);cg=lerp(cg,244,fo);cb=lerp(cb,250,fo)}}
       }else{
         const d=Math.max(0,NX[i]*Lx+NY[i]*Ly+NZ[i]*Lz)*lk*shd;l=amb*AO[i]+d+R[i]/HMAX*.18;
-        sl=m>=ROAD?nightK*.6:0;
+        sl=m>=ROAD&&m<=PAD?nightK*.6:0;
         if(m===BLDG){
           // roofs: brighter the taller the tower; outlined walls; a few lit skylights at night
-          const B=BID[i],ed=BID[i+1&(NN-1)]!==B||BID[(i-1+NN)&(NN-1)]!==B,ev=BID[(i+N)&(NN-1)]!==B||BID[(i-N+NN)&(NN-1)]!==B;
+          const B=BID[i],ed=BID[i+1&(NN-1)]!==B||BID[(i-1+NN)&(NN-1)]!==B,ev=BID[(i+Q)&(NN-1)]!==B||BID[(i-Q+NN)&(NN-1)]!==B;
           l=amb+.55*lk+(R[i]-CITYZ)/110*.5;code=ed?124:ev?45:35;
           if(!ed&&!ev&&nightK>.35&&hash(ix*3,iy*5)>.9){code=43;cr=255;cg=200;cb=110;l=1.1}
         }else if(m===FOREST)code=hash(ix,iy)>.5?38:37;
@@ -1058,7 +1261,7 @@ function renderTop(T,E){
     if(c<0||c>=cols||r<0||r>=rows)return;const o=r*cols+c;if(ZB[o]<-z)return;
     CH[o]=ch.charCodeAt(0);CK[o]=fin(col[0],col[1],col[2]);ZB[o]=-z};
   const lit=amb*1.3+.6*lk;
-  for(const o of SP.concat(PEDS,VEH,MOBS,BOLTS,FX,AIR)){
+  for(const o of nearSprites().concat(MOBS,BOLTS,S.layer?[]:FX)){
     if(o===S.ride||(o.t===GEM&&o.got)||o.t===SIGN)continue;
     let ch=TOPS[o.t],col=TOPC[o.t]||[200,200,200];
     if(o.t===GEM)col=hue((T*.00015+o.k*.083)%1);
@@ -1095,7 +1298,7 @@ function hud(T){
     put(0,c0+half,s[half]===' '?' ':s[half],ACC);
     let best=null,bd=1e9;
     const mk=Array(W).fill(' ');
-    for(const g of GEMS){if(g.got)continue;const dx=wd(g.x-S.px),dy=wd(g.y-S.py),d=Math.hypot(dx,dy);const rel=wrapA(Math.atan2(dy,dx)-S.a);
+    for(const g of GEMS){if(g.got||g.L!==S.layer)continue;const dx=wd(g.x-S.px),dy=wd(g.y-S.py),d=Math.hypot(dx,dy);const rel=wrapA(Math.atan2(dy,dx)-S.a);
       if(d<bd){bd=d;best=rel}
       if(Math.abs(rel)<Math.PI/2)mk[Math.round(rel/(Math.PI/2)*half)+half]='*'}
     if(best!==null){
@@ -1120,6 +1323,7 @@ function hud(T){
     let near=1e9;for(const q of MOBS)if(!q.dying)near=Math.min(near,Math.hypot(wd(q.x-S.px),wd(q.y-S.py)));
     if(S.safe&&night)seg(' SAFE IN CIRCLE ',ACC);
     else if(near<45&&!S.inside&&!S.ride){if(blink)put(rows-2,hx,' !! SHADES NEAR ','#fff',ink?'#b0102a':'#c4142a');hx+=17}
+    if(S.layer)seg(' HOLLOW EARTH ',ink?'#7a2a5a':'#ff9a6a');
     if(S.inside){const I=S.inside;seg(` ${BLD[I.b].name.toUpperCase()} - ${I.fl?'SKY DECK':'LOBBY'} `,ACC)}
     else if(S.ride){
       seg(` ${Math.round(S.spd*1.6)} km/h  ALT ${Math.max(0,Math.round(S.pz-4.5-Math.max(ground(S.px,S.py),WL)))} m `,ACC);
@@ -1129,7 +1333,7 @@ function hud(T){
     // prompts
     if(!S.inside){let pr='';
       if(S.ride)pr=now<S.tcd+4000?' G: get out ':'';
-      else{for(const v of VEH)if(Math.hypot(wd(v.x-S.px),wd(v.y-S.py),v.z-(S.pz-4.5))<8){pr=` G: get in the ${v.fly?'flying car':'car'} `;break}
+      else if(!S.layer){for(const v of VEH)if(Math.hypot(wd(v.x-S.px),wd(v.y-S.py),v.z-(S.pz-4.5))<8){pr=` G: get in the ${v.fly?'flying car':'car'} `;break}
         if(!pr&&!S.fly)for(const B of BLD)if(Math.hypot(wd(B.dx-S.px),wd(B.dy-S.py))<9){pr=` Walk through the door to enter ${B.name} `;break}}
       if(pr)put(rows-4,(cols-pr.length)>>1,pr,ACC)}
     // light staff, crosshair and charge
@@ -1147,14 +1351,17 @@ function hud(T){
     }
     if(S.map){
       const mc=cols-MW-2,mr=rows-MH-3;
-      put(mr-1,mc-1,' MAP'.padEnd(MW+2));
+      const L=S.layer,MP=mapFor(L),mx=x=>ox+(mc+((x/MSX)|0))*cw,my=y=>oy+(mr+((y/MSY)|0))*chh;
+      put(mr-1,mc-1,(L?' MAP OF THE HOLLOW EARTH':' MAP OF THE WORLD').padEnd(MW+2));
       ctx.fillStyle=HB;ctx.fillRect(ox+(mc-1)*cw,oy+mr*chh,(MW+2)*cw,MH*chh+.6);
-      for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){ctx.fillStyle=MAPC[y*MW+x];ctx.fillText(MAPG[y*MW+x],ox+(mc+x)*cw,oy+(mr+y)*chh)}
-      for(const g of GEMS){ctx.fillStyle=g.got?'#777':'#ff5fa2';ctx.fillText(g.got?'o':'*',ox+(mc+((g.x/16)|0))*cw,oy+(mr+((g.y/32)|0))*chh)}
-      for(const p of PORTALS){ctx.fillStyle='#c77dff';ctx.fillText('O',ox+(mc+((p.x/16)|0))*cw,oy+(mr+((p.y/32)|0))*chh)}
-      for(const q of MOBS){if(q.dying)continue;ctx.fillStyle='#ff3b3b';ctx.fillText('!',ox+(mc+((q.x/16)|0))*cw,oy+(mr+((q.y/32)|0))*chh)}
+      for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){ctx.fillStyle=MP.C[y*MW+x];ctx.fillText(MP.G[y*MW+x],ox+(mc+x)*cw,oy+(mr+y)*chh)}
+      if(!L){ctx.fillStyle='#ffffff';ctx.fillText('#',mx(CX),my(CY))}
+      for(const c of CAVES){ctx.fillStyle=L?'#fff0a0':'#ff7a4a';ctx.fillText(L?'|':'n',mx(c.x),my(c.y))}
+      for(const g of GEMS){if(g.L!==L)continue;ctx.fillStyle=g.got?'#777':'#ff5fa2';ctx.fillText(g.got?'o':'*',mx(g.x),my(g.y))}
+      if(!L)for(const p of PORTALS){ctx.fillStyle='#c77dff';ctx.fillText('O',mx(p.x),my(p.y))}
+      for(const q of MOBS){if(q.dying)continue;ctx.fillStyle='#ff3b3b';ctx.fillText('!',mx(q.x),my(q.y))}
       const d=['>','v','<','^'][((Math.round(wrapA(S.a)/(Math.PI/2))%4)+4)%4];
-      if((T/250|0)&1){ctx.fillStyle='#fff';ctx.fillText(d,ox+(mc+((S.px/16)|0))*cw,oy+(mr+((S.py/32)|0))*chh)}
+      if((T/250|0)&1){ctx.fillStyle='#fff';ctx.fillText(d,mx(S.px),my(S.py))}
     }
   }
   const m=msgs[0];
@@ -1248,7 +1455,7 @@ function step(now){
     let sp=rv?(rv.fly?(run?170:80):(run?80:45)):S.fly?(run?150:60):(run?(S.upg>=3?55:44):20);if(swim)sp*=.55;
     S.spd=ml>0?sp:0;
     // towers are solid: slide along walls instead of popping onto the roof
-    const blk=(x,y)=>{const i=((y|0)&MASK)*N+((x|0)&MASK);return M[i]===BLDG&&R[i]>S.pz-(S.fly?1.2:2.5)};
+    const blk=(x,y)=>{const i=((y|0)&MASK)*Q+((x|0)&MASK);return M[i]===BLDG&&R[i]>S.pz-(S.fly?1.2:2.5)};
     const nx=S.px+mx*sp*dt,ny=S.py+my*sp*dt,qx=mx*1.1,qy=my*1.1;
     if(!blk(nx+qx,ny+qy)){S.px=nx;S.py=ny}else if(!blk(nx+qx,S.py)){S.px=nx}else if(!blk(S.px,ny+qy)){S.py=ny}
     S.px=(S.px%N+N)%N;S.py=(S.py%N+N)%N;
@@ -1261,13 +1468,16 @@ function step(now){
     }
     camZ+=(S.pz-camZ)*Math.min(1,dt*16);
     // doors and portals
-    if(!S.fly&&!rv)for(const B of BLD)if(Math.hypot(wd(B.dx-S.px),wd(B.dy-S.py))<2.2){enterBuilding(B);break}
-    if(!S.inside&&now>S.pcd)for(let n=0;n<PORTALS.length;n++){const p=PORTALS[n];
+    if(!S.fly&&!rv&&!S.layer)for(const B of BLD)if(Math.hypot(wd(B.dx-S.px),wd(B.dy-S.py))<2.2){enterBuilding(B);break}
+    if(!S.inside&&!S.layer&&now>S.pcd)for(let n=0;n<PORTALS.length;n++){const p=PORTALS[n];
       if(Math.hypot(wd(p.x-S.px),wd(p.y-S.py))<3.2&&Math.abs(S.pz-4.5-p.z)<6){usePortal(n,now);break}}
+    // cave mouths lead down into the hollow earth; shafts of daylight lead back up
+    if(!S.inside&&!rv&&now>S.pcd)for(const c of CAVES){
+      if(Math.hypot(wd(c.x-S.px),wd(c.y-S.py))<3.4&&Math.abs(S.pz-4.5-(S.layer?c.iz:c.z))<8){goLayer(S.layer?0:1,c,now);break}}
     }
     // collect shards
     if(!S.inside)for(const g of GEMS){
-      if(g.got)continue;
+      if(g.got||g.L!==S.layer)continue;
       if(Math.hypot(wd(g.x-S.px),wd(g.y-S.py))<5.5&&Math.abs(S.pz-g.z)<12){
         g.got=true;const n=GEMS.filter(q=>q.got).length;
         if(n===GEMS.length){S.won=true;msg('All 12 shards found. The stone circles are awake.',9000)}
@@ -1292,9 +1502,20 @@ function step(now){
   }
   S.t=(S.t+dt*(+spd.value)*.02)%1;
   if(document.activeElement!==tod)tod.value=S.t;
+  // load the tiles coming into view, nearest first
+  streamTiles(S.playing?7:10);
+  // how deep into the strange lands you are (it drives the pulsing sky), and their names as you cross into them
+  const ci=((S.py|0)&MASK)*Q+((S.px|0)&MASK),ew=S.layer?0:EXW[ci]/255;
+  S.exw+=(ew-S.exw)*Math.min(1,dt*.7);
+  if(S.playing&&!S.inside){
+    const rm=M[ci],rn=S.layer?(rm===FUNG?'the Fungus Jungle':rm===CRYST?'the Crystal Fields':rm===WATER?'the Lumen Sea':rm===BASALT?'the Basalt Mesas':null)
+      :(ew>.6?(rm===CRYST?'the Crystal Forest':rm===FUNG?'the Fungus Fields':rm===PRISM?'the Rainbow Desert':rm===WATER?'a strange lake':null):null);
+    if(rn&&rn!==S.region&&now>(S.rgT||0)){S.region=rn;S.rgT=now+9000;msg(`You enter ${rn}.`,3000)}
+    if(!rn&&ew<.2&&!S.layer)S.region=null;
+  }
   const E=env(S.t);
   updateCity(now,dt,E);
-  if(SET.shadows)updShadow(E.lx,E.ly,E.lz,12);
+  if(SET.shadows)updShadow(E.lx,E.ly,E.lz,20);
   render(now,E);
   fpsAcc+=dt;fpsN++;
   if(now-fpsT>500){fpsEl.textContent=`${fpsAcc?Math.round(fpsN/fpsAcc):'--'} fps · ${cols}×${rows} chars`;fpsT=now;fpsAcc=0;fpsN=0}
@@ -1304,11 +1525,13 @@ function step(now){
 function start(d){
   if(d&&d.S){Object.assign(S,d.S);Object.assign(SET,d.SET||{});(d.got||[]).forEach((v,i)=>{if(GEMS[i])GEMS[i].got=!!v})}
   if(S.playing)$('start').hidden=true;
+  // build the world around you: the nearest tiles now, the rest stream in over the next frames
+  streamTiles(350);
   syncUI();tod.value=S.t;camZ=S.pz;
   if(!S.playing)camZ=ground(S.px,S.py)+22;
   resize();addEventListener('resize',resize);
   // warm the shadow map so the first frames are shaded
-  const E=env(S.t);updShadow(E.lx,E.ly,E.lz,N);
+  const E=env(S.t);updShadow(E.lx,E.ly,E.lz,Q);
   requestAnimationFrame(t=>{last=t;step(t)});
 }
 window.claude?.hot?.snapshot?.(()=>({S:{...S,ride:null,fly:S.ride?false:S.fly},SET:{...SET},got:GEMS.map(g=>g.got)}));

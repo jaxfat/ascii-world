@@ -1,8 +1,9 @@
 # ASCII world
 
-A playable 3D island drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
+A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
 
-- `index.html`: **version 4.0**, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
+- `index.html`: **version 5.0**, a world 100 times bigger, with psychedelic regions and a hollow earth
+- `v4.html`: version 4.0, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
 - `v3.html`: version 3.0, Metropolis: a skyscraper city, indoor towers, traffic, flying cars you can drive, planes, flying saucers, a rocket and portals
 - `v2.html`: version 2.0, the island game with shards, shades and the light staff
 - `v1.html`: version 1, the original fly-over landscape
@@ -10,6 +11,20 @@ A playable 3D island drawn entirely in ASCII characters, rendered live in the br
 ## Run it
 
 Open `index.html` in any modern browser. No build step or server needed.
+
+## What's new in v5
+
+- **A world 100 times bigger:** 5120 x 5120 cells instead of 512 x 512, with continents and open oceans. It is far too big to hold in memory at once, so it is generated as you travel (see How it works). Metropolis is still where you start.
+- **Psychedelic regions** cover about a fifth of the land:
+  - **The Crystal Forest:** glassy ground that glints, and crystal spires that cycle through every colour.
+  - **The Fungus Fields:** dark violet ground scattered with glowing spores, and giant neon mushrooms that pulse at night.
+  - **The Rainbow Desert:** dunes in bands of colour that flow across the sand.
+  - **Strange lakes** in these lands are violet, acid green or rainbow, and glow after dark.
+  - Over all of them the sky pulses through colours, with **auroras** rippling overhead. The region's name appears as you cross into it.
+- **The hollow earth:** eight cave mouths, each marked by a column of rising embers, lead down inside the planet. There a small sun wanders low around the rim and it is always day. The far side of the inner world arches overhead where the sky would be. Below are terraced mesas, a glowing Lumen Sea, fungus jungles, crystal fields and basalt glowing with seams of lava. No shades follow you down. Walk into a shaft of light to climb back up to the cave you came from.
+- **Shards across both worlds:** nine on the surface (three within reach of the city) and three in the hollow earth. The compass shows the ones in the world you're in.
+- **Portals** now span the whole planet: Metropolis, the Crystal Forest, the Desert, the Fungus Fields, the Mountains, the Rainbow Desert, the Meadows and the Beach.
+- **World map (M):** the whole world, or the whole hollow earth, with the city (`#`), caves (`n`), portals (`O`) and shards (`*`).
 
 ## What's new in v4
 
@@ -76,7 +91,7 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 | E | Descend while flying |
 | F | Toggle walk / fly |
 | G | Get in / out of a car or flying car |
-| M | Toggle the ASCII minimap |
+| M | Toggle the world map |
 | V | Toggle the top-down view (mouse wheel zooms) |
 | Click (mouse captured) or X | Fire the light staff |
 | Shift | Run |
@@ -98,7 +113,8 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 
 ## How it works
 
-- **Terrain:** a 512×512 wrapping heightmap from fractal value noise with ridged mountains. A second noise field (moisture) sets biomes: beaches, cactus desert with banded dunes, grassland from dry yellow to lush green, flower meadows, forest canopy, layered rock and snow. Shallow water is turquoise and deepens to navy.
+- **Streaming world:** every cell of the 5120×5120 world (and of the hollow earth) is a pure function of its position, so nothing has to be stored. The game keeps a 1024×1024 window of cells around you as a ring buffer, where world cell (x, y) lives at (x mod 1024, y mod 1024). As you move, the 64×64 tiles coming into reach are generated nearest first, a few milliseconds per frame, together with their slopes, shading, colours and trees. The view distance is 440 cells, inside the window.
+- **Terrain:** a wrapping heightmap from fractal value noise with ridged mountains. A second noise field (moisture) sets biomes: beaches, cactus desert with banded dunes, grassland from dry yellow to lush green, flower meadows, forest canopy, layered rock and snow. Shallow water is turquoise and deepens to navy.
 - **Lighting:** per-cell normals, sun or moon direction, ambient occlusion from a blurred heightmap, cast shadows updated a few rows per frame, and moving cloud shadows sampled from the same texture as the sky clouds.
 - **Rendering:** a voxel-space ray sweep across screen columns, front to back. Brightness picks a glyph from a per-material ramp, steep rock facing left or right becomes `/` or `\`, and distance fades into the horizon colour. A depth buffer per character cell lets sprites sit correctly in front of and behind terrain.
 - **Sprites:** ASCII art at several sizes (level of detail), picked by on-screen height: pines, oaks, saguaro cacti, boulders, rune stones and shards, plus cars, flying cars, planes, saucers, the rocket, portals, lamps, doors and spires. Birds flap between two frames.

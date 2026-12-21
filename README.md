@@ -2,7 +2,8 @@
 
 A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
 
-- `index.html`: **version 5.0**, a world 100 times bigger, with psychedelic regions and a hollow earth
+- `index.html`: **version 6.0**, online multiplayer
+- `v5.html`: version 5.0, a world 100 times bigger, with psychedelic regions and a hollow earth
 - `v4.html`: version 4.0, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
 - `v3.html`: version 3.0, Metropolis: a skyscraper city, indoor towers, traffic, flying cars you can drive, planes, flying saucers, a rocket and portals
 - `v2.html`: version 2.0, the island game with shards, shades and the light staff
@@ -11,6 +12,19 @@ A playable 3D world drawn entirely in ASCII characters, rendered live in the bro
 ## Run it
 
 Open `index.html` in any modern browser. No build step or server needed.
+
+## What's new in v6: online
+
+Everyone who has the page open at the same time plays in the same world.
+
+- **Other players** appear as figures in their own colour carrying a light staff, with their name floating above them. In a car or flying car they appear as that vehicle. You see their staff shots fly.
+- **The HUD** shows how many people are online, and the world map (M) shows other players as `@` in their colours.
+- **Both worlds:** you only see players in the same world as you (the surface or the hollow earth). Players inside a tower are hidden from the street.
+- **Each player keeps their own game.** Shards, shades, matter and upgrades belong to each player, and so does the time of day.
+
+**How it works:** the world is generated from the same formulas on every screen, so only the players themselves travel over the network. Each page shares its position, world, vehicle, colour and latest shot about ten times a second, and draws everyone else's, gliding them smoothly between updates. Everything it hears from other players is checked and clamped before use.
+
+**Where it works:** online play uses the live room of the Claude artifact, so it works when the page is opened as that artifact by people it is shared with. Opened as a plain file, the game runs as before, single player.
 
 ## What's new in v5
 

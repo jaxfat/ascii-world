@@ -2,13 +2,36 @@
 
 A playable 3D island drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
 
-- `index.html`: **version 3.0**, with Metropolis: a skyscraper city, indoor towers, traffic, flying cars you can drive, planes, flying saucers, a rocket and portals
+- `index.html`: **version 4.0**, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
+- `v3.html`: version 3.0, Metropolis: a skyscraper city, indoor towers, traffic, flying cars you can drive, planes, flying saucers, a rocket and portals
 - `v2.html`: version 2.0, the island game with shards, shades and the light staff
 - `v1.html`: version 1, the original fly-over landscape
 
 ## Run it
 
 Open `index.html` in any modern browser. No build step or server needed.
+
+## What's new in v4
+
+Each feature borrows one idea from an existing ASCII game.
+
+- **Water reflections** (after ASCIICKER): lakes and the sea mirror the shore, trees and towers above them with a slight ripple. At night lit windows streak across the water.
+- **Rolling surf** (after DUHASM): wave crests roll in toward every beach and break into white foam at the shoreline.
+- **Top-down view** (after Ultimate ADOM): press **V** to switch to a north-up map of the world, drawn live with lighting, roofs, traffic and people. WASD moves you across it and the mouse wheel zooms. Press **V** again to go back to 3D.
+- **Pedestrians** (after the Grow Now! Games ASCII city): 80 people walk the pavements around the city blocks.
+- **Neon signs:** the 14 tallest towers carry their names in flickering neon on the roof edge.
+- **Matter** (after Effulgence RPG): a banished shade scrambles into glyphs and breaks into violet matter that flies to you. The HUD shows how much you hold.
+- **Matter printer:** a printer stands in every tower lobby and on every Sky Deck. Walk into it to spend matter on the next upgrade:
+
+  | Upgrade | Matter | Effect |
+  | --- | --- | --- |
+  | Focus lens | 5 | +1 staff charge |
+  | Shell heart | 8 | A 4th heart |
+  | Spring boots | 8 | Run faster |
+  | Seeker prism | 12 | Wider aim assist, and bolts curve toward shades |
+  | Second shell | 16 | A 5th heart |
+
+- **Words look** (after Torizon Telecom): a Lab checkbox that spells the world out by name. Grass is drawn as `GRASS`, water as `WATER`, trees as `PINE`, towers in the letters of their own names, cars as `CAR`.
 
 ## Metropolis (v3)
 
@@ -54,6 +77,7 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 | F | Toggle walk / fly |
 | G | Get in / out of a car or flying car |
 | M | Toggle the ASCII minimap |
+| V | Toggle the top-down view (mouse wheel zooms) |
 | Click (mouse captured) or X | Fire the light staff |
 | Shift | Run |
 | Touch buttons | Move, jump, fly, map, fire and get in / out on phones and tablets |
@@ -69,6 +93,7 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 | Outlines | on / off | Rim light and `/ ^ \` glyphs along silhouettes |
 | Objects | on / off | Trees, cacti, boulders, standing stones, shards and birds |
 | Night creatures | on / off | The shades that hunt you after dark |
+| Words | on / off | Spell everything out with the letters of its name |
 | Time, Day speed | sliders | Sun position and how fast the day turns |
 
 ## How it works

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII world 3.0</title>
-<meta name="claude:search" content="A playable 3D island drawn entirely with ASCII characters. Walk or fly across beaches, deserts, meadows of flowers, forests and snowy mountains, with sun shadows, moving clouds and a day and night cycle, explore Metropolis, a skyscraper city with lit windows, traffic, flying cars you can drive, planes, flying saucers, a launching rocket, portals and enterable towers, and find twelve glowing shards while shadowy creatures hunt you at night. A lab panel switches between looks such as vivid colour, green phosphor terminal and ink on paper. Similar to a voxel-space terrain renderer or a text-mode exploration game.">
+<title>ASCII world 4.0</title>
+<meta name="claude:search" content="A playable 3D island drawn entirely with ASCII characters. Walk or fly across beaches, deserts, meadows of flowers, forests and snowy mountains, with sun shadows, moving clouds and a day and night cycle, explore Metropolis, a skyscraper city with lit windows, traffic, flying cars you can drive, planes, flying saucers, a launching rocket, portals and enterable towers, and find twelve glowing shards while shadowy creatures hunt you at night. Water reflects the world, surf rolls onto the beaches, a top-down map view, pedestrians, neon signs, a matter printer for upgrades, and a Words look where everything is spelled out. A lab panel switches between looks such as vivid colour, green phosphor terminal and ink on paper. Similar to a voxel-space terrain renderer or a text-mode exploration game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -48,15 +48,16 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <canvas id="cv" aria-label="ASCII 3D island"></canvas>
 
 <div class="panel" id="start">
-  <h1>ASCII world <span>3.0</span></h1>
+  <h1>ASCII world <span>4.0</span></h1>
   <p>Welcome to Metropolis: skyscrapers, traffic, flying cars, saucers and a rocket that launches from the edge of town. Portals link the city to the far corners of the island.</p>
+  <p>New: banished shades break into matter. Spend it at the matter printer in any tower lobby. Press <b>V</b> for a top-down view, and try <b>Words</b> in the Lab.</p>
   <p>Twelve glowing shards rest inside stone circles scattered across the island. Find them all.</p>
   <p>At night the shades come out. Run, fight them with your light staff, or hide inside a circle whose shard you already hold.</p>
   <div class="row">
     <button class="main" id="play">Play</button>
     <button id="watch">Just watch</button>
   </div>
-  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff · <b>G</b> get in / out of cars · walk into doors and portals</p>
+  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff · <b>G</b> get in / out of cars · <b>V</b> top-down view · walk into doors and portals</p>
 </div>
 
 <details class="panel" id="lab">
@@ -68,6 +69,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
   <label>Outlines <input type="checkbox" id="edges" checked></label>
   <label>Objects <input type="checkbox" id="objects" checked></label>
   <label>Night creatures <input type="checkbox" id="mobs" checked></label>
+  <label>Words <input type="checkbox" id="words"></label>
   <label>Time <input id="tod" type="range" min="0" max="1" step="0.001" value="0.4"></label>
   <label>Day speed <input id="spd" type="range" min="0" max="1" step="0.01" value="0.12"></label>
   <p class="note" id="fps">-- fps</p>
@@ -81,6 +83,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
   <button data-k="Space" aria-label="Jump or fly up">J</button><button data-act="fly" aria-label="Toggle fly">F</button>
   <button data-k="KeyE" aria-label="Fly down">-</button><button data-act="map" aria-label="Toggle map">M</button>
   <button data-act="fire" aria-label="Fire staff">*</button><button data-act="ride" aria-label="Get in or out of a vehicle">G</button>
+  <button data-act="view" aria-label="Switch between 3D and top-down view">V</button>
 </div>
 
 <script>
@@ -218,6 +221,14 @@ const ground=(x,y)=>{
   return (g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy;
 };
 const matAt=(x,y)=>M[((y|0)&MASK)*N+((x|0)&MASK)];
+// distance from each water cell to the nearest land (for rolling surf), capped at 30
+const DSH=new Uint8Array(NN).fill(255);
+{
+  const q=new Int32Array(NN);let qh=0,qt=0;
+  for(let i=0;i<NN;i++)if(M[i]!==WATER){DSH[i]=0;q[qt++]=i}
+  while(qh<qt){const i=q[qh++],d=DSH[i];if(d>=30)continue;const x=i&MASK,y=i>>9;
+    for(const j of [y*N+((x+1)&MASK),y*N+((x-1)&MASK),((y+1)&MASK)*N+x,((y-1)&MASK)*N+x])if(DSH[j]===255){DSH[j]=d+1;q[qt++]=j}}
+}
 
 // cloud texture (128x128, tiles over the world at 4 units per texel)
 const CT=new Float32Array(128*128);
@@ -244,7 +255,7 @@ function updShadow(Lx,Ly,Lz,rowsPer){
 
 // ================= sprites =================
 const PINE=0,OAK=1,CACT=2,BOULD=3,STONE=4,GEM=5,BIRD=6,SHADE=7,BOLT=8,SPARK=9,
-  CAR=10,FCAR=11,PLANE=12,SHIP=13,ROCKET=14,PORTAL=15,LAMP=16,DOOR=17,SPIRE=18;
+  CAR=10,FCAR=11,PLANE=12,SHIP=13,ROCKET=14,PORTAL=15,LAMP=16,DOOR=17,SPIRE=18,PED=19,SIGN=20;
 const RAW=[
   [["A"],[" ^ ","/#\\"],[" ^ ","/#\\"," | "],["  ^  "," /#\\ ","/###\\","  |  "],
    ["   ^   ","  /#\\  "," /###\\ ","  /#\\  "," /###\\ ","/#####\\","   |   "],
@@ -270,8 +281,10 @@ const RAW=[
   [["|"],["*","|"],["(*)"," | "," | "," | "]],
   [["#"],["[]"],[".--.","|##|","|##|"]],
   [["|"],["*","|"],[" * "," | ","/|\\"," | "," | "]],
+  [["i"],["o","|"],[" o ","/|\\","/ \\"]],
+  [["#"]],
 ];
-const DEFC=['S','S','S','S','S','S','S','X','W','W','V','V','S','U','S','P','T','J','T'];
+const DEFC=['S','S','S','S','S','S','S','X','W','W','V','V','S','U','S','P','T','J','T','V','N'];
 const BIRD2=[["-"],["_v_"]];
 const pad=l=>{const w=Math.max(...l.map(s=>s.length));const a=l.map(s=>s.padEnd(w));a.w=w;return a};
 const ART=RAW.map(t=>t.map(pad)),ARTB=BIRD2.map(pad);
@@ -295,8 +308,10 @@ const CMAP=[
   {'*':'H'},
   {'#':'Z'},
   {'*':'A'},
+  {'o':'F'},
+  {},
 ];
-const CLS={G:[44,140,58],L:[134,212,92],D:[20,80,38],B:[116,76,42],C:[64,160,76],S:[164,158,150],T:[96,92,90],R:[90,232,255],K:[22,22,34],X:[110,70,160],Y:[255,60,36]};
+const CLS={F:[232,188,150],G:[44,140,58],L:[134,212,92],D:[20,80,38],B:[116,76,42],C:[64,160,76],S:[164,158,150],T:[96,92,90],R:[90,232,255],K:[22,22,34],X:[110,70,160],Y:[255,60,36]};
 
 let SP=[];
 {
@@ -337,6 +352,9 @@ const cpos=(a,b)=>[(CX+a+N)%N,(CY+b+N)%N];
 for(let by=-4;by<4;by++)for(let bx=-4;bx<4;bx++){const [x,y]=cpos(bx*16+4.5,by*16+4.5);SP.push({t:LAMP,x,y,z:CITYZ,h:5,k:bx*8+by})}
 BLD.forEach((B,n)=>{B.dx=B.cx;B.dy=(B.cy-B.hh-.6+N)%N;SP.push({t:DOOR,x:B.dx,y:B.dy,z:CITYZ,h:3,k:n})});
 [...BLD].sort((p,q)=>q.bh-p.bh).slice(0,5).forEach((B,n)=>SP.push({t:SPIRE,x:B.cx,y:B.cy,z:B.bh,h:9,k:n,far:true}));
+// neon name signs along the front edge of the 14 tallest roofs
+[...BLD].sort((p,q)=>q.bh-p.bh).slice(0,14).forEach((B,n)=>SP.push({t:SIGN,x:B.cx,y:(B.cy-B.hh+.4+N)%N,z:B.bh+.6,h:2.2,k:B.k,far:true,
+  art:[pad([' '+B.name.split(' ')[0].toUpperCase()+' '])]}));
 for(const [a0,b0,a1,b1] of CITY.parks)for(let j=0;j<3;j++){const [x,y]=cpos(a0+2+hash(a0+j,b0)*(a1-a0-4),b0+2+hash(b0+j,a0)*(b1-b0-4));SP.push({t:OAK,x,y,z:CITYZ-.3,h:6+hash(j,a0)*3,k:j})}
 
 const PNAME={[DUNE]:'the Desert',[SNOW]:'the Mountains',[ROCK]:'the Mountains',[GRASS]:'the Meadows',[SAND]:'the Beach',[FLOWER]:'the Flower Fields'};
@@ -365,6 +383,18 @@ function laneCar(fly,n){
 for(let n=0;n<34;n++)VEH.push(laneCar(0,n));
 for(let n=0;n<22;n++)VEH.push(laneCar(1,n));
 {const [a0,b0]=CITY.port;for(let j=0;j<5;j++){const v=laneCar(j<3?1:0,100+j);v.parked=true;[v.x,v.y]=cpos(a0+2+j*2,b0+6);v.z=CITYZ;VEH.push(v)}}
+// pedestrians stroll the sidewalk ring around each city block
+const PEDS=[];
+for(let n=0;n<80;n++){
+  const bx=-4+((hash(n,1101)*8)|0),by=-4+((hash(n,1102)*8)|0),a0=bx*16+4,b0=by*16+4,a1=Math.min(a0+12,CR-4),b1=Math.min(b0+12,CR-4);
+  PEDS.push({t:PED,a0:a0+.5,b0:b0+.5,w:a1-a0-1,hh:b1-b0-1,p:hash(n,1103),sp:(1.1+hash(n,1104)*.9)*(hash(n,1105)<.5?-1:1),
+    x:0,y:0,z:CITYZ,h:1.9,k:n,c:VPAL[(hash(n,1106)*VPAL.length)|0]});
+}
+function movePed(q,dt){
+  const L=2*(q.w+q.hh);q.p=(q.p+q.sp*dt/L+1)%1;let s=q.p*L,a,b;
+  if(s<q.w){a=s;b=0}else if((s-=q.w)<q.hh){a=q.w;b=s}else if((s-=q.hh)<q.w){a=q.w-s;b=q.hh}else{a=0;b=q.hh-(s-q.w)}
+  q.x=(CX+q.a0+a+N)%N;q.y=(CY+q.b0+b+N)%N;
+}
 function moveCar(v,dt,Ts){
   const prev=v.s;v.s+=v.dir*v.sp*dt;
   const ci=Math.floor((prev-2)/16),cn=Math.floor((v.s-2)/16);
@@ -383,6 +413,7 @@ const ROCK0={t:ROCKET,x:PADX,y:PADY,z:CITYZ,h:16,k:0,far:true,cd:0,lift:false};A
 function updateCity(now,dt,E){
   const Ts=now/1000;
   for(const v of VEH)if(!v.parked&&v!==S.ride)moveCar(v,dt,Ts);
+  for(const q of PEDS)movePed(q,dt);
   for(const p of AIR){
     if(p.t===PLANE){p.x=(((p.x0+Math.cos(p.ang)*p.sp*Ts)%N)+N)%N;p.y=(((p.y0+Math.sin(p.ang)*p.sp*Ts)%N)+N)%N}
     else if(p.t===SHIP){
@@ -405,7 +436,12 @@ function updateCity(now,dt,E){
   // portal sparkles
   PORTALS.forEach((p,n)=>{if(Math.random()<dt*5&&Math.hypot(wd(p.x-S.px),wd(p.y-S.py))<160)
     FX.push({t:SPARK,x:p.x+(Math.random()-.5)*4,y:p.y+(Math.random()-.5)*4,z:p.z+Math.random()*6,vx:0,vy:0,vz:2,g:0,h:1,life:1,col:hue((Ts*.1+n*.2)%1),k:0})});
-  for(let i=FX.length-1;i>=0;i--){const p=FX[i];p.life-=dt;if(p.life<=0){FX.splice(i,1);continue}
+  for(let i=FX.length-1;i>=0;i--){const p=FX[i];p.life-=dt;if(p.life<=0){if(p.home)gainMatter();FX.splice(i,1);continue}
+    if(p.home&&p.life<5.3){
+      const dx=wd(S.px-p.x),dy=wd(S.py-p.y),dz=S.pz-2-p.z,d=Math.hypot(dx,dy,dz)||1;
+      if(d<2.5){gainMatter();FX.splice(i,1);continue}
+      const a=90*dt/d;p.vx=p.vx*(1-2.5*dt)+dx*a;p.vy=p.vy*(1-2.5*dt)+dy*a;p.vz=p.vz*(1-2.5*dt)+dz*a;p.g=0;
+    }
     p.x=(p.x+p.vx*dt+N)%N;p.y=(p.y+p.vy*dt+N)%N;p.vz-=p.g*dt;p.z+=p.vz*dt}
   if(FX.length>700)FX.splice(0,FX.length-700);
 }
@@ -418,7 +454,7 @@ function updateMobs(dt,now,E){
   const night=SET.mobs&&isNight(E);
   if(night!==S.wasNight){
     if(night){msg('Night falls. The shades are hunting. Click or X fires your staff.',4500);nextSpawn=now+5000}
-    else{S.hearts=3;msg('Dawn. The shades fade away.',3500)}
+    else{S.hearts=S.maxH;msg('Dawn. The shades fade away.',3500)}
     S.wasNight=night;
   }
   if(night&&S.fly&&!S.ride){S.fly=false;S.vz=0;msg('The night air is too heavy to fly. A flying car can.',2500)}
@@ -466,25 +502,25 @@ function hit(m,now){
   let home=null,hd=1e9;
   SITES.forEach((s,i)=>{if(!GEMS[i].got)return;const q=Math.hypot(wd(s.x-S.px),wd(s.y-S.py));if(q<hd){hd=q;home=s}});
   if(home){S.px=(home.x+4)%N;S.py=home.y}else{S.px=S.sx;S.py=S.sy}
-  S.hearts=3;S.vz=0;S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.invuln=now+3000;
+  S.hearts=S.maxH;S.vz=0;S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.invuln=now+3000;
   for(const q of MOBS)q.dying=true;nextSpawn=now+6000;
   msg(home?'The shades took you. You wake in a stone circle.':'The shades took you. You wake where you started.',4500);
 }
 
 // ================= light staff =================
 const BOLTS=[];let lastShot=0;
-const maxCharge=()=>4+Math.floor(GEMS.filter(g=>g.got).length/3);
+const maxCharge=()=>4+Math.floor(GEMS.filter(g=>g.got).length/3)+(S.upg>=1?1:0);
 function fire(now){
   if(!S.playing||S.inside||S.ride||now-lastShot<220)return;
   if(S.charge<1){if(now-lastShot>700)msg('The staff is recharging...',900);lastShot=now;return}
   S.charge--;lastShot=now;S.recoil=now;
   const tanH=Math.tan(1.15/2),fr=(cols*cw/2)/tanH/chh,horizon=rows*.42+S.pitch,V=110;
   const ca=Math.cos(S.a),sa=Math.sin(S.a),z0=camZ-1.2;
-  let vx=ca*V,vy=sa*V,vz=(horizon-rows*.5)/fr*V;
+  let vx=ca*V,vy=sa*V,vz=S.top?0:(horizon-rows*.5)/fr*V;
   // gentle aim assist toward a shade near the crosshair
-  let tgt=null,td=150;
+  const seek=S.upg>=4;let tgt=null,td=seek?230:150;
   for(const m of MOBS){if(m.dying)continue;const dx=wd(m.x-S.px),dy=wd(m.y-S.py),d=Math.hypot(dx,dy);
-    if(d<td&&Math.abs(wrapA(Math.atan2(dy,dx)-S.a))<.2){td=d;tgt=m}}
+    if(d<td&&Math.abs(wrapA(Math.atan2(dy,dx)-S.a))<(seek?.5:.2)){td=d;tgt=m}}
   if(tgt){const dx=wd(tgt.x-S.px),dy=wd(tgt.y-S.py),d=Math.hypot(dx,dy)||1;vx=dx/d*V;vy=dy/d*V;vz=(tgt.z+2.5-z0)/d*V}
   BOLTS.push({t:BOLT,x:(S.px+ca*2+N)%N,y:(S.py+sa*2+N)%N,z:z0,vx,vy,vz,h:1.4,life:1.6,k:0});
 }
@@ -494,13 +530,22 @@ function burst(x,y,z,n){
 function zap(m,b,now){
   m.hp--;m.hurt=now+180;m.stun=now+700;
   const l=Math.hypot(b.vx,b.vy)||1;m.x=(m.x+b.vx/l*5+N)%N;m.y=(m.y+b.vy/l*5+N)%N;
-  if(m.hp<=0){m.dying=true;burst(m.x,m.y,m.z+2.5,14);S.kills=(S.kills||0)+1;msg(`Shade banished  (${S.kills})`,1400)}
+  if(m.hp<=0){
+    m.dying=true;burst(m.x,m.y,m.z+2.5,14);S.kills=(S.kills||0)+1;msg(`Shade banished  (${S.kills})  - collect its matter`,1600);
+    // the shade breaks into glyphs of matter that drift to you
+    for(let j=0;j<4;j++)FX.push({t:SPARK,x:m.x,y:m.y,z:m.z+2.5,vx:Math.random()*20-10,vy:Math.random()*20-10,vz:6+Math.random()*8,g:14,h:1.3,life:6,col:[205,120,255],k:j,home:true});
+  }
 }
 function updateBolts(dt,now){
   for(let i=BOLTS.length-1;i>=0;i--){
     const b=BOLTS[i];b.life-=dt;
     if(b.t===SPARK){b.x=(b.x+b.vx*dt+N)%N;b.y=(b.y+b.vy*dt+N)%N;b.vz-=30*dt;b.z+=b.vz*dt;if(b.life<=0)BOLTS.splice(i,1);continue}
     let dead=b.life<=0;
+    if(S.upg>=4){   // seeker prism: bolts curve toward the nearest shade
+      let tg=null,bd=60;for(const m of MOBS){if(m.dying)continue;const d=Math.hypot(wd(m.x-b.x),wd(m.y-b.y));if(d<bd){bd=d;tg=m}}
+      if(tg){const sp=Math.hypot(b.vx,b.vy,b.vz),dx=wd(tg.x-b.x),dy=wd(tg.y-b.y),dz=tg.z+2.5-b.z,dl=Math.hypot(dx,dy,dz)||1,t=Math.min(1,dt*5);
+        b.vx=lerp(b.vx,dx/dl*sp,t);b.vy=lerp(b.vy,dy/dl*sp,t);b.vz=lerp(b.vz,dz/dl*sp,t)}
+    }
     for(let k=0;k<3&&!dead;k++){
       b.x=(b.x+b.vx*dt/3+N)%N;b.y=(b.y+b.vy*dt/3+N)%N;b.z+=b.vz*dt/3;
       if(b.z<ground(b.x,b.y)){dead=true;break}
@@ -508,6 +553,24 @@ function updateBolts(dt,now){
     }
     if(dead){BOLTS.splice(i,1);burst(b.x,b.y,b.z,6)}
   }
+}
+
+// ================= matter and the matter printer =================
+let matterMsg=0;
+function gainMatter(){S.matter++;const now=performance.now();if(now>matterMsg){matterMsg=now+1500;msg(`Matter ${S.matter}. Spend it at a matter printer in any tower lobby.`,1800)}}
+const UPG=[
+  {n:'Focus lens',c:5,d:'your staff holds one more charge'},
+  {n:'Shell heart',c:8,d:'a fourth heart'},
+  {n:'Spring boots',c:8,d:'you run 25% faster'},
+  {n:'Seeker prism',c:12,d:'bolts curve toward shades'},
+  {n:'Second shell',c:16,d:'a fifth heart'}];
+function printUpgrade(now){
+  S.tcd=now+1800;const u=UPG[S.upg];
+  if(!u){msg('Matter printer: nothing left to print. You are fully upgraded.',3000);return}
+  if(S.matter<u.c){msg(`Matter printer: ${u.n} (${u.d}) needs ${u.c} matter. You have ${S.matter}. Banish shades for more.`,4500);return}
+  S.matter-=u.c;S.upg++;
+  if(u.n.includes('heart')||u.n.includes('shell')){S.maxH++;S.hearts=S.maxH}
+  const nx=UPG[S.upg];msg(`Printed: ${u.n}, ${u.d}.`+(nx?` Next: ${nx.n} for ${nx.c} matter.`:''),4500);
 }
 
 // ================= indoors: lobbies and sky decks (raycast) =================
@@ -520,7 +583,7 @@ const IMAPS=[
    "=..............=",
    "=..P........P..=",
    "=..............=",
-   "#H............H#",
+   "#H............M#",
    "######LLLL######"],
   ["================",
    "=..............=",
@@ -528,7 +591,7 @@ const IMAPS=[
    "=..............=",
    "=.....#LL#.....=",
    "=.....####.....=",
-   "=.....#HH#.....=",
+   "=.....#HM#.....=",
    "=..............=",
    "=..............=",
    "=..............=",
@@ -550,7 +613,8 @@ function touchTile(t,now){
   else if(t==='L'){I.fl^=1;S.tcd=now+900;S.a=-Math.PI/2;S.pitch=0;
     if(I.fl){I.x=8;I.y=2.6;msg(`Sky Deck, ${Math.round(BLD[I.b].bh-CITYZ)} m up. Walk to the windows.`,3500)}
     else{I.x=8;I.y=6.6;msg('Lobby.',1500)}}
-  else if(t==='H'){S.tcd=now+2000;S.hearts=3;S.charge=maxCharge();msg('Terminal: hearts and staff fully restored.',2500)}
+  else if(t==='H'){S.tcd=now+2000;S.hearts=S.maxH;S.charge=maxCharge();msg('Terminal: hearts and staff fully restored.',2500)}
+  else if(t==='M')printUpgrade(now);
 }
 function stepInside(dt,mx,my,run,now){
   const I=S.inside,MAP=IMAPS[I.fl],IH=MAP.length,IW=MAP[0].length;
@@ -601,6 +665,10 @@ function renderInterior(T,E){
           else{const s2=sh*(.75+.5*Math.abs(u-.5));set(o,v<.06?95:58,176*s2,184*s2,198*s2)}
         }else if(t==='H'&&u>.2&&u<.8&&v>.35&&v<.75){
           if(Math.abs(u-.5)<.07||Math.abs(v-.55)<.05)set(o,43,90,255,140);else set(o,58,20,96,52);
+        }else if(t==='M'&&u>.15&&u<.85&&v>.25&&v<.85){
+          // matter printer: a window of shifting glyphs
+          const q=hue((T*.0003+u*.4+v*.3)%1,.6);
+          if(u<.2||u>.8||v<.3||v>.8)set(o,35,150,90,200);else set(o,"%#@&*+=$".charCodeAt((hash(c,r+(T/90|0))*8)|0),q[0],q[1],q[2]);
         }else{
           const P=t==='P',b=P?[236,230,218]:[198,192,180];
           const code=(u<.04||u>.96)?124:v<.05?95:(!P&&v>.7&&v<.74)?45:P?35:((Math.floor(u*4)+Math.floor(v*6))&1?37:35);
@@ -642,14 +710,14 @@ const MW=32,MH=16,MAPG=[],MAPC=[];
 }
 
 // ================= state =================
-const SET={look:1,tint:1,fs:12,shadows:true,edges:true,objects:true,mobs:true};
-const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0};
+const SET={look:1,tint:1,fs:12,shadows:true,edges:true,objects:true,mobs:true,words:false};
+const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0,top:false,zoom:1,matter:0,maxH:3,upg:0};
 S.px=(CX-100+N)%N;S.py=(CY+2+N)%N;S.a=0;   // the opening fly-over heads down Metropolis main street
 let camZ=40,onGround=false;
 const msgs=[];const msg=(t,ms=3000)=>{msgs.length=0;msgs.push({t,until:performance.now()+ms})};
 
 const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
-let cols=0,rows=0,cw=0,chh=0,dpr=1,ox=0,oy=0,CH,CK,CKB,ZB,MC,ED,ybuf,spc;
+let cols=0,rows=0,cw=0,chh=0,dpr=1,ox=0,oy=0,CH,CK,CKB,ZB,MC,ED,RF,ybuf,spc;
 const FONT=s=>`700 ${s}px "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace`;
 function resize(){
   dpr=Math.min(2,window.devicePixelRatio||1);
@@ -661,7 +729,7 @@ function resize(){
   cols=Math.floor(W/cw);rows=Math.floor(Hh/chh);
   ox=(W-cols*cw)/2;oy=(Hh-rows*chh)/2;
   const n=cols*rows;
-  CH=new Uint8Array(n);CK=new Uint16Array(n);CKB=new Uint16Array(n);ZB=new Float32Array(n);MC=new Uint8Array(n);ED=new Uint8Array(n);
+  CH=new Uint8Array(n);CK=new Uint16Array(n);CKB=new Uint16Array(n);ZB=new Float32Array(n);MC=new Uint8Array(n);ED=new Uint8Array(n);RF=new Uint8Array(n);
   ybuf=new Int32Array(cols);spc=new Float32Array(cols);
 }
 
@@ -693,6 +761,12 @@ const hue=(h,l=.62)=>{const f=n=>{const k=(n+h*12)%12;return l-.9*Math.min(l,1-l
 const RAMP=[" .-~~=~"," .:;+*%"," .,;\"vW"," .;%&@@"," .:=+#%"," .:+*#@"," .:*o%@"," .,-~=~",
   " .:-=+#"," .,-:=+"," .:;=+#"," .-=+#%"].map(s=>[...s].map(c=>c.charCodeAt(0)));
 const WG=[..." .-~-~~="].map(c=>c.charCodeAt(0));
+// "Words" look: everything is spelled out by what it is
+const TWORD=['WATER','SAND','GRASS','FOREST','ROCK','SNOW','FLOWERS','DUNES','TOWER','ROAD','PLAZA','LAUNCHPAD'];
+const TWU=TWORD.map(w=>[...w].map(c=>c.charCodeAt(0))),TWL=TWORD.map(w=>[...w.toLowerCase()].map(c=>c.charCodeAt(0)));
+const wordAt=(m,c,r,bright)=>{const a=bright?TWU[m]:TWL[m];return a[(c+r*3)%a.length]};
+const WORDS=['PINE','OAK','CACTUS','BOULDER','RUNESTONE','SHARD','BIRD','SHADE','LIGHT','SPARK','CAR','FLYINGCAR','PLANE','SAUCER',
+  'ROCKET','PORTAL','LAMP','DOOR','SPIRE','PERSON','SIGN'];
 
 function env(t){
   const th=(t-.25)*Math.PI*2;
@@ -710,11 +784,12 @@ function env(t){
 function render(T,E){
   const LOOK=SET.look,fov=1.15,tanH=Math.tan(fov/2),fr=(cols*cw/2)/tanH/chh,horizon=rows*.42+S.pitch;
   const ca=Math.cos(S.a),sa=Math.sin(S.a);
-  ybuf.fill(rows);ZB.fill(1e9);MC.fill(254);ED.fill(0);
+  ybuf.fill(rows);ZB.fill(1e9);MC.fill(254);ED.fill(0);RF.fill(0);
   const maxD=560,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,amb=E.amb,AC=E.ac,sun=E.sun,hor=E.hor,refl=E.top;
   const tw=T*.0015,wu=T*.00035,wv=T*.00012,cover=.52,fogK=LOOK===1?.85:1,shOn=SET.shadows;
   const sdir=Math.atan2(Ly,Lx),nightK=1-E.day,INB=S.inside?S.inside.b+1:0;
   for(let c=0;c<cols;c++){const y=S.a+(c/cols-.5)*fov;spc[c]=Math.max(0,1-Math.abs(wrapA(y-sdir))*1.6)}
+  if(S.top&&!S.inside)renderTop(T,E);else{
   // ---- terrain ----
   let z=.6,dz=.2;
   while(z<maxD){
@@ -732,7 +807,7 @@ function render(T,E){
       const cv0=CT[(((iy>>2)+(wv|0))&127)*128+(((ix>>2)+(wu|0))&127)];
       const cs=1-.6*clamp((cv0-cover)/(1-cover)*2,0,1);
       const br=COL[i*3],bgc=COL[i*3+1],bbc=COL[i*3+2];
-      let r,g,b,code;
+      let r,g,b,code,foam=0,wb=-1;
       if(m===WATER){
         const w=Math.sin(ix*.7+tw*3+Math.sin(iy*.5+tw))*.5+.5;
         const d=(.3+.5*Lz)*lk*cs*(shOn?.4+.6*SH[i]/255:1),l=amb+d;
@@ -740,6 +815,14 @@ function render(T,E){
         r=lerp(br*l,refl[0],.28)+sp*sun[0]*230;g=lerp(bgc*l,refl[1],.28)+sp*sun[1]*230;b=lerp(bbc*l,refl[2],.28)+sp*sun[2]*230;
         const lum=l*.7+w*.25;
         code=sp>.5?42:WG[Math.min(WG.length-1,1+((w*.75+lum*.25)*(WG.length-1))|0)];
+        // surf: crests roll in toward the beach and break into foam at the shore
+        const ds=DSH[i];
+        if(ds<16){
+          const wv=Math.sin(ds*.5+T*.0024+hash(ix>>3,iy>>3)*2.4);
+          if(wv>.8){foam=(wv-.8)*5*(1-ds/16)*(1-f*.8);code=ds<4?61:126}
+          if(ds<=1){const sw=.45+.25*Math.sin(T*.0024+ix*.3);if(sw>foam){foam=sw*(1-f);code=foam>.6?61:46}}
+          if(foam>0){const fw=Math.min(1,foam*1.1),fl=amb+.6*lk;r=lerp(r,236*fl,fw);g=lerp(g,244*fl,fw);b=lerp(b,250*fl,fw)}
+        }
       }else{
         const d=Math.max(0,NX[i]*Lx+NY[i]*Ly+NZ[i]*Lz)*lk*cs*(shOn?.28+.72*SH[i]/255:1),a=amb*AO[i];
         const sl=m>=ROAD?nightK*.6:0;   // street lights warm the city floor at night
@@ -747,7 +830,9 @@ function render(T,E){
         const rp=RAMP[m],lum=(a+d+sl)*(1-f*.4);
         code=rp[Math.max(1,Math.min(rp.length-1,(lum*(rp.length-1)+.5)|0))];
         if((m===ROCK||m===SNOW)&&z<140){const sn=-NX[i]*sa+NY[i]*ca;if(sn>.62)code=92;else if(sn<-.62)code=47}
+        if(SET.words)wb=lum>.55?1:0;
       }
+      if(SET.words&&m===WATER&&!foam&&code!==42)wb=E.day>.5?1:0;
       const key=fin(lerp(r,hor[0],f),lerp(g,hor[1],f),lerp(b,hor[2],f));
       if(m===BLDG){
         // facade: floors every 2.6 units, pillars, glass that reflects the sky by day and glows by night
@@ -762,11 +847,13 @@ function render(T,E){
             if(ff<.3){cd=61;kk=kW}else if(!wc){cd=124;kk=kW}
             else if(nt&&hash(B.k*97+fl,ix*13+iy*7)>.42){cd=35;kk=kL}
             else{cd=nt?46:58;kk=nt?kD:kG}}
+          if(SET.words&&cd!==61&&cd!==124){const nm=B.name.toUpperCase().replace(' ','');const ch=nm[(c+ry*3)%nm.length];cd=(cd===35||!nt?ch:ch.toLowerCase()).charCodeAt(0)}
           CH[o]=cd;CK[o]=kk;CKB[o]=kk;ZB[o]=z;MC[o]=m;
         }
         ybuf[c]=top;continue;
       }
-      for(let ry=top;ry<yb;ry++){const o=ry*cols+c;CH[o]=code;CK[o]=key;CKB[o]=key;ZB[o]=z;MC[o]=m}
+      const rf=m===WATER&&foam<.2?1:0;
+      for(let ry=top;ry<yb;ry++){const o=ry*cols+c;CH[o]=wb<0?code:wordAt(m,c,ry,wb);CK[o]=key;CKB[o]=key;ZB[o]=z;MC[o]=m;RF[o]=rf}
       ybuf[c]=top;
     }
     z+=dz;dz*=1.011;
@@ -810,7 +897,7 @@ function render(T,E){
   // ---- sprites ----
   if(SET.objects){
     const SD=230;
-    const all=SP.concat(MOBS,BOLTS,FX,VEH,AIR);
+    const all=SP.concat(MOBS,BOLTS,FX,VEH,AIR,PEDS);
     for(const o of all){
       if(o===S.ride)continue;
       const dx=wd(o.x-S.px),dy=wd(o.y-S.py),depth=dx*ca+dy*sa;
@@ -821,9 +908,10 @@ function render(T,E){
       const em=o.t===GEM,mob=o.t===SHADE,glow=o.t===BOLT||o.t===SPARK;
       if(o.t===GEM&&o.got)continue;
       if(hr<.45&&!em&&!mob&&!glow&&!o.far&&o.t!==BIRD)continue;
-      const L=o.t===BIRD&&((T*.006+o.j)&1)?ARTB:ART[o.t];
+      const L=o.art||(o.t===BIRD&&((T*.006+o.j)&1)?ARTB:ART[o.t]);
       let a=L[0];for(const l of L)if(l.length<=hr+.5)a=l;
-      let s=1;if(a===L[L.length-1]&&hr>a.length*1.25)s=Math.min(1.8,hr/a.length);
+      let s=1;if(!o.art&&a===L[L.length-1]&&hr>a.length*1.25)s=Math.min(1.8,hr/a.length);
+      const zd=o.art?depth-2.5:depth;   // signs sit on a roof edge: don't let that roof hide them
       const w=a.w,oh=Math.max(1,Math.round(a.length*s)),ow=Math.max(1,Math.round(w*s));
       const c0=Math.round(sc-ow/2),r1=Math.floor(baseR),r0=r1-oh+1;
       const f=Math.min(1,Math.pow(depth/maxD,1.3)*1.1*fogK)*(em||glow||o.far?.3:mob?.45:1);
@@ -838,9 +926,11 @@ function render(T,E){
           const col=c0+cc;if(col<0||col>=cols)continue;
           let ch=ar[Math.min(w-1,(cc/s)|0)];if(ch===' ')continue;
           if(o.t===PORTAL&&ch==='@')ch="*o@O0"[((T/110|0)+cc*3+rr)%5];
+          else if(mob&&o.dying)ch="%#@&*+=$"[(hash(cc*3+rr,(T/70|0)+o.k)*8)|0];   // a banished shade's glyphs scramble as it dissolves
+          else if(SET.words&&!o.art&&!glow)ch=WORDS[o.t][(cc+rr*3)%WORDS[o.t].length];
           if(mob&&o.fade<1&&hash(cc*7+rr,(T/90|0)+o.k*13)>o.fade)continue;
-          const oo=row*cols+col;if(ZB[oo]<=depth)continue;
-          const cls=glow?'W':em?'E':o.t===BIRD?'K':mp[ch]||DEFC[o.t],live=cls==='P'||cls==='Q';
+          const oo=row*cols+col;if(ZB[oo]<=zd)continue;
+          const cls=glow?'W':em?'E':o.t===BIRD?'K':mp[ch]||DEFC[o.t],live=cls==='P'||cls==='Q'||cls==='N';
           let key=live?undefined:cache[cls];
           if(key===undefined){
             let c3;
@@ -849,6 +939,7 @@ function render(T,E){
             else if(cls==='V'){const b=o.c;c3=[b[0]*(amb*AC[0]*1.3+d*sun[0]),b[1]*(amb*AC[1]*1.3+d*sun[1]),b[2]*(amb*AC[2]*1.3+d*sun[2])]}
             else if(cls==='H'){const p=.55+.45*nightK;c3=[255*p,236*p,170*p]}
             else if(cls==='J')c3=[90,230,255];
+            else if(cls==='N'){const fl=hash(o.k*7+cc,(T/130|0))>.985?.3:1,q=hue((o.k*.37)%1,.62),p=(.7+.55*nightK)*fl;c3=[q[0]*p+30,q[1]*p+30,q[2]*p+30]}
             else if(cls==='Z')c3=[230,180,110];
             else if(cls==='A')c3=((T/450|0)+o.k)&1?[255,50,40]:[70,14,12];
             else if(cls==='Q')c3=hue((T*.0004+cc*.12)%1);
@@ -874,6 +965,25 @@ function render(T,E){
       }
     }
   }
+  // ---- reflections: open water mirrors whatever stands beyond it (screen space, with a ripple wobble) ----
+  {
+    const rk=.34+.3*nightK;
+    for(let c=0;c<cols;c++){
+      let rs=-1;
+      for(let r=0;r<rows;r++){
+        const o=r*cols+c;
+        if(MC[o]!==WATER){rs=-1;continue}
+        if(rs<0)rs=r;
+        if(!RF[o])continue;
+        const sr=2*rs-r-1;if(sr<0)continue;
+        const sc2=Math.max(0,Math.min(cols-1,c+Math.round(Math.sin(r*1.7+T*.005)*1.2))),so=sr*cols+sc2;
+        const w=rk*Math.max(.3,1-(r-rs)/(rows*.5)),k0=CK[o],k1=CK[so],b0=CKB[o],b1=CKB[so];
+        CK[o]=q5(lerp(kr(k0),kr(k1),w),lerp(kg(k0),kg(k1),w),lerp(kb(k0),kb(k1),w));
+        CKB[o]=q5(lerp(kr(b0),kr(b1),w*.8),lerp(kg(b0),kg(b1),w*.8),lerp(kb(b0),kb(b1),w*.8));
+        if(CH[so]===35&&nightK>.35&&(r&1))CH[o]=124;   // lit windows streak across the water at night
+      }
+    }
+  }
   // ---- outlines: rim-light silhouettes, slant glyphs along ridges ----
   if(SET.edges){
     for(let r=1;r<rows;r++)for(let c=0;c<cols;c++){const o=r*cols+c,m=MC[o];if(m>=254||m===WATER)continue;if(ZB[o-cols]>ZB[o]*1.5+12)ED[o]=1}
@@ -884,6 +994,7 @@ function render(T,E){
       if(L1&&R1)CH[o]=94;else if(L1||RU)CH[o]=47;else if(LU||R1)CH[o]=92;
       const k=CK[o];CK[o]=q5(kr(k)*rim+add,kg(k)*rim+add,kb(k)*rim+add);
     }
+  }
   }
   if(S.inside)renderInterior(T,E);
   // ---- draw ----
@@ -901,6 +1012,72 @@ function render(T,E){
     }
   }
   hud(T);
+}
+
+// ================= top-down view: the same world as a lit ASCII map, north up =================
+const TOPG=[126,46,34,38,94,42,42,126,35,46,58,61];
+const TOPS=['A','@','Y','o','n','*','v','%','*','.','=','+','>','O','^','@','.','+','i','i',''];
+const TOPC={[PINE]:[60,170,80],[OAK]:[90,190,80],[CACT]:[80,170,90],[BOULD]:[170,160,150],[STONE]:[150,230,255],[BIRD]:[40,40,50],
+  [SHADE]:[255,60,40],[BOLT]:[255,244,180],[SPARK]:[255,190,90],[PLANE]:[235,235,245],[SHIP]:[150,255,230],[ROCKET]:[240,240,240],
+  [LAMP]:[255,236,170],[DOOR]:[230,180,110],[SPIRE]:[255,60,50]};
+function renderTop(T,E){
+  const sc=S.zoom,asp=chh/cw*sc,amb=E.amb,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,sun=E.sun,AC=E.ac,nightK=1-E.day,hor=E.hor;
+  const fogC=(r,g,b,dd)=>{const f=Math.min(1,Math.max(0,(dd-120)/260));return fin(lerp(r,hor[0],f),lerp(g,hor[1],f),lerp(b,hor[2],f))};
+  for(let r=0;r<rows;r++){
+    const wy=S.py+(r-rows/2+.5)*asp;
+    for(let c=0;c<cols;c++){
+      const wx=S.px+(c-cols/2+.5)*sc,ix=Math.floor(wx)&MASK,iy=Math.floor(wy)&MASK,i=iy*N+ix,m=M[i],o=r*cols+c;
+      const shd=SET.shadows?.3+.7*SH[i]/255:1;
+      let cr=COL[i*3],cg=COL[i*3+1],cb=COL[i*3+2],code=TOPG[m],l,sl=0;
+      if(m===WATER){
+        const w=Math.sin(ix*.7+T*.0045+Math.sin(iy*.5+T*.0015))*.5+.5;l=amb+(.3+.5*Lz)*lk*shd;
+        code=WG[Math.min(WG.length-1,1+(w*(WG.length-1))|0)];
+        const ds=DSH[i];
+        if(ds<16){const wv=Math.sin(ds*.5+T*.0024+hash(ix>>3,iy>>3)*2.4);
+          let fo=wv>.8?(wv-.8)*5*(1-ds/16):0;if(ds<=1)fo=Math.max(fo,.45+.25*Math.sin(T*.0024+ix*.3));
+          if(fo>0){code=fo>.5?61:126;cr=lerp(cr,236,fo);cg=lerp(cg,244,fo);cb=lerp(cb,250,fo)}}
+      }else{
+        const d=Math.max(0,NX[i]*Lx+NY[i]*Ly+NZ[i]*Lz)*lk*shd;l=amb*AO[i]+d+R[i]/HMAX*.18;
+        sl=m>=ROAD?nightK*.6:0;
+        if(m===BLDG){
+          // roofs: brighter the taller the tower; outlined walls; a few lit skylights at night
+          const B=BID[i],ed=BID[i+1&(NN-1)]!==B||BID[(i-1+NN)&(NN-1)]!==B,ev=BID[(i+N)&(NN-1)]!==B||BID[(i-N+NN)&(NN-1)]!==B;
+          l=amb+.55*lk+(R[i]-CITYZ)/110*.5;code=ed?124:ev?45:35;
+          if(!ed&&!ev&&nightK>.35&&hash(ix*3,iy*5)>.9){code=43;cr=255;cg=200;cb=110;l=1.1}
+        }else if(m===FOREST)code=hash(ix,iy)>.5?38:37;
+        else if(m===GRASS)code=hash(ix,iy)>.7?39:hash(ix,iy)>.35?44:34;
+        else if(m===ROCK){const sn=NX[i]-NY[i];code=sn>.25?47:sn<-.25?92:94}
+      }
+      if(SET.words&&code!==61&&code!==126&&code!==43&&code!==124&&code!==45)code=wordAt(m,c,r,l>.6);
+      const k=fogC(cr*(l*AC[0]+sl*1.15),cg*(l*AC[1]+sl*.95),cb*(l*AC[2]+sl*.65),Math.hypot((c-cols/2)*sc,(r-rows/2)*asp));
+      CH[o]=code;CK[o]=k;CKB[o]=k;ZB[o]=1e9;MC[o]=254;
+    }
+  }
+  // everything that moves or stands, as a single glyph
+  const put1=(x,y,ch,col,z)=>{const c=Math.round(wd(x-S.px)/sc+cols/2-.5),r=Math.round(wd(y-S.py)/asp+rows/2-.5);
+    if(c<0||c>=cols||r<0||r>=rows)return;const o=r*cols+c;if(ZB[o]<-z)return;
+    CH[o]=ch.charCodeAt(0);CK[o]=fin(col[0],col[1],col[2]);ZB[o]=-z};
+  const lit=amb*1.3+.6*lk;
+  for(const o of SP.concat(PEDS,VEH,MOBS,BOLTS,FX,AIR)){
+    if(o===S.ride||(o.t===GEM&&o.got)||o.t===SIGN)continue;
+    let ch=TOPS[o.t],col=TOPC[o.t]||[200,200,200];
+    if(o.t===GEM)col=hue((T*.00015+o.k*.083)%1);
+    else if(o.t===PORTAL){col=hue((T*.00025+o.k*.21)%1);ch="*o@O0"[((T/110|0)+o.k)%5]}
+    else if(o.c)col=[o.c[0]*lit,o.c[1]*lit,o.c[2]*lit];
+    else if(o.col)col=o.col;
+    else if(o.t<=STONE)col=[col[0]*lit,col[1]*lit,col[2]*lit];
+    if(o.t===PLANE)ch=['>','v','<','^'][((Math.round(wrapA(o.ang)/(Math.PI/2))%4)+4)%4];
+    if(o.t===SHADE&&o.dying)ch="%#@&*+="[(T/60|0)%7];
+    else if(SET.words&&ch)ch=WORDS[o.t][0];
+    put1(o.x,o.y,ch,col,o.z);
+  }
+  // you
+  const pc=Math.round(cols/2-.5),pr=Math.round(rows/2-.5);
+  const ar=['>','v','<','^'][((Math.round(wrapA(S.a)/(Math.PI/2))%4)+4)%4];
+  const me=S.ride?(S.ride.fly?'+':'='):'@';
+  CH[pr*cols+pc]=me.charCodeAt(0);CK[pr*cols+pc]=q5(255,255,255);
+  const ac=pc+Math.round(Math.cos(S.a)),arw=pr+Math.round(Math.sin(S.a));
+  if(ac>=0&&ac<cols&&arw>=0&&arw<rows){CH[arw*cols+ac]=ar.charCodeAt(0);CK[arw*cols+ac]=q5(255,236,120)}
 }
 
 // ================= HUD (drawn on the character grid) =================
@@ -934,7 +1111,8 @@ function hud(T){
     seg(S.inside?' INDOORS ':S.ride?(S.ride.fly?' FLYING CAR ':' CAR '):S.fly?' FLY ':' WALK ');
     // hearts, clock, danger
     const blink=(T/220|0)&1,inv=now<S.invuln;
-    seg(' '+[0,1,2].map(i=>i<S.hearts?'<3':'..').join(' ')+' ',inv&&blink?HF:(ink?'#b0102a':'#ff4d5e'));
+    seg(' '+Array.from({length:S.maxH},(_,i)=>i<S.hearts?'<3':'..').join(' ')+' ',inv&&blink?HF:(ink?'#b0102a':'#ff4d5e'));
+    if(S.matter||S.upg)seg(` MATTER ${S.matter} `,ink?'#5a1a8a':'#cf8cff');
     const E=env(S.t),night=isNight(E),rate=+spd.value*.02,t=S.t;
     let next=night?(t<.5?.2433-t:1.2433-t):.7567-t;if(next<0)next+=1;
     const secs=rate>0?next/rate:Infinity;
@@ -946,7 +1124,7 @@ function hud(T){
     else if(S.ride){
       seg(` ${Math.round(S.spd*1.6)} km/h  ALT ${Math.max(0,Math.round(S.pz-4.5-Math.max(ground(S.px,S.py),WL)))} m `,ACC);
       const WH=[" .-===-. ","/   |   \\","|---o---|","\\       /"," '-...-' "],sc=Math.round(cols*.62);
-      ctx.fillStyle=ink?'#3a3a40':'#9aa0b4';WH.forEach((l,i)=>ctx.fillText(l,ox+sc*cw,oy+(rows-WH.length+i+1)*chh));
+      ctx.fillStyle=ink?'#3a3a40':'#9aa0b4';if(!S.top)WH.forEach((l,i)=>ctx.fillText(l,ox+sc*cw,oy+(rows-WH.length+i+1)*chh));
     }
     // prompts
     if(!S.inside){let pr='';
@@ -960,8 +1138,10 @@ function hud(T){
       const ST=[" \\ | / ","  .*.  "," -(@)- ","  '|'  ","   |   ","   |   ","   |   "];
       const sc=Math.round(cols*.66),sr=rows-ST.length+rec;
       const head=hot?'#fff6c0':ready?(ink?'#a06a00':'#ffd36b'):(ink?'#8a8070':'#6a6048'),shaft=ink?'#5a3a1a':'#9a6a3a';
-      for(let i=0;i<ST.length;i++){if(i===0&&!hot)continue;ctx.fillStyle=i<3?head:shaft;ctx.fillText(ST[i],ox+sc*cw,oy+(sr+i)*chh)}
-      ctx.fillStyle=ready?HF:'#777';ctx.fillText('+',ox+(cols>>1)*cw,oy+Math.round(rows*.5)*chh);
+      if(!S.top){
+        for(let i=0;i<ST.length;i++){if(i===0&&!hot)continue;ctx.fillStyle=i<3?head:shaft;ctx.fillText(ST[i],ox+sc*cw,oy+(sr+i)*chh)}
+        ctx.fillStyle=ready?HF:'#777';ctx.fillText('+',ox+(cols>>1)*cw,oy+Math.round(rows*.5)*chh);
+      }
       const mxC=maxCharge(),c=Math.floor(S.charge);
       seg(` STAFF ${'*'.repeat(c)}${'.'.repeat(Math.max(0,mxC-c))} `,ink?'#a06a00':'#ffd36b');
     }
@@ -991,6 +1171,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&S.playing&&!S.ride&&!S.inside){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}
   if(e.code==='KeyG'&&!e.repeat)toggleRide();
   if(e.code==='KeyM'&&S.playing)S.map=!S.map;
+  if(e.code==='KeyV'&&S.playing)toggleView();
   if(e.code==='KeyX'&&S.playing)fire(performance.now());
   if(e.code==='Enter'&&!S.playing)startPlay();
   if(/^(Key[WASDQE]|Arrow|Space)/.test(e.code)){e.preventDefault();if(!S.playing&&$('start').hidden)startPlay()}
@@ -1008,6 +1189,8 @@ cv.addEventListener('pointermove',e=>{
   S.a+=(e.clientX-drag.x)*.005;S.pitch=clamp(S.pitch+(e.clientY-drag.y)*.06*(12/SET.fs),-rows*.7,rows*.7);drag={x:e.clientX,y:e.clientY};
   if(S.tour&&!S.playing)S.tour=false;
 });
+function toggleView(){S.top=!S.top;msg(S.top?'Top-down view. WASD moves on the map, scroll to zoom, V for 3D.':'3D view.',2600)}
+cv.addEventListener('wheel',e=>{if(!S.top||S.inside)return;e.preventDefault();S.zoom=clamp(S.zoom*(e.deltaY>0?1.15:1/1.15),.35,4)},{passive:false});
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv)return;S.a+=e.movementX*.0022;S.pitch=clamp(S.pitch-e.movementY*.06*(12/SET.fs),-rows*.7,rows*.7)});
 document.querySelectorAll('[data-k]').forEach(b=>{
@@ -1020,21 +1203,23 @@ document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()
   const act=b.dataset.act;
   if(act==='fire')fire(performance.now());
   else if(act==='ride')toggleRide();
+  else if(act==='view')toggleView();
   else if(act==='fly'){if(!S.ride&&!S.inside){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}}else S.map=!S.map;
 }));
 function startPlay(){
   $('start').hidden=true;S.playing=true;S.tour=false;S.fly=false;S.inside=null;S.ride=null;
   // start at the west gate of Metropolis, looking down main street
   S.px=(CX-62+N)%N;S.py=(CY+2+N)%N;S.a=0;
-  S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.pitch=0;S.sx=S.px;S.sy=S.py;S.hearts=3;
+  S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.pitch=0;S.sx=S.px;S.sy=S.py;S.hearts=S.maxH;
   msg('Welcome to Metropolis. Ride a flying car (G), enter towers, find the 12 shards.',5500);
 }
 $('play').addEventListener('click',startPlay);
 $('watch').addEventListener('click',()=>{$('start').hidden=true;S.tour=true});
 
 // lab controls
-const look=$('look'),tint=$('tint'),res=$('res'),sh=$('shadows'),ed=$('edges'),ob=$('objects'),mb=$('mobs'),tod=$('tod'),spd=$('spd'),fpsEl=$('fps');
-function syncUI(){look.value=SET.look;tint.value=SET.tint;res.value=SET.fs;sh.checked=SET.shadows;ed.checked=SET.edges;ob.checked=SET.objects;mb.checked=SET.mobs}
+const look=$('look'),tint=$('tint'),res=$('res'),sh=$('shadows'),ed=$('edges'),ob=$('objects'),mb=$('mobs'),wds=$('words'),tod=$('tod'),spd=$('spd'),fpsEl=$('fps');
+function syncUI(){look.value=SET.look;tint.value=SET.tint;res.value=SET.fs;sh.checked=SET.shadows;ed.checked=SET.edges;ob.checked=SET.objects;mb.checked=SET.mobs;wds.checked=SET.words}
+wds.addEventListener('change',()=>{SET.words=wds.checked});
 look.addEventListener('change',()=>{SET.look=+look.value;BGS=new Array(32768)});
 tint.addEventListener('change',()=>{SET.tint=+tint.value;BGS=new Array(32768)});
 res.addEventListener('change',()=>{SET.fs=+res.value;resize()});
@@ -1051,13 +1236,16 @@ function step(now){
   const k=keys,run=k.ShiftLeft||k.ShiftRight;
   if(S.playing){
     const fwd=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),str=(k.KeyD?1:0)-(k.KeyA?1:0),turn=(k.ArrowRight?1:0)-(k.ArrowLeft?1:0);
-    S.a+=turn*dt*1.9;
-    const ca=Math.cos(S.a),sa=Math.sin(S.a);let mx=ca*fwd-sa*str,my=sa*fwd+ca*str;const ml=Math.hypot(mx,my);
+    const topV=S.top&&!S.inside;
+    if(!topV)S.a+=turn*dt*1.9;
+    const ca=Math.cos(S.a),sa=Math.sin(S.a);let mx=ca*fwd-sa*str,my=sa*fwd+ca*str;let ml=Math.hypot(mx,my);
+    // top-down: keys move north/south/east/west on the map and you face where you walk
+    if(topV){mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0);my=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0);ml=Math.hypot(mx,my);if(ml)S.a=Math.atan2(my,mx)}
     if(ml>0){mx/=ml;my/=ml}
     if(S.inside)stepInside(dt,mx,my,run,now);
     else{
     const rv=S.ride,swim=!S.fly&&!rv&&ground(S.px,S.py)<WL;
-    let sp=rv?(rv.fly?(run?170:80):(run?80:45)):S.fly?(run?150:60):(run?44:20);if(swim)sp*=.55;
+    let sp=rv?(rv.fly?(run?170:80):(run?80:45)):S.fly?(run?150:60):(run?(S.upg>=3?55:44):20);if(swim)sp*=.55;
     S.spd=ml>0?sp:0;
     // towers are solid: slide along walls instead of popping onto the roof
     const blk=(x,y)=>{const i=((y|0)&MASK)*N+((x|0)&MASK);return M[i]===BLDG&&R[i]>S.pz-(S.fly?1.2:2.5)};

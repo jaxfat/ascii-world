@@ -3,6 +3,7 @@
 A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
 
 - `index.html`: **version 7.0**, a huge metropolis at the centre of the world
+- `cloudflare/`: the online relay and hosting for playing outside Claude
 - `v6.html`: version 6.0, online multiplayer
 - `v5.html`: version 5.0, a world 100 times bigger, with psychedelic regions and a hollow earth
 - `v4.html`: version 4.0, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
@@ -13,6 +14,20 @@ A playable 3D world drawn entirely in ASCII characters, rendered live in the bro
 ## Run it
 
 Open `index.html` in any modern browser. No build step or server needed.
+
+## Online play outside Claude (Cloudflare)
+
+Opened anywhere but inside Claude (on kifer.ai, at the Worker's own address, or as a local file), the game plays online through a small relay on Cloudflare: `wss://ascii-world.kifer-ai.workers.dev/ws`. One Durable Object holds every player's WebSocket and passes each player's position, colour, vehicle and latest shot to the others (up to 100 players, 30 messages a second each, 1.8 KB per message). Players outside Claude get a random colour and a tag like "Player 3F2A". Inside Claude the game keeps using the artifact's room instead.
+
+The `cloudflare/` folder deploys the relay together with the game page:
+
+```powershell
+cd cloudflare
+copy ..\index.html public\index.html
+npx wrangler deploy
+```
+
+The game is then at `https://ascii-world.kifer-ai.workers.dev/`.
 
 ## What's new in v7: the great Metropolis
 

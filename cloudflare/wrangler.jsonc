@@ -1,0 +1,11 @@
+// ASCII world on Cloudflare: the game page (public/index.html) plus the online relay (/ws).
+// Deploy from this folder:  npx wrangler deploy
+{
+  "name": "ascii-world",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+  "workers_dev": true
+}

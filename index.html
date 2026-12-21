@@ -1578,8 +1578,41 @@ function cssRGB(css){   // a CSS colour from the platform as [r,g,b]
     if(h[0]==='#'&&h.length===7)return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}catch(e){}
   return null;
 }
+// Outside Claude (on kifer.ai, or as a plain file) the same calls go through a small relay on Cloudflare:
+// a WebSocket that passes each player's presence to everyone else in the world.
+const RELAY='wss://ascii-world.kifer-ai.workers.dev/ws';
+function relayRoom(url){
+  let ws=null,me='me',mine={},retry=1000;const fns=[],peers=new Map();
+  const mk=(id,p)=>({peer:String(id).slice(0,40),by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:(p&&typeof p==='object'&&!Array.isArray(p))?p:{}});
+  const snap=()=>[{peer:me,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine},...peers.values()];
+  const fire=(joined,left)=>{const ps=snap();for(const f of fns)f({peers:ps,joined,left,updated:[]})};
+  const send=()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:mine}))};
+  function open(){
+    try{ws=new WebSocket(url)}catch(e){return}
+    ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d!=='object')return;
+      if(d.t==='hi'){me=String(d.me);peers.clear();const j=[];for(const q of Array.isArray(d.peers)?d.peers:[]){const p=mk(q.id,q.p);peers.set(p.peer,p);j.push(p)}retry=1000;fire(j,[]);send()}
+      else if(d.t==='p'){const isNew=!peers.has(String(d.id));const p=mk(d.id,d.p);peers.set(p.peer,p);fire(isNew?[p]:[],[])}
+      else if(d.t==='bye'){const p=peers.get(String(d.id));if(p){peers.delete(p.peer);fire([],[p])}}};
+    ws.onclose=()=>{const l=[...peers.values()];peers.clear();if(l.length)fire([],l);setTimeout(open,retry);retry=Math.min(30000,retry*2)};
+  }
+  open();
+  return {presence(patch){for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}send();return Promise.resolve()},
+    onPeers(f){fns.push(f);setTimeout(()=>f({peers:snap(),joined:[],left:[],updated:[]}),0);return()=>{}}};
+}
 async function netStart(){
-  if(!window.claude||typeof window.claude.use!=='function')return;   // opened as a plain file: single player
+  if(!window.claude||typeof window.claude.use!=='function'){   // not inside Claude: play online through the relay
+    if(typeof WebSocket==='undefined')return;
+    NET.col=hue(Math.random(),.62).map(v=>v|0);
+    NET.room=relayRoom(RELAY);
+    NET.room.onPeers(ch=>{
+      for(const p of ch.left){NET.peers.delete(p.peer);if(S.playing)msg('A player left the world.',2500)}
+      for(const p of ch.peers)if(!p.sameTab)netPeer(p);
+      NET.n=ch.peers.length||1;
+      for(const p of ch.joined)if(NET.on&&S.playing)msg('A player joined the world.',2500);
+      NET.on=true;
+    });
+    return;
+  }
   let room=null;
   try{room=await window.claude.use('room')}catch(e){}
   if(!room)return;
@@ -1628,7 +1661,7 @@ function netStep(dt,now){
   const k=Math.min(1,dt*9);
   for(const o of NET.peers.values()){
     if(!o.ok)continue;
-    if(!o.tag.art)setTag(o,'Someone');
+    if(!o.tag.art)setTag(o,NET.user?'Someone':'Player '+o.peer.slice(-4).toUpperCase());
     o.x=((o.x+wd(o.tx-o.x)*k)%N+N)%N;o.y=((o.y+wd(o.ty-o.y)*k)%N+N)%N;
     const foot=o.ride===1?2.6:o.ride===2?3.5:4.5;o.z+=((o.tz-foot)-o.z)*k;
     o.t=o.ride===1?CAR:o.ride===2?FCAR:PLAYER;o.h=2.6;

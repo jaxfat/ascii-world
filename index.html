@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII world 6.0</title>
-<meta name="claude:search" content="An online multiplayer 3D world drawn entirely with ASCII characters, where everyone who has the page open explores together, 5120 by 5120 cells and generated as you travel, with psychedelic regions (a crystal forest, glowing fungus fields, a rainbow desert, strange coloured lakes under pulsing aurora skies) and a hollow earth inside the planet reached through caves, lit by a small inner sun. Walk or fly across beaches, deserts, meadows of flowers, forests and snowy mountains, with sun shadows, moving clouds and a day and night cycle, explore Metropolis, a skyscraper city with lit windows, traffic, flying cars you can drive, planes, flying saucers, a launching rocket, portals and enterable towers, and find twelve glowing shards while shadowy creatures hunt you at night. Water reflects the world, surf rolls onto the beaches, a top-down map view, pedestrians, neon signs, a matter printer for upgrades, and a Words look where everything is spelled out. A lab panel switches between looks such as vivid colour, green phosphor terminal and ink on paper. Similar to a voxel-space terrain renderer or a text-mode exploration game.">
+<title>ASCII world 7.0</title>
+<meta name="claude:search" content="An online multiplayer 3D world drawn entirely with ASCII characters, where everyone who has the page open explores together, around a huge metropolis at the centre of the world: futuristic neon towers at the core, offices, an old brick town and suburbs of houses toward the edge, on ring roads and avenues, 5120 by 5120 cells and generated as you travel, with psychedelic regions (a crystal forest, glowing fungus fields, a rainbow desert, strange coloured lakes under pulsing aurora skies) and a hollow earth inside the planet reached through caves, lit by a small inner sun. Walk or fly across beaches, deserts, meadows of flowers, forests and snowy mountains, with sun shadows, moving clouds and a day and night cycle, explore Metropolis, a skyscraper city with lit windows, traffic, flying cars you can drive, planes, flying saucers, a launching rocket, portals and enterable towers, and find twelve glowing shards while shadowy creatures hunt you at night. Water reflects the world, surf rolls onto the beaches, a top-down map view, pedestrians, neon signs, a matter printer for upgrades, and a Words look where everything is spelled out. A lab panel switches between looks such as vivid colour, green phosphor terminal and ink on paper. Similar to a voxel-space terrain renderer or a text-mode exploration game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -48,8 +48,9 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <canvas id="cv" aria-label="ASCII 3D island"></canvas>
 
 <div class="panel" id="start">
-  <h1>ASCII world <span>6.0</span></h1>
-  <p>Now online: everyone who has this page open plays in the same world. Other players appear in their own colour with their name above them, on the map as <b>@</b>, and you see their staff shots fly.</p>
+  <h1>ASCII world <span>7.0</span></h1>
+  <p>Metropolis now fills the centre of the world, over a thousand cells across: futuristic towers around the Spire at its heart, then offices, an old brick town, terraced streets and suburbs of houses with gardens.</p>
+  <p>Online: everyone who has this page open plays in the same world. Other players appear in their own colour with their name above them, on the map as <b>@</b>, and you see their staff shots fly.</p>
   <p>The world is a hundred times bigger than it used to be, and strange. Portals in Metropolis lead to a crystal forest, glowing fungus fields and a rainbow desert under pulsing skies.</p>
   <p>Follow the rising embers to a cave and climb down into the <b>hollow earth</b>, where a small sun burns inside the planet. Press <b>M</b> for the world map.</p>
   <p>Twelve glowing shards rest inside stone circles: nine across the surface, three in the hollow earth. Find them all.</p>
@@ -119,7 +120,7 @@ const wd=d=>((d%N)+N*1.5)%N-N/2;              // wrapped delta
 const wrapA=a=>((a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI;
 const R=new Float32Array(NN),M=new Uint8Array(NN),COL=new Uint8Array(NN*3);
 const NX=new Float32Array(NN),NY=new Float32Array(NN),NZ=new Float32Array(NN).fill(1);
-const AO=new Float32Array(NN).fill(1),SH=new Uint8Array(NN).fill(255),BID=new Uint16Array(NN);
+const AO=new Float32Array(NN).fill(1),SH=new Uint8Array(NN).fill(255),BID=new Uint32Array(NN);
 const DSH=new Uint8Array(NN).fill(255),GLW=new Uint8Array(NN),EXW=new Uint8Array(NN);
 const WATER=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,SNOW=5,FLOWER=6,DUNE=7,BLDG=8,ROAD=9,PLAZA=10,PAD=11,
   CRYST=12,FUNG=13,PRISM=14,MOSS=15,BASALT=16;
@@ -151,19 +152,137 @@ const CAL=[0,1].map(L=>{
   C.ext=q(land.length?land:es,.79);
   return C;
 });
-// ---- Metropolis: a square city on a 16-cell grid of roads ----
-const CR=64,CB=16,BLD=[],BLK=[],CITY={portal:null,port:null,parks:[]};
-let CX=0,CY=0,PADX=0,PADY=0,CITYON=false;const CITYZ=WL+5;
-const inCity=(x,y,m=0)=>Math.max(Math.abs(wd(x-CX)),Math.abs(wd(y-CY)))<CR+m;
-const BPAL=[[124,152,184],[92,112,142],[172,170,164],[72,92,114],[156,132,108],[64,142,152],[186,194,206],[114,102,146],[150,84,74]];
+// ---- Metropolis v7: one huge city at the centre of the world ----
+// Futuristic towers at the core, modern offices around it, an old brick town, terraced streets and
+// suburbs of houses with gardens at the edge. Ring roads and twelve avenues tie it together; between
+// them each district has its own street grid, turned and gently warped, so nothing lines up like a chessboard.
+const CX=N/2,CY=N/2,CR=640,CORE=150,CITYZ=WL+5,RINGS=[70,160,270,390,520],RHW=[5,4.5,3.8,3.2,2.8],AVA=Math.PI/6;
+const BLD=[],BLDX=new Map(),CITY={portal:[0,24],port:[-14,-120,14,-104]};
+const PADX=CX+222,PADY=CY+24;
+let CITYON=false;
+const cityR=(x,y)=>Math.hypot(wd(x-CX),wd(y-CY));
+const inCity=(x,y,m=0)=>cityR(x,y)<CR+m;
 const TOWERS=['Aurora','Zenith','Halcyon','Meridian','Obsidian','Vertex','Solace','Nimbus','Cobalt','Helix','Atlas','Lumen','Quasar','Echo','Paragon','Vega','Orion','Kestrel','Sable','Juniper'];
+const pk=(r,g,b)=>((clamp(r,0,255)|0)<<16)|((clamp(g,0,255)|0)<<8)|(clamp(b,0,255)|0);
+// a building's id: its zone in the low 3 bits, a hash of its lot above
+const cid=(z,a,b,c)=>(Math.floor(hash(a*92821+c*7+z*31,b*68917+c*13)*0xFFFFFF)+1)*8+z;
+const SPIRE_ID=cid(0,1,1,1);
+// one lot of the core grid: blocks 32 apart with 6-wide streets, 2 x 2 lots a block
+function coreLot(bu,bv,li,lj){
+  const id=cid(0,bu+600,bv+600,li*2+lj+1),s=id>>>3;
+  const cx=bu*32-10+(li+.5)*13,cy=bv*32-10+(lj+.5)*13,r=Math.hypot(cx,cy);
+  const bh=50+230*Math.pow(clamp(1-r/CORE,0,1),1.4)*(.45+.55*hash(s,2))+hash(s,3)*12;
+  return {id,s,hk:hash(s,1),cx,cy,r,bh,type:hash(s,4)};
+}
+let _cm=0,_cr=0,_cb=0,_CC=-1;
+function street(f,sw,z,x,y){
+  const j=.9+hash(x,y)*.2;
+  if(f<1||f>sw-1){_cm=PLAZA;_CC=pk(150*j,148*j,140*j)}   // pavement
+  else{const a=z<=2?[58,60,68]:z===3?[74,74,78]:[96,92,86];_cm=ROAD;_CC=pk(a[0]*j,a[1]*j,a[2]*j)}
+}
+const STONE2=(x,y)=>((x+y)&1)?pk(166,162,152):pk(148,144,136);
+const GREEN=(x,y,d=1)=>{const j=.85+hash(x,y+3)*.3;return pk(70*j*d,150*j*d,66*j*d)};
+// what stands on one cell of the city: road, pavement, park or building (and how tall), and its colour
+function cityCell(x,y,dx,dy,cr,g){
+  _cb=0;_CC=-1;_cr=g;_cm=PLAZA;
+  // the central plaza, and the Spire at the heart of it all
+  if(cr<34){
+    if(cr<11){_cm=BLDG;_cb=SPIRE_ID;_cr=g+300*(1-.4*Math.pow(cr/11,2))+(cr<2.2?40:0);_CC=pk(150,190,230);return}
+    _CC=((cr|0)%4<2)?pk(178,174,166):pk(150,146,140);if(cr>13&&cr<15)_CC=pk(90,200,230);
+    return;
+  }
+  if(Math.hypot(wd(x-PADX),wd(y-PADY))<9){_cm=PAD;return}   // the rocket's launch pad
+  if(dx>=CITY.port[0]&&dx<CITY.port[2]&&dy>=CITY.port[1]&&dy<CITY.port[3]){_CC=Math.abs(dy+112)<.6?pk(230,200,60):((x+y)&1)?pk(120,124,134):pk(104,108,118);return}
+  const jit=.9+hash(x,y)*.2;
+  // five ring roads
+  for(let k=0;k<5;k++){const d=Math.abs(cr-RINGS[k]),hw=RHW[k];if(d<hw){
+    if(d>hw-1.3){_cm=PLAZA;_CC=pk(150*jit,148*jit,140*jit)}
+    else{_cm=ROAD;_CC=d<.4&&(Math.floor(Math.atan2(dy,dx)*RINGS[k]/2)&1)?pk(206,184,92):pk(58*jit,60*jit,68*jit)}
+    return}}
+  // twelve avenues radiating from the inner ring
+  const ang=Math.atan2(dy,dx);
+  if(cr>RINGS[0]-6&&cr<CR-30){const ak=Math.round(ang/AVA),pd=Math.abs(Math.sin(ang-ak*AVA))*cr,hw=cr<CORE?5:cr<390?4:3;
+    if(pd<hw){if(pd>hw-1.3){_cm=PLAZA;_CC=pk(150*jit,148*jit,140*jit)}else{_cm=ROAD;_CC=pd<.4&&(Math.floor(cr/2)&1)?pk(206,184,92):pk(58*jit,60*jit,68*jit)}return}}
+  if(cr<CORE){
+    // the core: an even grid of superblocks, each with up to four towers
+    const fu=((dx+16)%32+32)%32,fv=((dy+16)%32+32)%32;
+    if(fu<6||fv<6){street(fu<6?fu:fv,6,0,x,y);return}
+    const li=fu<19?0:1,lj=fv<19?0:1,Lt=coreLot(Math.floor((dx+16)/32),Math.floor((dy+16)/32),li,lj);
+    shape(0,(fu-6-li*13)/13,(fv-6-lj*13)/13,13,Lt.hk,Lt.s,g,Lt.r,Lt.id,Lt.bh,Lt.type,x,y);return;
+  }
+  // outer districts: between each pair of avenues and rings, a street grid of its own, turned and warped
+  const b=cr<270?1:cr<390?2:cr<520?3:4,sct=Math.floor((ang+Math.PI*2)/AVA)%12;
+  const th=(sct+.5)*AVA+(hash(b,sct+40)-.5)*.6,ct=Math.cos(th),st=Math.sin(th);
+  const wu=(vnoise(x/40+3.1,y/40+7.7,128)-.5)*10,wv=(vnoise(x/40+9.3,y/40+1.9,128)-.5)*10;
+  const P=[0,30,22,17,26][b],sw=[0,4,3,2.6,2.4][b],nl=[0,1,2,2,1][b],off=hash(b,sct+70)*P,offv=hash(b,sct+90)*P;
+  const u=dx*ct+dy*st+wu+off,v=-dx*st+dy*ct+wv+offv,bu=Math.floor(u/P),bv=Math.floor(v/P),fu=u-bu*P,fv=v-bv*P;
+  if(fu<sw||fv<sw){street(fu<sw?fu:fv,sw,b,x,y);return}
+  const Ls=(P-sw)/nl,lu=(fu-sw)/Ls,lv=(fv-sw)/Ls,li=Math.floor(lu),lj=Math.floor(lv);
+  const id=cid(b,bu+5000+sct*1000,bv+5000,li*2+lj+1),s=id>>>3;
+  const uc=bu*P+sw+(li+.5)*Ls-off,vc=bv*P+sw+(lj+.5)*Ls-offv,rc=Math.hypot(uc*ct-vc*st,uc*st+vc*ct);
+  shape(b,lu-li,lv-lj,Ls,hash(s,1),s,g,rc,id,0,hash(s,4),x,y);
+}
+// the building on a lot: tu, tv run 0..1 across it; zone 0 is the core, 4 the suburbs
+function shape(z,tu,tv,Ls,hk,s,g,rc,id,bh,t4,x,y){
+  const e=Math.min(tu,1-tu,tv,1-tv),eC=e*Ls,h2=hash(s,2),h3=hash(s,3),B=v=>{_cm=BLDG;_cb=id;_cr=g+v};
+  const pave=()=>{_cm=PLAZA;_CC=STONE2(x,y)},park=()=>{_cm=GRASS;_CC=GREEN(x,y)};
+  switch(z){
+    case 0:   // futuristic towers: round, stepped or twin, tallest toward the Spire
+      if(hk<.12){hk<.06?park():pave();return}
+      if(t4<.38){const d=Math.hypot(tu-.5,tv-.5);if(d>.43){pave();return}
+        B(bh*(d<.27?1:1-(d-.27)/.16*.3)+(t4<.12&&d<.06?28:0))}
+      else if(t4<.75){if(eC<1){pave();return}B(e>.3?bh:e>.19?bh*.78:bh*.42)}
+      else{if(!(tv>.1&&tv<.9&&((tu>.07&&tu<.43)||(tu>.57&&tu<.93)))){pave();return}B(bh*(tu<.5?1:.8))}
+      _CC=pk(66+h3*30,80+h3*20,110+h2*40);return;
+    case 1:{  // modern offices and apartment blocks with podiums
+      if(hk<.1){park();return}
+      if(eC<1.6){pave();return}
+      const bh1=22+60*clamp(1-(rc-160)/110,0,1)*(.35+.65*h2)+8*h3;B(e>.28?bh1:bh1*.68);_CC=pk(118,120,126);return}
+    case 2:{  // the old town: brick blocks around courtyards
+      if(hk<.07){park();return}
+      if(eC<.9){pave();return}
+      if(e>.34&&hk>.55){_cm=PLAZA;_CC=pk(140,130,118);return}
+      const bh2=9+15*h2;B(bh2+(eC<1.7?.9:0));_CC=h3<.5?pk(104,96,90):pk(128,84,70);return}
+    case 3:{  // terraced houses with pitched roofs and front yards
+      if(tv<.18){_cm=GRASS;_CC=GREEN(x,y,.9);return}
+      if(eC<.5){pave();return}
+      const q=(tv-.18)/.82;B(5+3*h2+2.6*(1-Math.abs(2*q-1)));_CC=h3<.6?pk(168,86,62):pk(86,90,104);return}
+    default:{ // suburbs: detached houses in gardens
+      if(tu<.27||tu>.73||tv<.27||tv>.73){_cm=GRASS;_CC=GREEN(x,y,e<.04?.7:1);return}
+      const q=(tv-.27)/.46;B(4+2*h2+2.4*(1-Math.abs(2*q-1)));_CC=h3<.4?pk(160,80,58):h3<.75?pk(92,88,96):pk(120,84,60);return}
+  }
+}
+// a building's look, worked out from its id the first time it is drawn
+const BIC=new Map();
+const WALLS=[[[80,120,170],[120,96,180],[70,160,170],[150,170,200]],[[150,156,166],[110,130,160],[170,160,140],[126,140,150]],
+  [[150,84,74],[170,110,80],[186,150,120],[140,100,90]],[[200,180,150],[160,96,80],[210,200,190]],[[230,220,200],[200,210,220],[220,200,170],[190,210,190]]];
+function bInfo(id){
+  let o=BIC.get(id);if(o)return o;
+  const z=id&7,s=id>>>3,W=WALLS[z]||WALLS[1],L=BLDX.get(id);
+  o={k:s&0xffff,zone:z,wall:L?L.col:W[(hash(s,5)*W.length)|0],hue:hash(s,7),name:L?L.name:['TOWER','OFFICE','BRICK','HOUSE','HOME'][z]||'BUILDING'};
+  if(BIC.size>30000)BIC.clear();BIC.set(id,o);return o;
+}
+// the enterable landmark towers of the core, and the Spire
+function buildCity(){
+  BLD.push({k:0,id:SPIRE_ID,cx:CX,cy:CY,hw:7,hh:7,bh:CITYZ+300,col:[150,190,230],name:'The Spire',ds:-1});
+  const nearRoad=(cx,cy)=>{const r=Math.hypot(cx,cy);if(RINGS.some((R,k)=>Math.abs(r-R)<RHW[k]+7))return true;
+    const a=Math.atan2(cy,cx);return r>RINGS[0]-12&&Math.abs(Math.sin(a-Math.round(a/AVA)*AVA))*r<12};
+  for(let bu=-5;bu<=5;bu++)for(let bv=-5;bv<=5;bv++)for(let li=0;li<2;li++)for(let lj=0;lj<2;lj++){
+    const L=coreLot(bu,bv,li,lj);
+    if(L.r>CORE-12||L.r<42||L.hk<.12||nearRoad(L.cx,L.cy))continue;
+    const n=BLD.length,w=13*.4,s=L.s,W=WALLS[0];
+    BLD.push({k:n,id:L.id,cx:CX+L.cx,cy:CY+L.cy,hw:w,hh:w,bh:CITYZ+L.bh,col:W[(hash(s,5)*W.length)|0],name:TOWERS[n%TOWERS.length]+' Tower',ds:lj?1:-1});
+  }
+  for(const B of BLD)BLDX.set(B.id,B);
+  CITYON=true;
+}
 let CAVES=[];
-let _H,_MO,_M,_R,_B,_X,_T;
+let _H,_MO,_M,_R,_B,_X,_T,_C=-1;
 // everything about one world cell, before slopes, colours and lighting
 function cellInfo(x,y,L){
   rawCell(x,y,L);const C=CAL[L];
   let h=Math.pow(clamp((_h-C.hmn)/(C.hmx-C.hmn),0,1),1.35)*HMAX;const mo=clamp((_mo-C.mmn)/(C.mmx-C.mmn),0,1);
-  let m,r,b=0,xs=0,ty=_rt<C.rq1?1:_rt<C.rq2?2:3;
+  let m,r,b=0,xs=0,cc=-1,ty=_rt<C.rq1?1:_rt<C.rq2?2:3;
   if(!L){
     xs=clamp((_ex-C.ext)/.03,0,1);
     let can=0;
@@ -177,22 +296,12 @@ function cellInfo(x,y,L){
     }else if(h<HMAX*.8)m=ROCK;else m=SNOW;
     r=Math.max(WL,h+(m===FOREST?can:0));
     if(CITYON){
-      const a=wd(x-CX),bb=wd(y-CY),e=Math.max(a<0?-a-1:a,bb<0?-bb-1:bb);
-      if(e<CR+CB){
-        xs=0;
-        if(e>=CR){const t=sm((e-CR+1)/CB);h=lerp(CITYZ,h,t);r=Math.max(WL,h);m=h<WL?WATER:h<WL+2.2?SAND:(t<.6||m===WATER||m===SAND||m>=CRYST)?GRASS:m}
-        else{
-          h=r=CITYZ;
-          const ga=((a%16)+16)%16,gb=((bb%16)+16)%16;m=(ga<4||gb<4||a>=CR-4||bb>=CR-4)?ROAD:PLAZA;
-          const bx=Math.floor((a-4)/16),by=Math.floor((bb-4)/16);
-          if(bx>=-4&&bx<4&&by>=-4&&by<4){
-            const K=BLK[(by+4)*8+bx+4],a0=bx*16+4,b0=by*16+4,a1=Math.min(a0+12,CR-4),b1=Math.min(b0+12,CR-4);
-            const inB=g=>a>=a0+g&&a<a1-g&&bb>=b0+g&&bb<b1-g;
-            if(K.type==='pad'){if(inB(0))m=PAD}
-            else if(K.type==='park'){if(inB(1))m=GRASS}
-            else if(K.type==='bld'&&inB(K.mg)){m=BLDG;h=r=K.bh;b=K.n+1}
-          }
-        }
+      const dx=wd(x-CX),dy=wd(y-CY),cr=Math.hypot(dx,dy);
+      if(cr<CR){
+        // the city sits on level ground, easing back into the land over its last 110 cells
+        xs=0;const t=sm(clamp((cr-(CR-110))/110,0,1)),g=lerp(CITYZ,Math.max(h,WL-1),t);
+        if(t>.55){h=g;r=Math.max(WL,h);m=h<WL?WATER:h<WL+2.2?SAND:(m===WATER||m===SAND||m>=CRYST)?GRASS:m}
+        else{cityCell(x,y,dx,dy,cr,g);h=g;m=_cm;r=m===BLDG?_cr:g;b=_cb;cc=_CC}
       }
     }
   }else{
@@ -203,38 +312,18 @@ function cellInfo(x,y,L){
     else m=mo>.58?FUNG:mo<.36?CRYST:MOSS;
     r=Math.max(WL,h);
   }
-  _H=h;_MO=mo;_M=m;_R=r;_B=b;_X=xs;_T=ty;
+  _H=h;_MO=mo;_M=m;_R=r;_B=b;_X=xs;_T=ty;_C=cc;
 }
 const zAt=(x,y,L)=>{cellInfo(((x|0)%N+N)%N,((y|0)%N+N)%N,L);return _R};
-function buildCity(){
-  let best=1e9;
-  for(let k=0;k<300;k++){
-    const x=(hash(k,501)*N)|0,y=(hash(k,502)*N)|0;let sc=0;
-    for(let b=-80;b<=80;b+=16)for(let a=-80;a<=80;a+=16){cellInfo((x+a+N)%N,(y+b+N)%N,0);const h=_H;sc+=h<WL?(WL-h)*1.5+6:Math.abs(h-(WL+5))}
-    if(sc<best){best=sc;CX=x;CY=y}
-  }
-  for(let by=-4;by<4;by++)for(let bx=-4;bx<4;bx++){
-    const a0=bx*16+4,b0=by*16+4,a1=Math.min(a0+12,CR-4),b1=Math.min(b0+12,CR-4),hs=hash(bx+50,by+70);
-    const K={type:'none'};BLK[(by+4)*8+bx+4]=K;
-    if(bx===3&&by===3){K.type='pad';PADX=(CX+(a0+a1)/2+N)%N;PADY=(CY+(b0+b1)/2+N)%N;continue}
-    if(bx===-1&&by===-1){CITY.portal=[(a0+a1)/2,(b0+b1)/2];continue}
-    if(bx===0&&by===-1){CITY.port=[a0,b0,a1,b1];continue}
-    if(hs<.13&&!(bx>=-1&&bx<=0&&by>=-1&&by<=0)){K.type='park';CITY.parks.push([a0,b0,a1,b1]);continue}
-    const mg=1+((hash(bx+9,by+3)*2)|0),dc=Math.max(Math.abs((a0+a1)/2),Math.abs((b0+b1)/2))/CR;
-    const bh=CITYZ+8+Math.pow(1-dc,1.5)*88*(.45+.55*hs)+hash(bx,by+11)*6,n=BLD.length;
-    Object.assign(K,{type:'bld',mg,bh,n});
-    BLD.push({k:n,cx:(CX+(a0+a1)/2+N)%N,cy:(CY+(b0+b1)/2+N)%N,hw:(a1-a0)/2-mg,hh:(b1-b0)/2-mg,bh,
-      col:BPAL[(hash(bx+3,by+5)*BPAL.length)|0],name:TOWERS[n%TOWERS.length]+' Tower'});
-  }
-  CITYON=true;
-}
 buildCity();
 // ---- colour of one cell ----
 const FL=[[240,60,96],[255,210,50],[170,100,240],[250,250,250],[255,130,40]];
 const LAKE=[null,[150,70,240],[120,255,70],[255,70,190]];   // strange lakes in the crystal, fungus and rainbow lands
-function colorCell(x,y,m,h,mo,ty,b,xs,L,i){
+function colorCell(x,y,m,h,mo,ty,b,xs,L,i,cc=-1){
   let j=.9+hash(x*3+1,y*5+2)*.2,c,gl=0;
+  if(cc>=0){c=[cc>>16&255,cc>>8&255,cc&255];j=m===BLDG?.94+hash(x,y)*.12:1;m=-1}   // the city worked this cell's colour out already
   switch(m){
+    case -1:break;
     case WATER:
       if(L){c=mix3([90,250,210],[20,70,150],Math.sqrt(clamp((WL-h)/14,0,1)));gl=120;j=1}
       else if(xs>.35){c=mix3(LAKE[ty],[20,10,40],Math.sqrt(clamp((WL-h)/18,0,1))*.6);gl=ty===3?171:170;j=1}
@@ -246,9 +335,8 @@ function colorCell(x,y,m,h,mo,ty,b,xs,L,i){
     case FOREST:c=mix3([20,84,40],[58,134,56],hash(x>>1,y>>1));break;
     case DUNE:c=mix3([242,192,108],[196,134,70],.5+.5*Math.sin(x*.32+y*.13+mo*18));break;
     case ROCK:c=mix3([160,136,112],[94,88,92],.5+.5*Math.sin(h*1.2+x*.012));if(mo<.38)c=mix3(c,[180,106,72],.45);break;
-    case BLDG:c=BLD[b-1].col;j=.94+hash(x,y)*.12;break;
-    case ROAD:{const a=wd(x-CX),bb=wd(y-CY),ga=((a%16)+16)%16,gb=((bb%16)+16)%16;c=[58,60,68];j=.9+hash(x,y)*.2;
-      if((ga===2&&gb>=4&&(bb&3)<2)||(gb===2&&ga>=4&&(a&3)<2)){c=[206,184,92];j=1}break}
+    case BLDG:c=bInfo(b).wall;j=.94+hash(x,y)*.12;break;
+    case ROAD:c=[58,60,68];break;
     case PLAZA:c=((x+y)&1)?[166,162,152]:[148,144,136];j=1;break;
     case PAD:{const r=Math.hypot(wd(x-PADX),wd(y-PADY));c=r>2.6&&r<3.8?((((x+y)>>1)&1)?[232,192,40]:[34,34,36]):[112,114,120];j=1;break}
     case CRYST:c=mix3([150,232,255],[196,150,255],hash(x>>1,y>>1));if(hash(x,y+3)<.06){c=[235,250,255];gl=150}break;
@@ -262,7 +350,7 @@ function colorCell(x,y,m,h,mo,ty,b,xs,L,i){
 }
 // ---- tiles: generate one 64 x 64 tile (plus a margin for slopes and shading) into the window ----
 const GM=5,GS=TS+2*GM,GG=GS*GS;
-const sR=new Float32Array(GG),sH=new Float32Array(GG),sMO=new Float32Array(GG),sM=new Uint8Array(GG),sX=new Uint8Array(GG),sT=new Uint8Array(GG),sB=new Uint16Array(GG);
+const sR=new Float32Array(GG),sH=new Float32Array(GG),sMO=new Float32Array(GG),sM=new Uint8Array(GG),sX=new Uint8Array(GG),sT=new Uint8Array(GG),sB=new Uint32Array(GG),sC=new Int32Array(GG);
 const tA=new Float32Array(GG),tB=new Float32Array(GG);
 const TKEY=new Int32Array(TQ*TQ).fill(-1),TSP=new Array(TQ*TQ).fill(null).map(()=>[]);
 const tkey=(tx,ty)=>S.layer*TW*TW+ty*TW+tx;
@@ -271,7 +359,7 @@ function genTile(tx,ty){
   const L=S.layer,x0=tx*TS-GM,y0=ty*TS-GM;
   for(let v=0;v<GS;v++)for(let u=0;u<GS;u++){
     cellInfo((x0+u+N)%N,(y0+v+N)%N,L);const j=v*GS+u;
-    sR[j]=_R;sM[j]=_M;sH[j]=_H;sMO[j]=_MO;sX[j]=_X*255;sT[j]=_T;sB[j]=_B;
+    sR[j]=_R;sM[j]=_M;sH[j]=_H;sMO[j]=_MO;sX[j]=_X*255;sT[j]=_T;sB[j]=_B;sC[j]=_C;
   }
   // ambient occlusion: how far a cell sits below its blurred neighbourhood
   for(let v=0;v<GS;v++)for(let u=4;u<GS-4;u++){let s=0;for(let k=-4;k<=4;k++)s+=sR[v*GS+u+k];tA[v*GS+u]=s/9}
@@ -280,12 +368,12 @@ function genTile(tx,ty){
     const j=v*GS+u,x=(x0+u+N)%N,y=(y0+v+N)%N,i=(y&MASK)*Q+(x&MASK);
     let nx=sR[j-1]-sR[j+1],ny=sR[j-GS]-sR[j+GS],nz=2.2;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
     let m=sM[j];
-    if((m===GRASS||m===DUNE||m===FLOWER||m===SAND||m===MOSS)&&nz<.7)m=L?BASALT:ROCK;
+    if((m===GRASS||m===DUNE||m===FLOWER||m===SAND||m===MOSS)&&nz<.7&&sC[j]<0)m=L?BASALT:ROCK;
     if(m===SNOW&&nz<.55)m=ROCK;
     NX[i]=nx;NY[i]=ny;NZ[i]=nz;M[i]=m;R[i]=sR[j];BID[i]=sB[j];SH[i]=255;EXW[i]=sX[j];
     AO[i]=clamp(1-(tB[j]-sR[j])*.08,isCityM(m)?.62:.38,1.12);
     DSH[i]=m===WATER?Math.min(30,(WL-sH[j])*5)|0:0;      // shallow water near the shore is where the surf breaks
-    colorCell(x,y,m,sH[j],sMO[j],sT[j],sB[j],sX[j],L,i);
+    colorCell(x,y,m,sH[j],sMO[j],sT[j],sB[j],sX[j],L,i,sM[j]===m?sC[j]:-1);
   }
   const slot=(tx&(TQ-1))+((ty&(TQ-1))*TQ);
   TSP[slot]=tileSprites?tileSprites(tx,ty,L):[];TKEY[slot]=tkey(tx,ty);
@@ -432,14 +520,14 @@ const CTR={x:CX,y:CY},EXO=m=>m===CRYST||m===FUNG||m===PRISM;
 // eight cave mouths lead down into the hollow earth; the first is a short walk from Metropolis
 for(let n=0;n<8;n++){
   const s=findSpot(6000,0,(m,h,x,y)=>(m===GRASS||m===ROCK||m===DUNE||m===FOREST||m===FLOWER||EXO(m))&&h>WL+5&&!inCity(x,y,30)&&!CAVES.some(c=>dist2(c,x,y)<500),
-    .45,k=>n?[rnd(k,1201+n*3),rnd(k,1202+n*3)]:around(CTR,k,1290,130,240));
+    .45,k=>n?[rnd(k,1201+n*3),rnd(k,1202+n*3)]:around(CTR,k,1290,CR+50,CR+170));
   if(s)CAVES.push(s);
 }
 // twelve shards: nine on the surface (three of them near the city), three in the hollow earth
 const SITES=[];
 const siteOK=L=>(m,h,x,y)=>(L?(m===MOSS||m===CRYST||m===FUNG):(m===GRASS||m===DUNE||m===FLOWER||EXO(m)))&&h>WL+4&&h<HMAX*.55&&(L||!inCity(x,y,40))&&
   !SITES.some(s=>s.L===L&&dist2(s,x,y)<(L?250:SITES.length<3?150:480))&&!CAVES.some(c=>dist2(c,x,y)<40);
-for(let n=0;n<9;n++){const s=findSpot(6000,0,siteOK(0),.2,k=>n<3?around(CTR,k,1300+n*7,160,600):[rnd(k,1310+n*5),rnd(k,1311+n*5)]);if(s){s.L=0;SITES.push(s)}}
+for(let n=0;n<9;n++){const s=findSpot(6000,0,siteOK(0),.2,k=>n<3?around(CTR,k,1300+n*7,CR+60,CR+420):[rnd(k,1310+n*5),rnd(k,1311+n*5)]);if(s){s.L=0;SITES.push(s)}}
 for(let n=0;n<3;n++){const c=CAVES[n%CAVES.length];const s=findSpot(6000,1,siteOK(1),.2,k=>around(c,k,1400+n*7,80,350));if(s){s.L=1;SITES.push(s)}}
 let SP=[];
 const GEMS=[];
@@ -457,13 +545,16 @@ FLOCKS.forEach(f=>{for(let j=0;j<7;j++)SP.push({t:BIRD,f,j,x:0,y:0,z:f.z,h:2.4,k
 
 // ================= Metropolis: street furniture, traffic, aircraft, portals =================
 const cpos=(a,b)=>[(CX+a+N)%N,(CY+b+N)%N];
-for(let by=-4;by<4;by++)for(let bx=-4;bx<4;bx++){const [x,y]=cpos(bx*16+4.5,by*16+4.5);SP.push({t:LAMP,x,y,z:CITYZ,h:5,k:bx*8+by})}
-BLD.forEach((B,n)=>{B.dx=B.cx;B.dy=(B.cy-B.hh-.6+N)%N;SP.push({t:DOOR,x:B.dx,y:B.dy,z:CITYZ,h:3,k:n})});
-[...BLD].sort((p,q)=>q.bh-p.bh).slice(0,5).forEach((B,n)=>SP.push({t:SPIRE,x:B.cx,y:B.cy,z:B.bh,h:9,k:n,far:true}));
-// neon name signs along the front edge of the 14 tallest roofs
-[...BLD].sort((p,q)=>q.bh-p.bh).slice(0,14).forEach((B,n)=>SP.push({t:SIGN,x:B.cx,y:(B.cy-B.hh+.4+N)%N,z:B.bh+.6,h:2.2,k:B.k,far:true,
-  art:[pad([' '+B.name.split(' ')[0].toUpperCase()+' '])]}));
-for(const [a0,b0,a1,b1] of CITY.parks)for(let j=0;j<3;j++){const [x,y]=cpos(a0+2+hash(a0+j,b0)*(a1-a0-4),b0+2+hash(b0+j,a0)*(b1-b0-4));SP.push({t:OAK,x,y,z:CITYZ-.3,h:6+hash(j,a0)*3,k:j})}
+// street lamps along every ring road and avenue
+RINGS.forEach((Rr,k)=>{const n=Math.floor(Rr*2*Math.PI/34);for(let j=0;j<n;j++){const a=j/n*Math.PI*2,rr=Rr+RHW[k]-.7,[x,y]=cpos(Math.cos(a)*rr,Math.sin(a)*rr);SP.push({t:LAMP,x,y,z:CITYZ,h:5,k:j+k*97})}});
+for(let k=0;k<12;k++)for(let rr=RINGS[0]+20;rr<CR-140;rr+=40){const a=k*AVA,hw=rr<CORE?5:rr<390?4:3,[x,y]=cpos(Math.cos(a)*rr-Math.sin(a)*(hw-.7),Math.sin(a)*rr+Math.cos(a)*(hw-.7));
+  if(!RINGS.some(R=>Math.abs(rr-R)<8))SP.push({t:LAMP,x,y,z:CITYZ,h:5,k:k*31+rr})}
+// doors on the street side of every landmark tower
+BLD.forEach((B,n)=>{B.dx=B.cx;B.dy=(B.cy+B.ds*(B.hh+.6)+N)%N;SP.push({t:DOOR,x:B.dx,y:B.dy,z:CITYZ,h:3,k:n})});
+[...BLD].sort((p,q)=>q.bh-p.bh).slice(0,12).forEach((B,n)=>SP.push({t:SPIRE,x:B.cx,y:B.cy,z:B.bh-1,h:9+(n?0:14),k:n,far:true}));
+// neon name signs on the 14 tallest towers
+[...BLD].sort((p,q)=>q.bh-p.bh).slice(0,14).forEach((B,n)=>SP.push({t:SIGN,x:B.cx,y:(B.cy+B.ds*(B.hh-.4)+N)%N,z:B.bh*.86,h:2.2,k:B.k,far:true,
+  art:[pad([' '+B.name.split(' ')[B.name.startsWith('The')?1:0].toUpperCase()+' '])]}));
 
 const PNAME={[DUNE]:'the Desert',[SNOW]:'the Mountains',[ROCK]:'the Mountains',[GRASS]:'the Meadows',[SAND]:'the Beach',[FLOWER]:'the Flower Fields',
   [CRYST]:'the Crystal Forest',[FUNG]:'the Fungus Fields',[PRISM]:'the Rainbow Desert'};
@@ -498,7 +589,7 @@ tileSprites=(tx,ty,L)=>{
     }
     if(t<0)continue;
     const x=tx*TS+u,y=ty*TS+v;
-    if(!L&&inCity(x,y,2))continue;
+    if(!L&&inCity(x,y,2)){if(m!==GRASS)continue;if(r<.12)t=OAK}   // in the city, trees grow only in parks and gardens
     if(SITES.some(s=>s.L===L&&dist2(s,x,y)<13)||CAVES.some(c=>dist2(c,x,y)<9)||(!L&&PORTALS.some(p=>dist2(p,x,y)<6)))continue;
     const hs=hash(k,key+3),big=L?1.7:1;
     out.push({t,x,y,z:sR[j]-.3,h:t===CRYSTAL?(5+hs*9)*big:t===MUSH?(4+hs*5)*big*(L&&m===FUNG?1.4:1):[9+hs*6,6.5+hs*4,4+hs*2.5,1.6+hs*1.6][t],k:(k*7+key)&1023});
@@ -519,40 +610,46 @@ function nearSprites(){
 }
 
 const VPAL=[[220,40,40],[240,200,40],[40,120,230],[232,232,236],[34,34,40],[40,180,90],[250,120,30],[160,60,200]];
+// traffic: cars circle the ring roads, run up and down the avenues and weave through the core grid;
+// flying cars orbit the towers at every height
 const VEH=[];
-function laneCar(fly,n){
-  return {t:fly?FCAR:CAR,axis:hash(n,801+fly)<.5?0:1,line:(-4+((hash(n,802+fly)*8)|0))*16+2,s:hash(n,803+fly)*120-62,
-    dir:hash(n,804+fly)<.5?-1:1,sp:fly?18+hash(n,805)*14:9+hash(n,806)*7,alt:CITYZ+18+hash(n,807)*45,
-    x:0,y:0,z:CITYZ,h:2.6,k:n,c:VPAL[(hash(n,808+fly)*VPAL.length)|0],fly:!!fly,parked:false};
-}
-for(let n=0;n<34;n++)VEH.push(laneCar(0,n));
-for(let n=0;n<22;n++)VEH.push(laneCar(1,n));
-{const [a0,b0]=CITY.port;for(let j=0;j<5;j++){const v=laneCar(j<3?1:0,100+j);v.parked=true;[v.x,v.y]=cpos(a0+2+j*2,b0+6);v.z=CITYZ;VEH.push(v)}}
-// pedestrians stroll the sidewalk ring around each city block
-const PEDS=[];
-for(let n=0;n<80;n++){
-  const bx=-4+((hash(n,1101)*8)|0),by=-4+((hash(n,1102)*8)|0),a0=bx*16+4,b0=by*16+4,a1=Math.min(a0+12,CR-4),b1=Math.min(b0+12,CR-4);
-  PEDS.push({t:PED,a0:a0+.5,b0:b0+.5,w:a1-a0-1,hh:b1-b0-1,p:hash(n,1103),sp:(1.1+hash(n,1104)*.9)*(hash(n,1105)<.5?-1:1),
-    x:0,y:0,z:CITYZ,h:1.9,k:n,c:VPAL[(hash(n,1106)*VPAL.length)|0]});
-}
-function movePed(q,dt){
-  const L=2*(q.w+q.hh);q.p=(q.p+q.sp*dt/L+1)%1;let s=q.p*L,a,b;
-  if(s<q.w){a=s;b=0}else if((s-=q.w)<q.hh){a=q.w;b=s}else if((s-=q.hh)<q.w){a=q.w-s;b=q.hh}else{a=0;b=q.hh-(s-q.w)}
-  q.x=(CX+q.a0+a+N)%N;q.y=(CY+q.b0+b+N)%N;
-}
+const car=(n,mode,o)=>Object.assign({t:mode===3?FCAR:CAR,mode,x:0,y:0,z:CITYZ,h:2.6,k:n,c:VPAL[(hash(n,808)*VPAL.length)|0],fly:mode===3,parked:false,
+  dir:hash(n,804)<.5?-1:1,sp:mode===3?16+hash(n,805)*16:9+hash(n,806)*8},o);
+for(let n=0;n<60;n++)VEH.push(car(n,0,{ring:(hash(n,810)*5)|0,a:hash(n,811)*6.283}));
+for(let n=0;n<36;n++)VEH.push(car(n+100,1,{av:n%12,s:RINGS[0]+10+hash(n,812)*(CR-160)}));
+for(let n=0;n<30;n++)VEH.push(car(n+200,2,{axis:n&1,line:(Math.round(hash(n,813)*8)-4)*32-13,s:hash(n,814)*240-120}));
+for(let n=0;n<44;n++)VEH.push(car(n+300,3,{rad:20+hash(n,815)*300,a:hash(n,816)*6.283,alt:CITYZ+25+hash(n,817)*220}));
+{for(let j=0;j<6;j++){const v=car(400+j,j<4?3:0,{});v.parked=true;[v.x,v.y]=cpos(-11+j*4.4,-110);v.z=CITYZ;VEH.push(v)}}   // the sky port
 function moveCar(v,dt,Ts){
-  const prev=v.s;v.s+=v.dir*v.sp*dt;
-  const ci=Math.floor((prev-2)/16),cn=Math.floor((v.s-2)/16);
-  if(ci!==cn){const cross=Math.max(ci,cn)*16+2;
-    if(Math.abs(cross)<=CR-14&&Math.random()<.35){v.s=v.line;v.line=cross;v.axis^=1;v.dir=Math.random()<.5?-1:1}}
-  if(v.s>CR-4){v.s=CR-4;v.dir=-1}if(v.s<-CR+2){v.s=-CR+2;v.dir=1}
-  const off=v.fly?0:v.dir*1.1;
-  if(v.axis===0){v.x=(CX+v.s+N)%N;v.y=(CY+v.line+off+N)%N}else{v.x=(CX+v.line-off+N)%N;v.y=(CY+v.s+N)%N}
-  v.z=v.fly?v.alt+Math.sin(Ts*1.7+v.k)*.5:CITYZ;
+  const d=v.dir*v.sp*dt;
+  if(v.mode===0){   // ring roads, keeping to the right-hand lane
+    const R0=RINGS[v.ring];v.a+=d/R0;const rr=R0+(v.dir>0?-1.3:1.3);
+    v.x=(CX+Math.cos(v.a)*rr+N)%N;v.y=(CY+Math.sin(v.a)*rr+N)%N;
+  }else if(v.mode===1){   // avenues, turning back at either end
+    v.s+=d;if(v.s>CR-150){v.s=CR-150;v.dir=-1}if(v.s<RINGS[0]+6){v.s=RINGS[0]+6;v.dir=1}
+    const a=v.av*AVA,off=v.dir*1.3;v.x=(CX+Math.cos(a)*v.s-Math.sin(a)*off+N)%N;v.y=(CY+Math.sin(a)*v.s+Math.cos(a)*off+N)%N;
+  }else if(v.mode===2){   // the core grid: sometimes turning at a crossing
+    const prev=v.s;v.s+=d;const ci=Math.floor((prev+13)/32),cn=Math.floor((v.s+13)/32);
+    if(ci!==cn){const cross=Math.max(ci,cn)*32-13;if(Math.abs(cross)<CORE-30&&Math.random()<.35){v.s=v.line;v.line=cross;v.axis^=1;v.dir=Math.random()<.5?-1:1}}
+    if(v.s>CORE-24){v.s=CORE-24;v.dir=-1}if(v.s<-CORE+24){v.s=-CORE+24;v.dir=1}
+    const off=v.dir*1.4;
+    if(v.axis===0){v.x=(CX+v.s+N)%N;v.y=(CY+v.line+off+N)%N}else{v.x=(CX+v.line-off+N)%N;v.y=(CY+v.s+N)%N}
+  }else{   // flying: orbiting the core at every height
+    v.a+=d/v.rad;v.x=(CX+Math.cos(v.a)*v.rad+N)%N;v.y=(CY+Math.sin(v.a)*v.rad+N)%N;v.z=v.alt+Math.sin(Ts*1.7+v.k)*.6;return;
+  }
+  v.z=CITYZ;
 }
+// pedestrians walk the pavements of the ring roads and the central plaza
+const PEDS=[];
+for(let n=0;n<130;n++){
+  const k=n<30?-1:(hash(n,1101)*5)|0,side=hash(n,1102)<.5?-1:1;
+  PEDS.push({t:PED,rr:k<0?18+hash(n,1103)*14:RINGS[k]+side*(RHW[k]-.6),a:hash(n,1104)*6.283,sp:(1.1+hash(n,1105)*.9)*(hash(n,1106)<.5?-1:1),
+    x:0,y:0,z:CITYZ,h:1.9,k:n,c:VPAL[(hash(n,1107)*VPAL.length)|0]});
+}
+function movePed(q,dt){q.a+=q.sp*dt/q.rr;q.x=(CX+Math.cos(q.a)*q.rr+N)%N;q.y=(CY+Math.sin(q.a)*q.rr+N)%N}
 
 const AIR=[],FX=[];
-for(let n=0;n<3;n++)AIR.push({t:PLANE,x0:hash(n,901)*N,y0:hash(n,902)*N,ang:hash(n,903)*6.28,sp:38+n*6,x:0,y:0,z:HMAX+45+n*18,h:5,k:n,far:true});
+for(let n=0;n<3;n++)AIR.push({t:PLANE,x0:hash(n,901)*N,y0:hash(n,902)*N,ang:hash(n,903)*6.28,sp:38+n*6,x:0,y:0,z:CITYZ+360+n*22,h:5,k:n,far:true});
 for(let n=0;n<2;n++)AIR.push({t:SHIP,ship:n,x:0,y:0,z:0,h:9,k:n,far:true});
 const ROCK0={t:ROCKET,x:PADX,y:PADY,z:CITYZ,h:16,k:0,far:true,cd:0,lift:false};AIR.push(ROCK0);
 function updateCity(now,dt,E){
@@ -562,7 +659,7 @@ function updateCity(now,dt,E){
   for(const p of AIR){
     if(p.t===PLANE){p.x=(((p.x0+Math.cos(p.ang)*p.sp*Ts)%N)+N)%N;p.y=(((p.y0+Math.sin(p.ang)*p.sp*Ts)%N)+N)%N}
     else if(p.t===SHIP){
-      const n=p.ship;p.x=(CX+Math.cos(Ts*.05+n*3)*55+N)%N;p.y=(CY+Math.sin(Ts*.037+n*2)*55+N)%N;p.z=CITYZ+105+n*22+Math.sin(Ts*.8+n)*2;
+      const n=p.ship;p.x=(CX+Math.cos(Ts*.03+n*3)*(120+n*90)+N)%N;p.y=(CY+Math.sin(Ts*.022+n*2)*(120+n*90)+N)%N;p.z=CITYZ+(n?140:330)+Math.sin(Ts*.8+n)*2;
       if(E.day<.4&&Math.random()<dt*14)FX.push({t:SPARK,x:p.x+Math.random()*2-1,y:p.y+Math.random()*2-1,z:p.z-1,vx:0,vy:0,vz:-14,g:0,h:1,life:4,col:[120,255,230],k:0});
     }
   }
@@ -754,7 +851,7 @@ function enterBuilding(B){
   msg(`${B.name} lobby. Take the elevator at the back up to the Sky Deck.`,4500);
 }
 function exitBuilding(){
-  const B=BLD[S.inside.b];S.inside=null;S.px=B.dx;S.py=(B.dy-2.6+N)%N;S.a=-Math.PI/2;S.pitch=0;
+  const B=BLD[S.inside.b];S.inside=null;S.px=B.dx;S.py=(B.dy+B.ds*2.6+N)%N;S.a=B.ds*Math.PI/2;S.pitch=0;
   S.pz=CITYZ+4.5;camZ=S.pz;S.vz=0;msg(`Back on the street outside ${B.name}.`,2000);
 }
 function touchTile(t,now){
@@ -883,7 +980,7 @@ function mapFor(L){
 // ================= state =================
 const SET={look:1,tint:1,fs:12,shadows:true,edges:true,objects:true,mobs:true,words:false};
 const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0,top:false,zoom:1,matter:0,maxH:3,upg:0,layer:0,exw:0};
-S.px=(CX-100+N)%N;S.py=(CY+2+N)%N;S.a=0;   // the opening fly-over heads down Metropolis main street
+S.px=(CX-330+N)%N;S.py=(CY+2+N)%N;S.a=0;   // the opening fly-over heads up the west avenue toward the towers
 let camZ=40,onGround=false;
 const msgs=[];const msg=(t,ms=3000)=>{msgs.length=0;msgs.push({t,until:performance.now()+ms})};
 
@@ -977,7 +1074,7 @@ function render(T,E){
   ybuf.fill(rows);ZB.fill(1e9);MC.fill(254);ED.fill(0);RF.fill(0);
   const maxD=VIEW,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,amb=E.amb,AC=E.ac,sun=E.sun,hor=E.hor,refl=E.top;
   const tw=T*.0015,wu=T*.00035,wv=T*.00012,cover=.52,fogK=LOOK===1?.85:1,shOn=SET.shadows;
-  const sdir=Math.atan2(Ly,Lx),nightK=1-E.day,INB=S.inside?S.inside.b+1:0;
+  const sdir=Math.atan2(Ly,Lx),nightK=1-E.day,INB=S.inside?BLD[S.inside.b].id:0;
   for(let c=0;c<cols;c++){const y=S.a+(c/cols-.5)*fov;spc[c]=Math.max(0,1-Math.abs(wrapA(y-sdir))*1.6)}
   if(S.top&&!S.inside)renderTop(T,E);else{
   // ---- terrain ----
@@ -1034,18 +1131,34 @@ function render(T,E){
       if(SET.words&&m===WATER&&!foam&&code!==42)wb=E.day>.5?1:0;
       const key=fin(lerp(r,hor[0],f),lerp(g,hor[1],f),lerp(b,hor[2],f));
       if(m===BLDG){
-        // facade: floors every 2.6 units, pillars, glass that reflects the sky by day and glows by night
-        const B=BLD[BID[i]-1],K=(r2,g2,b2)=>fin(lerp(r2,hor[0],f),lerp(g2,hor[1],f),lerp(b2,hor[2],f));
-        const kW=K(r*.8,g*.8,b*.8),kL=K(255,196,105),kD=K(r*.25+8,g*.25+10,b*.3+16);
-        const kG=K(lerp(r*.45,refl[0]*1.2+40,.6),lerp(g*.45,refl[1]*1.2+40,.6),lerp(b*.5,refl[2]*1.2+50,.6));
-        const zf=z/fr,wc=(ix+iy)&1,nt=nightK>.35;
+        // facades by zone. 0 core: glass towers banded with neon, crowned with light. 1 modern offices: floors,
+        // pillars and glass. 2 old town: brick with small windows. 3-4 houses: siding with a window here and there.
+        const B=bInfo(BID[i]),Z=B.zone,K=(r2,g2,b2)=>fin(lerp(r2,hor[0],f),lerp(g2,hor[1],f),lerp(b2,hor[2],f));
+        const lf=Math.min(1.6,(r+g+b)/((br+bgc+bbc)||1)),W=B.wall,wr=W[0]*lf,wg=W[1]*lf,wq=W[2]*lf;
+        const kW=K(wr*.82,wg*.82,wq*.82),kD=K(wr*.25+8,wg*.25+10,wq*.3+16),kL=Z===0?K(160,235,255):K(255,196,105);
+        const kG=K(lerp(wr*.45,refl[0]*1.2+40,.6),lerp(wg*.45,refl[1]*1.2+40,.6),lerp(wq*.5,refl[2]*1.2+50,.6));
+        const NE=Z===0?hue(B.hue+T*.00004,.6):null,kN=NE?K(NE[0]*(.6+.5*nightK),NE[1]*(.6+.5*nightK),NE[2]*(.6+.5*nightK)):0;
+        const FH=[3.2,2.8,2.9,2.6,2.6][Z]||2.8,LP=[.45,.42,.62,.66,.7][Z]||.5;
+        const zf=z/fr,wc=(ix+iy)&1,nt=nightK>.35,wcol=(ix*7+iy*3)%3===0;
         for(let ry=top;ry<yb;ry++){
           const o=ry*cols+c,hw=camZ-(ry+.5-horizon)*zf;let cd,kk;
           if(hw>h-.9){cd=code;kk=key}
-          else{const fz=(hw-CITYZ)/2.6,fl=Math.floor(fz),ff=fz-fl;
-            if(ff<.3){cd=61;kk=kW}else if(!wc){cd=124;kk=kW}
-            else if(nt&&hash(B.k*97+fl,ix*13+iy*7)>.42){cd=35;kk=kL}
-            else{cd=nt?46:58;kk=nt?kD:kG}}
+          else{const fz=hw/FH,fl=Math.floor(fz),ff=fz-fl;
+            if(Z===0){
+              if(hw>h-3.5&&nt){cd=43;kk=kN}
+              else if(fl%7===3&&ff<.45){cd=61;kk=kN}
+              else if(ff<.14){cd=45;kk=kW}else if(!wc){cd=124;kk=kW}
+              else if(nt&&hash(B.k*97+fl,ix*13+iy*7)>LP){cd=35;kk=kL}
+              else{cd=nt?46:58;kk=nt?kD:kG}
+            }else if(Z===1){
+              if(ff<.3){cd=61;kk=kW}else if(!wc){cd=124;kk=kW}
+              else if(nt&&hash(B.k*97+fl,ix*13+iy*7)>LP){cd=35;kk=kL}
+              else{cd=nt?46:58;kk=nt?kD:kG}
+            }else{
+              if(!wcol||ff<.3||ff>.72){cd=Z===2?(((ff*4)|0)&1?61:45):124;kk=kW}   // brick courses, or timber siding
+              else if(nt&&hash(B.k*97+fl,ix*13+iy*7)>LP){cd=35;kk=kL}
+              else{cd=nt?46:35;kk=nt?kD:K(wr*.3+10,wg*.3+12,wq*.36+18)}
+            }}
           if(SET.words&&cd!==61&&cd!==124){const nm=B.name.toUpperCase().replace(' ','');const ch=nm[(c+ry*3)%nm.length];cd=(cd===35||!nt?ch:ch.toLowerCase()).charCodeAt(0)}
           CH[o]=cd;CK[o]=kk;CKB[o]=kk;ZB[o]=z;MC[o]=m;
         }
@@ -1256,7 +1369,7 @@ function renderTop(T,E){
         if(m===BLDG){
           // roofs: brighter the taller the tower; outlined walls; a few lit skylights at night
           const B=BID[i],ed=BID[i+1&(NN-1)]!==B||BID[(i-1+NN)&(NN-1)]!==B,ev=BID[(i+Q)&(NN-1)]!==B||BID[(i-Q+NN)&(NN-1)]!==B;
-          l=amb+.55*lk+(R[i]-CITYZ)/110*.5;code=ed?124:ev?45:35;
+          l=amb+.55*lk+Math.min(.6,(R[i]-CITYZ)/300);code=ed?124:ev?45:35;
           if(!ed&&!ev&&nightK>.35&&hash(ix*3,iy*5)>.9){code=43;cr=255;cg=200;cb=110;l=1.1}
         }else if(m===FOREST)code=hash(ix,iy)>.5?38:37;
         else if(m===GRASS)code=hash(ix,iy)>.7?39:hash(ix,iy)>.35?44:34;
@@ -1428,8 +1541,8 @@ document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()
 }));
 function startPlay(){
   $('start').hidden=true;S.playing=true;S.tour=false;S.fly=false;S.inside=null;S.ride=null;
-  // start at the west gate of Metropolis, looking down main street
-  S.px=(CX-62+N)%N;S.py=(CY+2+N)%N;S.a=0;
+  // start on the west avenue of Metropolis, looking toward the towers of the core
+  S.px=(CX-185+N)%N;S.py=(CY+2+N)%N;S.a=0;
   S.pz=Math.max(ground(S.px,S.py),WL)+4.5;camZ=S.pz;S.pitch=0;S.sx=S.px;S.sy=S.py;S.hearts=S.maxH;
   msg('Welcome to Metropolis. Ride a flying car (G), enter towers, find the 12 shards.',5500);
 }

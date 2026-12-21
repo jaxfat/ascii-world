@@ -2,7 +2,8 @@
 
 A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
 
-- `index.html`: **version 6.0**, online multiplayer
+- `index.html`: **version 7.0**, a huge metropolis at the centre of the world
+- `v6.html`: version 6.0, online multiplayer
 - `v5.html`: version 5.0, a world 100 times bigger, with psychedelic regions and a hollow earth
 - `v4.html`: version 4.0, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
 - `v3.html`: version 3.0, Metropolis: a skyscraper city, indoor towers, traffic, flying cars you can drive, planes, flying saucers, a rocket and portals
@@ -12,6 +13,28 @@ A playable 3D world drawn entirely in ASCII characters, rendered live in the bro
 ## Run it
 
 Open `index.html` in any modern browser. No build step or server needed.
+
+## What's new in v7: the great Metropolis
+
+Metropolis is rebuilt as one huge city at the exact centre of the world, 1280 cells across (about 100 times the area of the old city). It changes as you go out from the middle:
+
+| Distance from centre | District | What stands there |
+| --- | --- | --- |
+| 0 to 34 | The heart | A round plaza with the Metropolis portal, around **the Spire**, a 300 m tower you can enter |
+| 34 to 150 | The core | Futuristic glass towers up to about 280 m: round, stepped and twin towers, banded with neon that shifts colour, crowned with light at night, with cyan windows |
+| 160 to 270 | Midtown | Modern offices and apartment blocks on podiums, 20 to 80 m |
+| 270 to 390 | The old town | Brick blocks around courtyards, 9 to 25 m, with small windows |
+| 390 to 520 | Terraces | Rows of houses with pitched terracotta or slate roofs and front yards |
+| 520 to 640 | Suburbs | Detached houses in gardens with trees, easing out into the countryside |
+
+- **Not a grid:** five ring roads and twelve avenues radiating from the core tie the city together. Between them each district has its own street grid, turned to its own angle and gently warped, so streets meet at odd angles and curve. Only the core keeps a regular grid of superblocks.
+- **Varied buildings:** round towers that taper at the edges, setback towers with podiums, twin slabs, flat-roofed brick blocks with parapets, and houses with real pitched roofs.
+- **Parks and gardens** are scattered through every district, with trees.
+- **Traffic:** cars circle the ring roads, run up and down the avenues and turn at the crossings of the core grid. Flying cars orbit the towers at every height. Pedestrians walk the pavements.
+- **Landmarks:** about 90 towers in the core can be entered, each with a lobby, matter printer and Sky Deck. The 12 tallest carry spires, and the 14 tallest carry neon name signs. The sky port with parked flying cars is just north of the centre, and the rocket launches from its pad in the east.
+- Planes and flying saucers now fly above the skyline.
+
+The old v3-style city is gone; `v6.html` keeps it.
 
 ## What's new in v6: online
 

@@ -2,14 +2,29 @@
 
 A playable 3D island drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
 
-- `index.html`: **version 2.0** (playable, with a Lab panel for comparing looks)
+- `index.html`: **version 3.0**, with Metropolis: a skyscraper city, indoor towers, traffic, flying cars you can drive, planes, flying saucers, a rocket and portals
+- `v2.html`: version 2.0, the island game with shards, shades and the light staff
 - `v1.html`: version 1, the original fly-over landscape
 
 ## Run it
 
 Open `index.html` in any modern browser. No build step or server needed.
 
-## The game (v2)
+## Metropolis (v3)
+
+The game now starts at the west gate of **Metropolis**, a 128 x 128 city of skyscrapers on a grid of streets.
+
+- **Towers:** about 55 skyscrapers, tallest at the centre (up to about 100 m). Facades show floors, pillars and windows: by day the glass reflects the sky, and at night random windows light up. The five tallest towers carry spires with blinking red lights. Towers are solid: you slide along their walls.
+- **Streets:** asphalt with dashed centre lines, plazas, small parks and street lamps. At night the street lights warm the city floor.
+- **Traffic:** cars drive the street grid and turn at intersections. Flying cars cruise above the streets at several altitudes.
+- **Drive:** press **G** next to any car or flying car to get in, and **G** again to get out. Parked flying cars wait at the sky port just north of the city centre. A flying car can fly at night (you can't, on foot). Shades can't reach you while you're in a vehicle.
+- **Indoors:** walk through a tower's glowing door to enter its lobby. The elevator at the back goes to the Sky Deck on the top floor, with floor-to-ceiling glass looking out over the real city. Green terminals restore your hearts and staff. Walk into the glass exit doors to leave. Shades can't follow you inside.
+- **Sky:** planes cross the island high up with blinking lights, and two flying saucers drift over the city. At night the saucers shine tractor beams down.
+- **Rocket:** a rocket stands on the launch pad in the south-east corner of the city. Every 95 seconds it counts down (you'll see the countdown when you're near) and launches on a plume of fire and smoke, then a new one is rolled out.
+- **Portals:** walk into a swirling portal to jump to the next one. There is one in the plaza north-west of the city centre, and others in the desert, the mountains, the meadows and on the beach. The minimap shows them as `O`.
+- Shades don't spawn inside the lit city.
+
+## The game
 
 Twelve glowing shards rest inside stone circles around the island. A compass across the top points to the remaining shards and shows how far away the nearest one is. Walk or fly into a shard to collect it.
 
@@ -37,10 +52,11 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 | Space | Jump (walking) or climb (flying) |
 | E | Descend while flying |
 | F | Toggle walk / fly |
+| G | Get in / out of a car or flying car |
 | M | Toggle the ASCII minimap |
 | Click (mouse captured) or X | Fire the light staff |
 | Shift | Run |
-| Touch buttons | Move, jump, fly, map and fire on phones and tablets |
+| Touch buttons | Move, jump, fly, map, fire and get in / out on phones and tablets |
 
 ## The Lab panel
 
@@ -60,6 +76,8 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 - **Terrain:** a 512×512 wrapping heightmap from fractal value noise with ridged mountains. A second noise field (moisture) sets biomes: beaches, cactus desert with banded dunes, grassland from dry yellow to lush green, flower meadows, forest canopy, layered rock and snow. Shallow water is turquoise and deepens to navy.
 - **Lighting:** per-cell normals, sun or moon direction, ambient occlusion from a blurred heightmap, cast shadows updated a few rows per frame, and moving cloud shadows sampled from the same texture as the sky clouds.
 - **Rendering:** a voxel-space ray sweep across screen columns, front to back. Brightness picks a glyph from a per-material ramp, steep rock facing left or right becomes `/` or `\`, and distance fades into the horizon colour. A depth buffer per character cell lets sprites sit correctly in front of and behind terrain.
-- **Sprites:** ASCII art at several sizes (level of detail), picked by on-screen height: pines, oaks, saguaro cacti, boulders, rune stones and shards. Birds flap between two frames.
+- **Sprites:** ASCII art at several sizes (level of detail), picked by on-screen height: pines, oaks, saguaro cacti, boulders, rune stones and shards, plus cars, flying cars, planes, saucers, the rocket, portals, lamps, doors and spires. Birds flap between two frames.
+- **City:** buildings are raised blocks in the same heightmap, so the voxel renderer draws them for free. Each building cell picks a glyph per screen row from the world height of that row, which gives floors, pillars and windows.
+- **Indoors:** a separate grid raycaster draws the lobby and Sky Deck walls, floors and lit ceilings. It is drawn over the normal outdoor render (with your own tower removed), and window glass is simply left undrawn, so you see the real city through it.
 - **Sky:** gradient, sun with glow, moon, twinkling stars, and clouds projected onto a plane above the camera.
 - **Output:** characters are drawn in runs of the same colour per row, with colours quantised to 15 bits.

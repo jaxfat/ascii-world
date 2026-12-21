@@ -59,7 +59,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
     <button class="main" id="play">Play</button>
     <button id="watch">Just watch</button>
   </div>
-  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff · <b>G</b> get in / out of cars · <b>V</b> top-down view · walk into doors, portals and caves</p>
+  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Space</b> jump · <b>F</b> fly · <b>M</b> map · <b>Shift</b> run · <b>click</b> or <b>X</b> fire staff · <b>G</b> get in / out of cars, or leave a building · <b>V</b> top-down view · walk into doors, portals and caves</p>
 </div>
 
 <details class="panel" id="lab">
@@ -848,7 +848,7 @@ const IMAPS=[
    "================"]];
 function enterBuilding(B){
   S.inside={b:B.k,fl:0,x:8,y:1.6};S.a=Math.PI/2;S.pitch=0;S.fly=false;S.vz=0;
-  msg(`${B.name} lobby. Take the elevator at the back up to the Sky Deck.`,4500);
+  msg(`${B.name} lobby. The elevator at the back goes up to the Sky Deck. G (or the glass doors behind you) takes you out.`,5500);
 }
 function exitBuilding(){
   const B=BLD[S.inside.b];S.inside=null;S.px=B.dx;S.py=(B.dy+B.ds*2.6+N)%N;S.a=B.ds*Math.PI/2;S.pitch=0;
@@ -946,7 +946,9 @@ function goLayer(L,c,now){
   msg(L?'You climb down into the hollow earth. A small sun burns inside the world.':'You climb back up into the open air.',4500);
 }
 function toggleRide(){
-  if(!S.playing||S.inside||S.layer)return;
+  if(!S.playing)return;
+  if(S.inside){exitBuilding();return}   // G inside a tower takes you straight back out to the street
+  if(S.layer)return;
   if(S.ride){
     const v=S.ride;S.ride=null;v.parked=true;v.x=S.px;v.y=S.py;
     v.z=v.fly?Math.max(ground(S.px,S.py),S.pz-3.5):Math.max(ground(S.px,S.py),WL);
@@ -1235,7 +1237,9 @@ function render(T,E){
       if(hr<.45&&!em&&!mob&&!glow&&!o.far&&o.t!==BIRD)continue;
       const L=o.art||(o.t===BIRD&&((T*.006+o.j)&1)?ARTB:ART[o.t]);
       let a=L[0];for(const l of L)if(l.length<=hr+.5)a=l;
-      let s=1;if(!o.art&&a===L[L.length-1]&&hr>a.length*1.25)s=Math.min(1.8,hr/a.length);
+      // up close, stretch the largest drawing to the object's true height (it used to stop at 1.8x, so trees
+      // shrank toward their base, which is below the screen, and seemed to sink into the ground)
+      let s=1;if(!o.art&&a===L[L.length-1]&&hr>a.length*1.25)s=Math.min(12,hr/a.length);
       const zd=o.art?depth-2.5:depth;   // signs sit on a roof edge: don't let that roof hide them
       const w=a.w,oh=Math.max(1,Math.round(a.length*s)),ow=Math.max(1,Math.round(w*s));
       const c0=Math.round(sc-ow/2),r1=Math.floor(baseR),r0=r1-oh+1;
@@ -1461,6 +1465,7 @@ function hud(T){
       else if(!S.layer){for(const v of VEH)if(Math.hypot(wd(v.x-S.px),wd(v.y-S.py),v.z-(S.pz-4.5))<8){pr=` G: get in the ${v.fly?'flying car':'car'} `;break}
         if(!pr&&!S.fly)for(const B of BLD)if(Math.hypot(wd(B.dx-S.px),wd(B.dy-S.py))<9){pr=` Walk through the door to enter ${B.name} `;break}}
       if(pr)put(rows-4,(cols-pr.length)>>1,pr,ACC)}
+    else{const pr=' G: leave the building ';put(rows-4,(cols-pr.length)>>1,pr,ACC)}
     // light staff, crosshair and charge
     if(!S.inside&&!S.ride){
       const rec=now-S.recoil<120?1:0,hot=now-S.recoil<220,ready=S.charge>=1;

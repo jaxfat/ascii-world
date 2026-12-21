@@ -127,7 +127,7 @@ When the sun sets, **shades** come out: hunched ASCII creatures with glowing red
 | Space | Jump (walking) or climb (flying) |
 | E | Descend while flying |
 | F | Toggle walk / fly |
-| G | Get in / out of a car or flying car |
+| G | Get in / out of a car or flying car, or leave a building |
 | M | Toggle the world map |
 | V | Toggle the top-down view (mouse wheel zooms) |
 | Click (mouse captured) or X | Fire the light staff |

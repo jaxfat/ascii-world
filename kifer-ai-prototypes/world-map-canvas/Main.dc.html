@@ -96,7 +96,7 @@ class Component extends DCLogic {
     this.state={sel:0,seen:{0:true}};
     this.cv=null;this.trav={from:0,to:0,t0:0};
     this.setCv=el=>{this.cv=el;if(el)this.start()};
-    // the banner: red-orange phosphor letters built from ASCII, with a rolling beam, scanlines, trails, embers, a hammer surge and a molten line
+    // the banner: red-orange phosphor letters built from ASCII over green matrix rain, with a rolling beam, scanlines, trails, embers, a hammer surge and a molten line
     this.bn=null;this.bx=null;
     this.setBn=el=>{this.bn=el;if(el)this.start()};
     this.bnMove=e=>{const r=e.currentTarget.getBoundingClientRect();this.bx=(e.clientX-r.left)/r.width};
@@ -126,12 +126,20 @@ class Component extends DCLogic {
       const k=Math.max(0,Math.min(1,r/4));let q=k<.5?[lerp(255,255,k*2),lerp(214,120,k*2),lerp(90,24,k*2)]:[lerp(255,226,(k-.5)*2),lerp(120,36,(k-.5)*2),lerp(24,18,(k-.5)*2)];
       const u=(c+2.5)/cols,heat=this.bx==null?0:Math.max(0,1-Math.abs(u-this.bx)*5),w=Math.min(1,heat*.8+hk*.7);
       return `rgb(${lerp(q[0],255,w)*b|0},${lerp(q[1],236,w)*b|0},${lerp(q[2],170,w)*b|0})`};
-    // a faint field of ASCII static behind the title
-    g.shadowBlur=0;
-    for(let k=0;k<120;k++){
-      const c=Math.floor(hs(k,21)*cols),r=Math.floor(hs(k,22)*9);if(isL(c-2,r-1))continue;
-      if(hs(k,tk>>2)<.55)continue;g.fillStyle='rgba(150,30,16,.55)';g.fillText(':.`\'-'[(k+tk)%5],(c+.5)*cw,(r+.1)*ch);
+    // green matrix rain falling behind the title: each column drops a bright head with a fading trail of characters
+    const rf=fs*.55,rcw=rf*.6,rch=rf*1.05,rc=Math.ceil(W/rcw),rr=Math.ceil(H/rch)+1,GL='0123456789ABCDEFKXYZ#$%&*+=<>?:';
+    g.font='500 '+rf.toFixed(1)+'px "IBM Plex Mono", ui-monospace, monospace';g.shadowBlur=0;
+    const tr=still?6000:t,slow=Math.floor(t/380);
+    for(let c=0;c<rc;c++){
+      const sp=(6+hs(c,31)*14)/1000,len=5+Math.floor(hs(c,32)*12),cyc=rr+len,head=(tr*sp+hs(c,33)*cyc)%cyc;
+      for(let k=0;k<len;k++){
+        const r=Math.floor(head)-k;if(r<0||r>=rr)continue;
+        const ch2=GL[Math.floor(hs(c*97+r,k===0?tk:slow+r)*GL.length)];
+        if(k===0){g.fillStyle='rgba(214,255,226,.85)'}else{g.fillStyle=`rgba(57,255,106,${((1-k/len)*.5).toFixed(3)})`}
+        g.fillText(ch2,(c+.5)*rcw,r*rch);
+      }
     }
+    g.font='700 '+fs.toFixed(1)+'px "IBM Plex Mono", ui-monospace, monospace';
     // embers rising through the screen
     for(let k=0;k<30;k++){
       const life=((t*.00016*(1+hs(k,7)))+hs(k,9))%1,c=hs(k,11)*cols+Math.sin(t*.002+k)*.8;

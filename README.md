@@ -1,9 +1,10 @@
 # ASCII world
 
-A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a plain `<canvas>` and no libraries.
+A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a `<canvas>` (WebGL for the final output, with a 2D fallback) and no libraries.
 
-- `index.html`: **version 7.0**, a huge metropolis at the centre of the world
+- `index.html`: **version 8.0**, downtown Jacksonville, Florida, at the centre of the world
 - `cloudflare/`: the online relay and hosting for playing outside Claude
+- `v7.html`: version 7.0, a huge metropolis at the centre of the world
 - `v6.html`: version 6.0, online multiplayer
 - `v5.html`: version 5.0, a world 100 times bigger, with psychedelic regions and a hollow earth
 - `v4.html`: version 4.0, with water reflections, rolling surf, a top-down view, pedestrians, neon signs, matter and the matter printer, and the Words look
@@ -23,11 +24,31 @@ The `cloudflare/` folder deploys the relay together with the game page:
 
 ```powershell
 cd cloudflare
-copy ..\index.html public\index.html
 npx wrangler deploy
 ```
 
+The deploy copies the top-level `index.html` into `public/` first, so that file is the only one to edit.
+
 The game is then at `https://ascii-world.kifer-ai.workers.dev/`.
+
+## What's new in v8: Jacksonville
+
+The city at the centre of the world is now a compressed downtown Jacksonville. Street layout and tower heights follow the real city; distances are squeezed to fit.
+
+- **Skyline:** 35 named buildings with heights in proportion, plus generated offices, brick blocks, garages, car parks, houses and warehouses on spaced lots. Facades have real floors and window bays in true perspective, lit shopfronts, and windows that change through the night.
+- **River and bridges:** the St. Johns with both riverwalks, and the Main Street, Acosta, Fuller Warren, Hart, Mathews and Dames Point bridges, all walkable and drivable.
+- **Landmarks:** Friendship Fountain, James Weldon Johnson Park, the stadium, arena and ballpark, and the Skyway monorail with stations.
+- **Vehicles are solid 3D models:** sedans, SUVs, pickups, taxis, police cars, vans, trucks and buses that obey signals, queue and turn. Cars have a chase view.
+- **Activity:** pedestrians, river taxis, sailboats, a tug and a container ship, a news helicopter, dolphins, showers with lightning, and fireworks after dark.
+- **Live view:** 18 cameras that switch by themselves.
+- **Ultra fine detail X1 to X5:** up to about 127,000 characters in a 1440 x 860 window.
+
+| Input | Action |
+| --- | --- |
+| L | Live view on / off |
+| N / B, P, H | Next / previous camera, hold, hide the overlay |
+| T | Chase or driver's view in a car |
+| 1 to 5 | Ultra fine detail X1 to X5 |
 
 ## What's new in v7: the great Metropolis
 

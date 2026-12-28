@@ -9,87 +9,96 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#03050c}
 a{color:#5ae6ff}a:hover{color:#ffd36b}
-.loc:hover .lab,.loc:focus-visible .lab{background:#5ae6ff;color:#001820}
+b{font-weight:400}
+.loc:hover .lab,.loc:focus-visible .lab{background:#eef2ff !important;color:#03050c !important}
+.key:hover{background:#eef2ff !important}
+.key:active{transform:translate(6px,6px);box-shadow:none !important}
+.key:focus-visible,.loc:focus-visible{outline:3px solid #eef2ff;outline-offset:3px}
 @keyframes blink{50%{opacity:.15}}
 .blink{animation:blink 1.2s steps(1) infinite}
 @media (prefers-reduced-motion: reduce){.blink{animation:none}}
 </style>
 </helmet>
-<div style="min-height: 100vh; color: #eef2ff; font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 16px; line-height: 1.55">
+<div style="min-height: 100vh; color: #eef2ff; font-family: 'VT323', 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; line-height: 1.25">
 <canvas ref="{{setRain}}" aria-hidden="true" style="position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none"></canvas>
 <div style="position: relative; z-index: 1">
 
 <section style="max-width: 1200px; margin: 0 auto; padding: 56px 32px 24px; text-align: center">
-<p style="margin: 0; font-size: 13px; letter-spacing: 4px; color: #ff5fa2">A PORTFOLIO YOU CAN EXPLORE</p>
+<p style="margin: 0; font-size: 22px; letter-spacing: 4px; color: #ff5fa2; text-shadow: 0 0 10px rgba(255,95,162,.7)">*** A PORTFOLIO YOU CAN EXPLORE ***</p>
 <h1 style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0)">kifer.ai</h1>
 <div onPointerMove="{{bnMove}}" onPointerLeave="{{bnLeave}}" style="width: 100%; max-width: 1000px; margin: 14px auto 0; aspect-ratio: 9 / 2">
 <canvas ref="{{setBn}}" aria-hidden="true" style="width: 100%; height: 100%; display: block"></canvas>
 </div>
-<p style="margin: 22px auto 0; max-width: 640px; font-size: 18px; color: #c9d0e8">An island of AI experiments, drawn entirely in characters. Pick a landmark on the map to travel there.</p>
-<a href="#map" style="display: inline-flex; align-items: center; min-height: 48px; margin-top: 26px; padding: 0 28px; border: 2px solid #ffd36b; border-radius: 4px; color: #ffd36b; font-weight: 700; letter-spacing: 3px; text-decoration: none"><span class="blink">PRESS START</span></a>
+<p style="margin: 22px auto 0; max-width: 640px; padding: 6px 0; background: rgba(3,5,12,.82); font-size: 26px; line-height: 1.2; color: #eef2ff; text-shadow: 0 0 8px rgba(200,215,255,.45)">An island of AI experiments, drawn entirely in characters. Pick a landmark on the map to travel there.</p>
+<a class="key" href="#map" style="display: inline-flex; align-items: center; min-height: 52px; margin-top: 26px; padding: 0 26px; background: #ffd36b; color: #03050c; font-size: 30px; line-height: 1; letter-spacing: 3px; text-decoration: none; box-shadow: 6px 6px 0 #7a5a14"><span class="blink" aria-hidden="true">&gt;&nbsp;</span>PRESS START<span class="blink" aria-hidden="true">&nbsp;&lt;</span></a>
 </section>
 
-<section id="map" style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 0">
-<div style="display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 10px 16px; border: 1px solid rgba(90,230,255,.3); border-bottom: 0; border-radius: 6px 6px 0 0; background: #060a16; font-size: 13px">
-<span style="color: #a8b1cf">LOCATION <b style="color: #eef2ff">{{here.name}}</b></span>
-<span style="color: #a8b1cf">VISITED <b style="color: #eef2ff">{{visited}} / 5</b></span>
-<span style="color: #a8b1cf">QUESTS DONE <b style="color: #7dffb0">1</b></span>
-<span style="margin-left: auto; color: #7dffb0">● WORLD ONLINE</span>
+<section id="map" style="max-width: 1200px; margin: 0 auto; padding: 32px 32px 0">
+<div style="background: #03050c; border: 6px double #5ae6ff; box-shadow: 0 0 26px rgba(90,230,255,.28)">
+<div style="display: flex; flex-wrap: wrap; gap: 0 30px; padding: 5px 14px; background: #5ae6ff; color: #03050c; font-size: 22px">
+<span>LOCATION: {{here.name}}</span>
+<span>VISITED: [{{visitedBar}}] {{visited}}/5</span>
+<span>QUESTS DONE: 1</span>
+<span style="margin-left: auto"><span class="blink" aria-hidden="true">*</span> WORLD ONLINE</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; border: 1px solid rgba(90,230,255,.3); border-radius: 0 0 6px 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; overflow: hidden">
 <div style="flex: 999 1 560px; min-width: 0; position: relative; aspect-ratio: 16 / 11; background: #03050c">
 <canvas ref="{{setCv}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
 <sc-for list="{{locs}}" as="l" hint-placeholder-count="5">
-<button class="loc" onClick="{{l.go}}" aria-label="Travel to {{l.name}}" aria-pressed="{{l.on}}" style="position: absolute; left: {{l.x}}%; top: {{l.y}}%; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span aria-hidden="true" style="font-size: 20px; font-weight: 700; color: {{l.color}}">{{l.glyph}}</span>
-<span class="lab" style="padding: 1px 6px; border: 1px solid {{l.color}}; border-radius: 3px; background: {{l.labBg}}; color: {{l.labFg}}; font-size: 12px; white-space: nowrap">{{l.name}}</span>
+<button class="loc" onClick="{{l.go}}" aria-label="Travel to {{l.name}}" aria-pressed="{{l.on}}" style="position: absolute; left: {{l.x}}%; top: {{l.y}}%; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span aria-hidden="true" style="padding: 0 6px; background: #03050c; font-size: 28px; color: {{l.color}}">{{l.glyph}}</span>
+<span class="lab" style="padding: 2px 6px; background: {{l.labBg}}; color: {{l.labFg}}; font-size: 20px; white-space: nowrap">{{l.name}}</span>
 </button>
 </sc-for>
 </div>
-<div aria-live="polite" style="flex: 1 1 340px; min-width: 0; padding: 26px 26px 28px; border-left: 1px solid rgba(90,230,255,.3); background: #060a16; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 12px; letter-spacing: 2px; color: {{here.color}}">{{here.kicker}}</span>
-<h2 style="margin: 0; font-size: 30px; line-height: 1.1">{{here.name}}</h2>
-<p style="margin: 0; color: #c9d0e8">{{here.text}}</p>
-<ul style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<div aria-live="polite" style="flex: 1 1 340px; min-width: 0; margin: -6px 0 0 -6px; padding: 24px 24px 22px; border-top: 6px double #5ae6ff; border-left: 6px double #5ae6ff; background: #050a1c; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 20px; letter-spacing: 1px; color: {{here.color}}">{{here.kicker}}</span>
+<h2 style="margin: 0; padding: 4px 10px; background: {{here.color}}; color: #03050c; font-size: 38px; font-weight: 400; line-height: 1; text-transform: uppercase">{{here.name}}</h2>
+<p style="margin: 0; color: #eef2ff">{{here.text}}</p>
+<ul style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
 <sc-for list="{{here.items}}" as="it" hint-placeholder-count="3">
-<li style="display: flex; gap: 10px; font-size: 14px"><span aria-hidden="true" style="color: {{here.color}}">&gt;</span><span style="color: #eef2ff">{{it}}</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="color: {{here.color}}">&gt;</span><span style="color: #eef2ff">{{it}}</span></li>
 </sc-for>
 </ul>
 <sc-if value="{{here.hasLink}}" hint-placeholder-val="{{ false }}">
-<a href="{{here.href}}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 20px; border-radius: 4px; background: {{here.color}}; color: #03050c; font-weight: 700; text-decoration: none">{{here.cta}}</a>
+<a class="key" href="{{here.href}}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin: 6px 6px 6px 0; padding: 0 16px; background: {{here.color}}; color: #03050c; font-size: 24px; line-height: 1; text-transform: uppercase; text-decoration: none; box-shadow: 6px 6px 0 #26345e">[ {{here.cta}} ]</a>
 </sc-if>
-<p style="margin: auto 0 0; padding-top: 14px; font-size: 12px; color: #a8b1cf">Tip: pick another landmark on the map to travel.</p>
+<p style="margin: auto 0 0; padding-top: 14px; font-size: 20px; color: #a8b1cf">TIP: pick another landmark on the map to travel.<span class="blink" aria-hidden="true">_</span></p>
+</div>
 </div>
 </div>
 </section>
 
 <section style="max-width: 1200px; margin: 0 auto; padding: 88px 32px 0">
-<p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #ffd36b">QUEST LOG</p>
-<h2 style="margin: 8px 0 0; font-size: 40px; line-height: 1.1">Work, as quests</h2>
-<ol style="margin: 28px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
-<li style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 18px 20px; border: 1px solid #7dffb0; border-radius: 6px; background: rgba(125,255,176,.05)">
-<span style="font-weight: 700; color: #7dffb0">[x] COMPLETE</span>
-<span style="flex: 1 1 320px; min-width: 0"><b>ASCII world</b> <span style="color: #a8b1cf">· seven versions, from a fly-over to a multiplayer planet</span></span>
-<a href="https://ascii-world.kifer-ai.workers.dev/" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 4px; background: #7dffb0; color: #03140a; font-weight: 700; text-decoration: none">Play online</a>
+<h2 style="margin: 0; font-size: 60px; font-weight: 400; line-height: 1; text-transform: uppercase; color: #ffd36b; text-shadow: 0 0 14px rgba(255,211,107,.55)">Work, as quests</h2>
+<div style="position: relative; margin-top: 36px; padding: 26px 24px 12px; border: 6px double #ffd36b; background: #03050c; box-shadow: 0 0 26px rgba(255,211,107,.2)">
+<p style="position: absolute; left: 18px; top: -17px; margin: 0; padding: 0 10px; background: #03050c; font-size: 24px; line-height: 28px; letter-spacing: 2px; color: #ffd36b">[ QUEST LOG ]</p>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<li style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 14px 0 20px">
+<span style="color: #7dffb0; text-shadow: 0 0 8px rgba(125,255,176,.6)">[x] COMPLETE</span>
+<span style="flex: 1 1 320px; min-width: 0"><b style="font-size: 28px; color: #7dffb0">ASCII world</b> <span style="color: #c9d0e8">· seven versions, from a fly-over to a multiplayer planet</span></span>
+<a class="key" href="https://ascii-world.kifer-ai.workers.dev/" style="display: inline-flex; align-items: center; min-height: 44px; margin-right: 6px; padding: 0 16px; background: #7dffb0; color: #03050c; font-size: 24px; line-height: 1; text-transform: uppercase; text-decoration: none; box-shadow: 6px 6px 0 #1d5a38">[ Play online ]</a>
 </li>
 <sc-for list="{{quests}}" as="q" hint-placeholder-count="2">
-<li style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 18px 20px; border: 1px dashed rgba(168,177,207,.45); border-radius: 6px">
-<span style="font-weight: 700; color: #a8b1cf">[ ] NEW QUEST</span>
-<span style="flex: 1 1 320px; min-width: 0"><b>[PROJECT TITLE]</b> <span style="color: #a8b1cf">· [one line on what it shows]</span></span>
+<li style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 18px 0; border-top: 2px dashed #6b5a2c">
+<span style="color: #a8b1cf">[ ] NEW QUEST</span>
+<span style="flex: 1 1 320px; min-width: 0"><b style="font-size: 28px">[PROJECT TITLE]</b> <span style="color: #a8b1cf">· [one line on what it shows]</span></span>
 </li>
 </sc-for>
 </ol>
+</div>
 </section>
 
 <footer style="max-width: 1200px; margin: 0 auto; padding: 88px 32px 40px; text-align: center">
-<pre aria-hidden="true" style="margin: 0; font: inherit; font-size: 13px; line-height: 1.2; color: #2a6a8a; overflow: hidden">~ ~~ ~~~ ~~  ~~~ ~ ~~   ~~~~  ~ ~~~ ~~ ~  ~~~ ~~ ~</pre>
-<p style="margin: 12px 0 0; font-size: 13px; color: #a8b1cf">kifer.ai · an island of AI experiments · [YOUR EMAIL]</p>
+<pre aria-hidden="true" style="margin: 0; font: inherit; line-height: 1.2; color: #2a6a8a; overflow: hidden">~ ~~ ~~~ ~~  ~~~ ~ ~~   ~~~~  ~ ~~~ ~~ ~  ~~~ ~~ ~</pre>
+<p style="margin: 12px 0 0; color: #a8b1cf">kifer.ai · an island of AI experiments · [YOUR EMAIL]</p>
 </footer>
 </div>
+<div aria-hidden="true" style="position: fixed; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px)"></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5ae6ff","options":["#5ae6ff","#ff5fa2","#ffd36b","#7dffb0"]},"$preview":{"width":1440,"height":2300}}'>
@@ -223,6 +232,7 @@ class Component extends DCLogic {
     this.mq=window.matchMedia('(prefers-reduced-motion: reduce)');
     this.onMq=()=>this.loop();this.mq.addEventListener('change',this.onMq);
     this.onRs=()=>{this.drawRain(performance.now(),true);this.draw(performance.now(),true);this.drawBanner(performance.now(),true)};window.addEventListener('resize',this.onRs);
+    if(document.fonts)Promise.all(['500','700'].map(w=>document.fonts.load(w+' 14px "IBM Plex Mono"'))).then(()=>this.onRs()).catch(()=>{});
     this.loop();
   }
   loop(){
@@ -270,10 +280,10 @@ class Component extends DCLogic {
     const accent=this.props.accent??'#5ae6ff';
     const sel=this.state.sel,L=this.LOCS(),cur=L[sel];
     return {
-      accent,setCv:this.setCv,setBn:this.setBn,setRain:this.setRain,bnMove:this.bnMove,bnLeave:this.bnLeave,visited:Object.keys(this.state.seen).length,
+      accent,setCv:this.setCv,setBn:this.setBn,setRain:this.setRain,bnMove:this.bnMove,bnLeave:this.bnLeave,visited:Object.keys(this.state.seen).length,visitedBar:'#'.repeat(Object.keys(this.state.seen).length).padEnd(5,'-'),
       here:{...cur,hasLink:!!cur.href},
       locs:L.map(l=>({...l,on:l.id===sel?'true':'false',go:()=>this.go(l.id),
-        labBg:l.id===sel?l.color:'rgba(3,5,12,.85)',labFg:l.id===sel?'#03050c':'#eef2ff'})),
+        labBg:l.id===sel?l.color:'#03050c',labFg:l.id===sel?'#03050c':l.color})),
       quests:[{n:2},{n:3}]
     };
   }

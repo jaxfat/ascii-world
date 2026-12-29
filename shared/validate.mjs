@@ -8,7 +8,7 @@ export function cleanAction(raw, spec, npcs, places, who = 'director') {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.do !== 'string') return null;
   if (!Object.prototype.hasOwnProperty.call(spec, raw.do)) return null;
   const S = spec[raw.do];
-  if (who === 'visitor' && S.who !== 'visitor') return null;
+  if ((who === 'visitor' && S.who !== 'visitor') || (S.who === 'player' && who !== 'player')) return null;   // player: only the player's own wishes
   const out = { do: raw.do };
   for (const k in S.args) {
     const a = S.args[k]; let v = raw[k];

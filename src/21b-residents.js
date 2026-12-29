@@ -88,12 +88,12 @@ function chatPair(a,b,now){
 // ---- the built-in director: keeps the city lively when no model is running it ----
 let dirNext=9000;
 function director(now,E){
-  if(now<dirNext||S.layer)return;dirNext=now+(BRAIN.on?26000:15000)+Math.random()*14000;
+  if(now<dirNext||S.layer)return;dirNext=now+(BRAIN.on&&BRAIN.via!=='kifer'?26000:15000)+Math.random()*14000;
   const near=RES.filter(r=>r.dv<75&&r!==S.talk&&!(r.say&&r.say.end>now));
   const pairs=[];for(const a of near)for(const b of near)if(a!==b&&Math.hypot(a.lx-b.lx,a.ly-b.ly)<11)pairs.push([a,b]);
   if(pairs.length&&Math.random()<.6){chatPair(...pick(pairs),now);return}
   if(near.length&&Math.random()<.7){const r=pick(near),L=r.def.lines;speak(r,pick(WET>.4&&Math.random()<.5?L.rain:E.day<.3&&Math.random()<.5?L.night:L.idle));return}
-  if(BRAIN.on)return;
+  if(BRAIN.on&&BRAIN.via!=='kifer')return;
   const q=Math.random(),h=S.t*24;
   if(q<.16){const a=pick(RES);const f=Object.keys(a.def.about);doAct({do:'meet',npc:a.id,with:pick(f)})}
   else if(q<.28&&(h>19||h<4))doAct({do:'fireworks',count:5});

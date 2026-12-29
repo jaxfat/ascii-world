@@ -10,6 +10,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyO'&&!e.repeat&&S.playing){toggleWho();return}
   if(S.aboard&&/^Key[FG]$/.test(e.code))return;
   if(e.code==='KeyT'&&S.ride){S.chase=!S.chase;return}
+  if((e.code==='KeyK'||e.code==='KeyT')&&!e.repeat&&S.playing&&KIFER.link()){e.preventDefault();openWish();return}
   if(e.code==='KeyF'&&S.playing&&!S.ride&&!S.inside){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}
   if(e.code==='KeyG'&&!e.repeat)toggleRide();
   if(e.code==='KeyM'&&S.playing)S.map=!S.map;
@@ -44,7 +45,8 @@ document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()
   const act=b.dataset.act;
   if(act==='live'){S.live&&$('start').hidden?endLive():startLive(true);return}
   if(!S.playing)startPlay();
-  if(act==='fire')fire(performance.now());
+  if(act==='wish')openWish();
+  else if(act==='fire')fire(performance.now());
   else if(act==='ride')toggleRide();
   else if(act==='view')toggleView();
   else if(act==='fly'){if(!S.ride&&!S.inside){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}}else S.map=!S.map;

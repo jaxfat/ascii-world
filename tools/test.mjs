@@ -29,7 +29,7 @@ await part('cast, places and actions', () => {
     ok(Object.keys(c.about).length && Object.entries(c.about).every(([k, v]) => NPCS.includes(k) && k !== c.id && plain(v)), `${c.id}: about names other residents`, c.about);
     ok(ACTIONS.mood.args.mood.enum.includes(c.mood), `${c.id}: mood is a known mood`); for (const k of ['shirt', 'pants', 'skin']) ok(c.look[k].length === 3, `${c.id}: look.${k} is a colour`);
   }
-  for (const [k, a] of Object.entries(ACTIONS)) { ok(['visitor', 'director'].includes(a.who) && a.about, `action ${k} says who may use it and what it does`); for (const [m, v] of Object.entries(a.args)) ok(v.enum || v.num || v.bool || v.ref || v.text, `action ${k}.${m} has a type`); }
+  for (const [k, a] of Object.entries(ACTIONS)) { ok(['visitor', 'director', 'player'].includes(a.who) && a.about, `action ${k} says who may use it and what it does`); for (const [m, v] of Object.entries(a.args)) ok(v.enum || v.num || v.bool || v.ref || v.text, `action ${k}.${m} has a type`); }
 });
 
 await part('action checking', () => {
@@ -68,7 +68,8 @@ await part('the game itself (headless)', async () => {
   for (const r of A.RES) { S.aboard = null; S.race = null; r.follow = false; A.closeTalk(true); A.hop(r.lx + 2, r.ly); await G.run(.2); A.openTalk(r); ok(S.talk === r, `${r.id} talks`); for (const q of ['hello', 'any news?', 'where is the park?', 'who are you', 'tell me a joke', '']) ok(typeof A.reflex(r, q) === 'string' && A.reflex(r, q).length > 1, `${r.id} answers "${q}"`); A.DEALS[r.def.deal.id](r); await G.run(.6); }
   S.aboard = null; S.race = null; A.closeTalk(true);
   const sample = { place: 'park', npc: 'earl', with: 'gus', text: 'HELLO', kind: 'storm', mode: 'rush', hour: 21, act: 'dance', mood: 'dance' };
-  for (const k in A.ACTIONS) { const a = { do: k }; for (const g in A.ACTIONS[k].args) { const v = A.ACTIONS[k].args[g]; if (v.def === undefined) a[g] = v.enum ? v.enum[1] : sample[g]; } ok(A.doAct(a) === true, `action ${k} runs`, a); }
+  for (const k in A.ACTIONS) { if (A.ACTIONS[k].who === 'player') continue; const a = { do: k }; for (const g in A.ACTIONS[k].args) { const v = A.ACTIONS[k].args[g]; if (v.def === undefined) a[g] = v.enum ? v.enum[1] : sample[g]; } ok(A.doAct(a) === true, `action ${k} runs`, a); }
+  for (const k in A.ACTIONS) if (A.ACTIONS[k].who === 'player') ok(!A.cleanAction({ do: k, on: true, count: 1, speed: .1, to: 'x', name: 'ink', top: true }, A.ACTIONS, [], [], 'director') && !A.cleanAction({ do: k, on: true, count: 1, speed: .1, to: 'x', name: 'ink', top: true }, A.ACTIONS, [], [], 'visitor'), `${k} is only for the player's own wishes`);
   A.hop(20, 163); await G.run(25); ok(S.px === S.px && A.RES.every(r => Number.isFinite(r.x + r.y + r.z)), 'half a minute of life with everything switched on');
   ok(A.VEH.filter(v => v.e).length > 60, 'traffic is moving', A.VEH.filter(v => v.e).length);
   { // manners: head-on walkers pass, and a walk down a tree-lined pavement arrives without going through a trunk
@@ -83,6 +84,20 @@ await part('the game itself (headless)', async () => {
   A.startLive(true); await G.run(3); ok(!!S.live, 'the live view opens');
 });
 
+await part('KIFER, on kifer.ai', async () => {
+  let reply = '', status = 200, asked = []; const win = { KIFER_CONFIG: { agentEndpoint: 'https://api.example/chat', agentName: 'KIFER' }, postMessage() {} };
+  const G = loadGame(html, '', { parent: win, location: { hostname: 'kifer.ai', protocol: 'https:', origin: 'https://kifer.ai' }, fetch: async (u, o) => { asked.push(JSON.parse(o.body)); return new Response(reply, { status, headers: { 'content-type': 'text/plain' } }); } });
+  await G.tick(); await G.run(1); G.els.play.click(); await G.run(1); const A = G.api, S = A.S, r = A.resident('earl'), wait = async () => { for (let i = 0; i < 5; i++) { await new Promise(f => setTimeout(f, 5)); await G.run(.1); } };
+  ok(A.BRAIN.on && A.BRAIN.via === 'kifer', 'the site\'s agent is found', A.BRAIN.via); A.hop(r.lx + 2, r.ly); await G.run(.2); A.openTalk(r);
+  reply = '[Loading model]\nSure!\n```json\n{"say":"Tide says yes.","acts":[{"do":"weather","kind":"rain"},{"do":"portal","to":"x"},{"do":"gesture","npc":"gus","act":"wave"}],"note":"asked about tides"}\n```'; A.ask(r, 'Is the tide in?'); await wait();
+  ok(A.HISTORY().at(-1).text === 'Tide says yes.' && A.W.wx?.kind === 'rain', 'KIFER speaks for a resident and may act', A.HISTORY().at(-1)); ok(asked[0].messages.length === 1 && asked[0].messages[0].content.includes('Earl') && /Is the tide in\?/.test(asked[0].messages[0].content), 'it is asked in character');
+  for (const c of A.CAST) { const p = A.kiferTalkPrompt(A.resident(c.id), { obs: { hour: 12, wet: 0 }, doing: 'x'.repeat(60), mood: 'cheerful', met: 9, name: 'x'.repeat(18), notes: Array(3).fill('y'.repeat(90)), hist: Array(4).fill({ who: 'Visitor', text: 'z'.repeat(140) }), text: 'q'.repeat(240) }); ok(p.length < 3990 && p.endsWith('or empty"}'), `${c.id}: the longest question still fits the agent's limit`, p.length); }
+  const w = A.kiferWishPrompt('w'.repeat(200)); ok(w.length < 3990 && w.endsWith('"count":8}]}'), 'so does the longest wish', w.length);
+  A.closeTalk(true); reply = '{"say":"Midnight it is.","acts":[{"do":"time","hour":0},{"do":"heal"},{"do":"matter","count":4},{"do":"look","name":"phosphor"},{"do":"nonsense"}]}'; const m = S.matter; await A.kiferWish('midnight please'); ok(A.W.timeTo === 0 && S.matter === m + 4 && A.SET.look === 2 && S.ownTime, 'a wish changes the world');
+  for (const a of [{ do: 'dayspeed', speed: .3 }, { do: 'shades', on: true }, { do: 'fly', on: true }, { do: 'fly', on: false }, { do: 'words', on: true }, { do: 'words', on: false }, { do: 'view', top: true }, { do: 'view', top: false }, { do: 'map', on: true }, { do: 'map', on: false }, { do: 'hollow' }, { do: 'surface' }]) { ok(A.doAct(a, 'player') === true, `wish ${a.do} works`, a); await G.run(.1); }
+  S.t = 0; A.W.timeTo = null; ok(A.doAct({ do: 'summon', count: 2 }, 'player') === true, 'wish summon works at night'); const px = S.px; ok(A.doAct({ do: 'portal', to: A.PORTALS[1].name }, 'player') === true && S.px !== px, 'wish portal works');
+  status = 401; A.hop(r.lx + 2, r.ly); await G.run(.2); A.openTalk(r); A.ask(r, 'hello'); await wait(); ok(A.HISTORY().at(-1).text.length > 1 && !A.BRAIN.on, 'signed out: the built-in personality answers', A.HISTORY().at(-1));
+});
 await part('the brain, with a pretend model', async () => {
   const f = await fakeModel(0, { noSchema: true }), port = 18000 + Math.floor(Math.random() * 2000), url = `http://127.0.0.1:${port}`;
   const p = spawn(process.execPath, [at('brain/server.mjs')], { env: { ...process.env, BRAIN_PORT: port, MODEL_URL: `http://127.0.0.1:${f.port}/v1`, BRAIN_MEMORY: at('node_modules/.test-memory-' + port + '.json') }, stdio: 'pipe' });

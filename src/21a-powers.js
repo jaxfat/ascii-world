@@ -13,7 +13,7 @@ function doAct(raw,who='director'){
   switch(a.do){
     case 'weather':W.wx=a.kind==='auto'?null:{kind:a.kind,end};if(a.kind!=='auto')remember(a.kind==='clear'?'the sky cleared':a.kind==='rain'?'it started to rain':'a storm rolled in');break;
     case 'fog':W.fog=a.amount;W.fogEnd=end;if(a.amount>.2)remember('fog rolled in off the river');break;
-    case 'time':W.timeTo=a.hour/24%1;W.timeHold=performance.now()+240000;break;
+    case 'time':W.timeTo=a.hour/24%1;W.timeHold=performance.now()+240000;if(who==='player')S.ownTime=true;break;
     case 'fireworks':for(let i=0;i<a.count;i++)W.q.push({at:now+i*750+Math.random()*400,k:'fw',x:P.x+(Math.random()-.5)*50,y:P.y+(Math.random()-.5)*30});remember('there were fireworks over '+P.name);break;
     case 'meteors':for(let i=0;i<a.count;i++)W.q.push({at:now+i*420+Math.random()*900,k:'met'});remember('shooting stars crossed the sky');break;
     case 'dolphins':for(let i=0;i<a.count;i++)W.q.push({at:now+i*600+Math.random()*700,k:'dol'});remember('dolphins came up the river');break;
@@ -32,6 +32,7 @@ function doAct(raw,who='director'){
     case 'mood':r.mood=a.mood;break;
     case 'follow':r.follow=a.on;if(!a.on)r.over=0;break;
     case 'offer':r.offer=true;break;
+    default:return playerAct(a,now);
   }
   return true;
 }

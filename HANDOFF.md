@@ -7,7 +7,7 @@ Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
 <!-- facts:start (written by tools/build.mjs, do not edit) -->
 | Fact | Now |
 | --- | --- |
-| Version | 9.0.0 |
+| Version | 9.0.1 |
 | Residents, places, model actions | 16, 16, 21 |
 | Source files in `src/` | 27 |
 | Built page | 255 KB |
@@ -18,6 +18,8 @@ Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
 - Live site: https://ascii-world.kifer-ai.workers.dev/, updated by itself from `main`
 - The last site before 9.0 is kept as the tag and release `v8.0`; the one before that as the tag `v7.0`
 - The public site uses the built-in personalities. No model is connected to it: `BRAIN_KEY` is not set
+- `main` is protected: changes arrive by pull request, and the check called `test` must pass. This holds for the owner too
+- The owner's PC has a copy in `AI-Workspace\ascii-world`
 - Nothing is half finished
 
 ## Next
@@ -25,17 +27,21 @@ Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
 Pick from the top. Move a finished item to the log. Add what you find.
 
 1. **Try a real local model** (owner). Everything so far was tested with a pretend one. Note the model's name, how fast it answers and how often it gives no usable answer
-2. **Protect `main` on GitHub** (owner), before any tool gets write access. See "Before a tool gets write access"
-3. Two new rainy-day lines for Earl in `shared/cast.json`. A good first task for a new helper
-4. Residents walk through each other and sometimes clip trees. Start at `residentsStep` in `src/21b-residents.js`
-5. Time of day differs between players, so two people can see a resident in different places. Sharing it needs the relay
-6. A word filter for model replies, before a model runs the public site. `talkResult` in `brain/mind.mjs`
+2. Two new night lines for Gus in `shared/cast.json`. A good first task for a new helper
+3. Residents walk through each other and sometimes clip trees. Start at `residentsStep` in `src/21b-residents.js`
+4. Time of day differs between players, so two people can see a resident in different places. Sharing it needs the relay
+5. A word filter for model replies, before a model runs the public site. `talkResult` in `brain/mind.mjs`
 
 Known limits that are accepted for now are at the end of `docs/MAINTENANCE.md`.
 
 ## Log
 
 Newest first. One entry per change: what, why, how it was checked, and anything left open.
+
+### 9.0.1, 2026-12-29
+- Two new rainy-day lines for Earl. `main` protected on GitHub. Project cloned to the owner's PC
+- Checked: all tests, here and on the owner's PC
+- Left: starting the brain on that PC with a real model
 
 ### 9.0.0, 2026-12-29
 - Sixteen residents, a checked action list for models, the `brain/` server, source split into `src/`, tests, documents
@@ -79,7 +85,7 @@ Do not push to main. Finish by telling me what to look at in the browser.
 
 ## Before a tool gets write access
 
-- [ ] `main` is protected on GitHub: pull request required, and the "Checks" workflow must pass
+- [x] `main` is protected on GitHub: pull request required, and the "Checks" workflow must pass
 - [ ] A local agent has its own access token, for this repository only, that can push branches and open pull requests and nothing more
 - [ ] It works in its own folder, without your other files, browser sessions or keys
 - [ ] It has no Cloudflare access. It does not need any

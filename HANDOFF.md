@@ -7,17 +7,18 @@ Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
 <!-- facts:start (written by tools/build.mjs, do not edit) -->
 | Fact | Now |
 | --- | --- |
-| Version | 9.1.0 |
-| Residents, places, model actions | 16, 16, 21 |
-| Source files in `src/` | 27 |
-| Built page | 258 KB |
+| Version | 9.2.0 |
+| Residents, places, model actions | 16, 16, 34 |
+| Source files in `src/` | 28 |
+| Built page | 271 KB |
 <!-- facts:end -->
 
 ## Right now
 
 - Live site: https://ascii-world.kifer-ai.workers.dev/, updated by itself from `main`
+- Also on https://kifer.ai/#arcade/ascii-world, which fetches the live game, so both change together. There the residents think with the site's agent, KIFER (Gemma on the Beelink)
 - The last site before 9.0 is kept as the tag and release `v8.0`; the one before that as the tag `v7.0`
-- The public site uses the built-in personalities. No model is connected to it: `BRAIN_KEY` is not set
+- The game's own address uses the built-in personalities. No model is connected to its relay: `BRAIN_KEY` is not set
 - `main` is protected: changes arrive by pull request, and the check called `test` must pass. This holds for the owner too
 - The owner's PC has a copy in `AI-Workspace\ascii-world`
 - Nothing is half finished
@@ -26,7 +27,7 @@ Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
 
 Pick from the top. Move a finished item to the log. Add what you find.
 
-1. **Try a real local model** (owner). Everything so far was tested with a pretend one. Note the model's name, how fast it answers and how often it gives no usable answer
+1. **Try a real model** (owner): sign in on kifer.ai's AGENT page, then talk to a resident; or start the brain on the PC. Everything so far was tested with a pretend one. Note the model's name, how fast it answers and how often it gives no usable answer
 2. Two new night lines for Gus in `shared/cast.json`. A good first task for a new helper
 3. The unnamed crowd (`PEDS` in `src/06-traffic.js`) still walks through residents and each other. `stepAside` in `src/21b-residents.js` could serve them too
 4. Let other players see a resident's speech bubble when you talk to them. Needs a new relay message, and thought about what visitors' words may reach others
@@ -36,6 +37,12 @@ Known limits that are accepted for now are at the end of `docs/MAINTENANCE.md`.
 ## Log
 
 Newest first. One entry per change: what, why, how it was checked, and anything left open.
+
+### 9.2.0, 2026-12-29
+- KIFER on kifer.ai speaks for residents and grants wishes. kifer.ai had its own 7.0 copy with that second part, which is why releases never showed there
+- `player` actions in `shared/actions.json`: only a player's own wishes may use them
+- Checked: all tests, with a new section for kifer.ai; a copy of the arcade frame in a real browser with a pretend agent, desktop and phone
+- Left: a real conversation through KIFER needs the owner's sign-in
 
 ### 9.1.0, 2026-12-29
 - Residents step around each other, the player, trees and lamps. Found on the way: a first version left Juno stuck at the bridge steps, so anyone boxed in for two seconds now squeezes through

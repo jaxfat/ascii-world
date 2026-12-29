@@ -1,7 +1,7 @@
 // Runs the real game in Node with a stand-in for the browser: no window, no graphics card. Used by tools/test.mjs.
 // It cannot tell you how things look (use a real browser for that), only that the world builds, moves and answers.
-export function loadGame(html, peek = '') {
-  const js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>')).replace('const go=d=>', `globalThis.GAMEAPI={S,NET,sharedTime,furniture,TREES:[PALM,OAK],SET,W,RES,PEDS,VEH,PLACES,CAST,ACTIONS,DEALS,LM,BRAIN,MEM,CX,CY,WATER,BLDG,doAct,cleanAction,route,spot,riverD,matC,openTalk,closeTalk,reflex,resident,hop,step,startPlay,startLive,env${peek}};\nconst go=d=>`);
+export function loadGame(html, peek = '', more = {}) {
+  const js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>')).replace('const go=d=>', `globalThis.GAMEAPI={PORTALS,KIFER,kiferRead,kiferTalkPrompt,kiferWishPrompt,kiferWish,ask,HISTORY:()=>HIST,S,NET,sharedTime,furniture,TREES:[PALM,OAK],SET,W,RES,PEDS,VEH,PLACES,CAST,ACTIONS,DEALS,LM,BRAIN,MEM,CX,CY,WATER,BLDG,doAct,cleanAction,route,spot,riverD,matC,openTalk,closeTalk,reflex,resident,hop,step,startPlay,startLive,env${peek}};\nconst go=d=>`);
   let clock = 1000; const timers = [], frames = [], handlers = {};
   const ctx2d = () => { const c = { font: '700 13px mono', fillStyle: '#000000', measureText: s => ({ width: String(s).length * 0.6 * (parseFloat((c.font.match(/([\d.]+)px/) || [])[1]) || 13) }) }; for (const k of ['fillRect', 'fillText', 'clearRect', 'setTransform', 'save', 'restore', 'beginPath', 'rect', 'clip']) c[k] = () => {}; return c; };
   const els = {}, mk = id => { const ev = {}, kids = []; const e = { id, tagName: 'DIV', hidden: false, value: '0', checked: false, textContent: '', width: 0, height: 0, className: '', style: {}, dataset: {}, childNodes: kids, get childElementCount() { return kids.length; }, get firstChild() { return kids[0]; }, get lastChild() { return kids.at(-1); }, scrollTop: 0, scrollHeight: 0,
@@ -10,7 +10,7 @@ export function loadGame(html, peek = '') {
   const document = { getElementById: i => els[i] ||= mk(i), createElement: () => mk(''), createTextNode: t => ({ nodeType: 3, textContent: t }), querySelectorAll: () => [], addEventListener() {}, body: mk('body'), activeElement: null, pointerLockElement: null, hidden: false, exitPointerLock() {}, fonts: { load: () => Promise.resolve() } };
   const g = { console, document, location: { hostname: '', protocol: 'file:' }, innerWidth: 700, innerHeight: 420, devicePixelRatio: 1, performance: { now: () => clock }, matchMedia: () => ({ matches: false, addEventListener() {} }), requestAnimationFrame: f => (frames.push(f), 1), cancelAnimationFrame() {},
     setTimeout: (f, ms = 0) => (timers.push({ at: clock + ms, f }), timers.length), clearTimeout() {}, setInterval() {}, clearInterval() {}, addEventListener: (t, f) => (handlers[t] ||= []).push(f), localStorage: { getItem: () => null, setItem() {} }, Intl, TextEncoder, URL, AbortSignal, fetch: () => Promise.reject(new Error('offline')) };
-  g.window = g; els.spd = mk('spd'); els.spd.value = '0';
+  Object.assign(g, more); g.window = g; g.parent ||= g; els.spd = mk('spd'); els.spd.value = '0';
   // the stand-ins go in as parameters (a vm context would work too, but makes every Math call many times slower)
   new Function('globalThis', ...Object.keys(g), js)(g, ...Object.values(g));
   const run = async (seconds, dt = 0.05) => { for (let t = 0; t < seconds; t += dt) { clock += dt * 1000; for (let i = timers.length - 1; i >= 0; i--) if (timers[i].at <= clock) timers.splice(i, 1)[0].f(); for (const f of frames.splice(0)) f(clock); await null; } };

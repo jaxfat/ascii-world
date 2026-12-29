@@ -1,6 +1,6 @@
 {
   "name": "ascii-world",
-  "version": "9.1.0",
+  "version": "9.2.0",
   "private": true,
   "type": "module",
   "description": "A walkable ASCII Jacksonville whose residents can be driven by a local language model.",

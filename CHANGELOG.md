@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.2.0
+- On kifer.ai, the site's AI (KIFER) speaks for the residents and grants wishes: press K
+- Thirteen new actions that only the player's own wishes may use
+- The arcade frame's pause and F-keys work again
+
 ## 9.1.0
 - Residents step around each other, you, trees and lamps
 - With other players online, everyone shares the same time of day

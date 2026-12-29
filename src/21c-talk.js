@@ -19,7 +19,7 @@ function openTalk(r){
   sayBack(r,hi);choices(r);if(matchMedia('(pointer:fine)').matches)$('chattext').focus({preventScroll:true});
 }
 function closeTalk(quiet){const r=S.talk;if(!r)return;S.talk=null;$('chat').hidden=true;GAME.pull=null;if(!quiet)speak(r,pick(r.def.lines.bye));$('chattext').blur()}
-const mindLabel=()=>{$('chatmind').textContent=BRAIN.on?`Thinking with ${BRAIN.model||'a local model'}. What you type is sent to the person running it.`:'Built-in personality. What you type stays in this browser.'};
+const mindLabel=()=>{$('chatmind').textContent=BRAIN.via==='kifer'?`${BRAIN.model} is thinking for them. What you type goes to kifer.ai's AI, like the AGENT page.`:BRAIN.on?`Thinking with ${BRAIN.model||'a local model'}. What you type is sent to the person running it.`:'Built-in personality. What you type stays in this browser.'};
 function sayBack(r,text){speak(r,text);line(r.name,text);HIST.push({who:r.name,text});if(HIST.length>8)HIST.shift()}
 function buttons(list){const c=$('chatchoices');c.replaceChildren();for(const [t,f,main] of list){const b=document.createElement('button');b.type='button';b.textContent=t;if(main)b.className='main';b.addEventListener('click',f);c.append(b)}}
 function choices(r){

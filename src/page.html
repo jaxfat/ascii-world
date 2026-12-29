@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII world 9.0: Jacksonville</title>
+<title>ASCII world 9.2: Jacksonville</title>
 <meta name="claude:search" content="Sixteen residents with routines, memories and their own activities, who can be driven by a local language model. An online multiplayer 3D world drawn entirely with ASCII characters, with a detailed downtown Jacksonville, Florida at its centre: the St. Johns River, the Main Street, Acosta, Hart, Mathews, Fuller Warren and Dames Point bridges, the Bank of America Tower, 1 Independent Square, EverBank Center, Riverplace Tower, Friendship Fountain, the football stadium, the Skyway monorail, traffic that obeys signals, pedestrians, boats, rain and fireworks. A live view switches between city cameras. Ultra fine detail settings X1 to X5. Drive cars, fly, enter towers, explore psychedelic regions and a hollow earth, and find twelve shards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,10 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 #lab:not([open]){width:auto}
 @media(max-width:640px){#start h1{font-size:32px}#lab{width:200px}#lab select,#lab input[type=range]{width:96px}}
 #talkbtn{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#7dffb0;color:#03140a;border-color:#7dffb0;font-weight:700}
-#talkbtn[hidden],#chat[hidden],#who[hidden]{display:none}
+#talkbtn[hidden],#chat[hidden],#who[hidden],#wish[hidden],#wishbtn[hidden]{display:none}
+@media(pointer:coarse){#chat,#who,#wish{z-index:3}}
+#wish{left:50%;bottom:56px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:flex;gap:8px;align-items:center;padding:10px 12px}
+#wish label{color:#7dffb0;font-weight:700}#wish input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:rgba(0,0,0,.35);border:1px solid rgba(125,255,176,.45);border-radius:8px;padding:8px 10px;min-height:44px}
 #chat,#who{right:12px;bottom:56px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 130px));display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid rgba(125,255,176,.4);background:rgba(6,9,20,.92)}
 #chat header,#who header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #chat h2,#who h2{margin:0;font-size:20px;color:#7dffb0}
@@ -71,7 +74,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <canvas id="hud" aria-hidden="true"></canvas>
 
 <div class="panel" id="start">
-  <h1>ASCII world <span>9.0</span></h1>
+  <h1>ASCII world <span>9.2</span></h1>
   <p>Jacksonville, Florida, in ASCII. Now <b style="color:var(--ink)">sixteen residents</b> live here. Each has a routine, friends, opinions and something to do with you, and they remember you.</p>
   <p>Fish with Earl, race Coach Ray, ride Captain Coral's boat, or let Pix repaint the skyline.</p>
   <div class="row">
@@ -80,6 +83,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
   </div>
   <p class="keys"><b>E</b> talk · <b>O</b> who is about · <b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> fly · <b>G</b> get in / out of cars · <b>T</b> car view · <b>1</b> to <b>5</b> ultra fine detail · <b>L</b> live view · <b>M</b> world map · <b>V</b> top-down · <b>click</b> or <b>X</b> fire staff</p>
   <p class="keys">Beyond the city: twelve shards, caves to the hollow earth and stranger lands, and shades after dark. Everyone with this page open plays in the same world.</p>
+  <p class="keys" id="kifernote" hidden><b>KIFER is here.</b> The residents think with the site's AI. Press <b>K</b> and tell it what you want: a storm, a parade, midnight fireworks, a trip through the portals. Sign in on the AGENT page (F2) first.</p>
 </div>
 
 <div id="cambar" hidden>
@@ -105,6 +109,11 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 </details>
 
 <button id="talkbtn" hidden></button>
+<form class="panel" id="wish" hidden autocomplete="off">
+  <label for="wishtext">KIFER&gt;</label>
+  <input id="wishtext" maxlength="200" enterkeyhint="send" spellcheck="false" placeholder="make it midnight with fireworks">
+  <button type="submit">Send</button>
+</form>
 <section class="panel" id="chat" aria-label="Conversation" hidden>
   <header><div><h2 id="chatname"></h2><span id="chatrole"></span></div><button id="chatx" aria-label="End the conversation">x</button></header>
   <div id="chatlog" role="log" aria-live="polite"></div>
@@ -125,7 +134,7 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
   <button data-k="Space" aria-label="Jump or fly up">J</button><button data-act="fly" aria-label="Toggle fly">F</button>
   <button data-k="KeyE" aria-label="Fly down">-</button><button data-act="map" aria-label="Toggle map">M</button>
   <button data-act="fire" aria-label="Fire staff">*</button><button data-act="ride" aria-label="Get in or out of a vehicle">G</button>
-  <button data-act="view" aria-label="Switch between 3D and top-down view">V</button><button data-act="live" aria-label="Switch the live city cameras on or off">L</button>
+  <button data-act="view" aria-label="Switch between 3D and top-down view">V</button><button data-act="live" aria-label="Switch the live city cameras on or off">L</button><button data-act="wish" id="wishbtn" aria-label="Ask KIFER to change the world" hidden>K</button>
 </div>
 
 <script>

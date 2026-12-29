@@ -19,5 +19,18 @@
   "gesture":   {"about": "A resident acts something out.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "act": {"enum": ["wave", "dance", "cheer", "point", "think", "laugh", "bow"]}}},
   "mood":      {"about": "Change how a resident feels.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "mood": {"enum": ["cheerful", "calm", "excited", "grumpy", "worried", "sad", "curious", "proud"]}}},
   "follow":    {"about": "A resident follows the person they are talking to, or stops.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "on": {"bool": true, "def": true}}},
-  "offer":     {"about": "A resident offers their special activity again (the button in the chat).", "who": "visitor", "args": {"npc": {"ref": "npc"}}}
+  "offer":     {"about": "A resident offers their special activity again (the button in the chat).", "who": "visitor", "args": {"npc": {"ref": "npc"}}},
+  "dayspeed": {"about": "How fast days pass for the player. 0 stops time.", "who": "player", "args": {"speed": {"num": [0, 1]}}},
+  "shades": {"about": "Night creatures on or off.", "who": "player", "args": {"on": {"bool": true}}},
+  "summon": {"about": "Call shades to the player. Night only.", "who": "player", "args": {"count": {"num": [1, 5], "def": 2}}},
+  "portal": {"about": "Send the player through a portal, by its name.", "who": "player", "args": {"to": {"text": 40}}},
+  "hollow": {"about": "Take the player down into the hollow earth.", "who": "player", "args": {}},
+  "surface": {"about": "Bring the player back up from the hollow earth.", "who": "player", "args": {}},
+  "fly": {"about": "The player flies or walks.", "who": "player", "args": {"on": {"bool": true}}},
+  "heal": {"about": "Full hearts and staff charge.", "who": "player", "args": {}},
+  "matter": {"about": "Give matter, spent at tower printers.", "who": "player", "args": {"count": {"num": [1, 10], "def": 3}}},
+  "look": {"about": "Colour grading of the whole view.", "who": "player", "args": {"name": {"enum": ["natural", "vivid", "phosphor", "ink"]}}},
+  "words": {"about": "Spell everything out with its own name.", "who": "player", "args": {"on": {"bool": true}}},
+  "view": {"about": "Top-down map view, or 3D.", "who": "player", "args": {"top": {"bool": true}}},
+  "map": {"about": "The world map overlay.", "who": "player", "args": {"on": {"bool": true}}}
 }

@@ -8,10 +8,11 @@
 | Live game | https://ascii-world.kifer-ai.workers.dev/ |
 | Hosting and relay | Cloudflare Worker `ascii-world`, with one Durable Object class, `World` |
 | Deploys | Cloudflare Workers Builds, trigger "Deploy main" |
+| The same game inside kifer.ai | Worker `kifer-ai`, private repository `jaxfat/kifer-ai`. It fetches the live game from `ascii-world` through a service binding named `GAME`, so a release here appears there too. If that fails it shows its own stored copy |
 | The brain | the owner's computer, only while it is running |
 | A private copy inside Claude | an artifact, updated by hand. It has no model link, because pages there cannot reach your computer |
 
-A separate Worker, `kifer-ai`, has its own repository. Nothing here affects it.
+The rest of kifer.ai has its own repository and deploys by itself. **A release here changes the game on both addresses.** The parts that kifer.ai relies on are in `src/21e-kifer.js`: keep the messages `arcade-pause` and `arcade-show`, the game key `asciiworld`, and `KIFER_CONFIG`.
 
 ## How a change goes live
 

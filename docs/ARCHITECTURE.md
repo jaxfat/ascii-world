@@ -63,6 +63,8 @@ src/*.js + page.html --build--> index.html (the whole game)    |
 2. No model, no answer or a bad answer: `reflex` replies from the resident's own lines, places, events and memory.
 3. `director` provides small talk and events when no model does. With a model connected it only fills quiet moments.
 
+On kifer.ai the site's agent takes the model's place in step 1, and the player may also ask it for changes to their own world (`src/21e-kifer.js`).
+
 Every path ends in `doAct`. That is why the built-in city and a model-driven one behave the same way.
 
 ## What is remembered, and where

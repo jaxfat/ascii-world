@@ -21,6 +21,7 @@ You are maintaining **ASCII world**: a 3D Jacksonville, Florida drawn entirely i
 | How residents walk and react | `src/21b-residents.js` |
 | Conversation panel, memory, the sixteen activities | `src/21c-talk.js` |
 | How the page finds and talks to a model | `src/21d-brains.js` |
+| What happens on kifer.ai, and its prompts | `src/21e-kifer.js` |
 | Prompts and checking of a model's answers | `brain/mind.mjs` |
 | Which words a model may not say | `brain/words.mjs` |
 | Which model server is used | `brain/model.mjs`, settings in `brain/config.json` |

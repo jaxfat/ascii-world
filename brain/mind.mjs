@@ -9,11 +9,11 @@ export const NPCS = CAST.map(c => c.id), SPOTS = Object.keys(PLACES);
 const byId = id => CAST.find(c => c.id === id);
 
 const argText = a => a.enum ? a.enum.join('|') : a.num ? `${a.num[0]} to ${a.num[1]}` : a.bool ? 'true|false' : a.ref ? a.ref + ' id' : `text up to ${a.text}`;
-const actionList = who => Object.entries(ACTIONS).filter(([, a]) => who === 'director' || a.who === 'visitor')
+const actionList = who => Object.entries(ACTIONS).filter(([, a]) => a.who === 'visitor' || a.who === who)
   .map(([k, a]) => `- ${k}: ${a.about}${Object.keys(a.args).length ? ' {' + Object.entries(a.args).map(([n, v]) => `"${n}": ${argText(v)}`).join(', ') + '}' : ''}`).join('\n');
 const spotList = SPOTS.map(p => `${p} (${PLACES[p].name})`).join(', ');
 const clock = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-const actSchema = { type: 'array', maxItems: 5, items: { type: 'object', properties: { do: { type: 'string', enum: Object.keys(ACTIONS) } }, required: ['do'] } };
+const actSchema = { type: 'array', maxItems: 5, items: { type: 'object', properties: { do: { type: 'string', enum: Object.keys(ACTIONS).filter(k => ACTIONS[k].who !== 'player') } }, required: ['do'] } };
 export const TALK_SCHEMA = { type: 'object', properties: { say: { type: 'string' }, acts: actSchema, note: { type: 'string' } }, required: ['say', 'acts', 'note'] };
 export const DIRECT_SCHEMA = { type: 'object', properties: { acts: actSchema, diary: { type: 'array', maxItems: 2, items: { type: 'object', properties: { npc: { type: 'string' }, text: { type: 'string' } }, required: ['npc', 'text'] } } }, required: ['acts', 'diary'] };
 

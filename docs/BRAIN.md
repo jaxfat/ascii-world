@@ -53,6 +53,10 @@ When your computer is off, the site goes back to the built-in personalities by i
 - **You are publishing what your model says.** Prompts ask for all-ages language, and the code limits what it can do, and a word filter drops rude words, links and phone numbers. Nothing checks the meaning of what is left. A small model can be talked into silly or rude replies. A reply goes only to the visitor who asked; director lines go to everyone and never include visitors' text.
 - Limits stop one visitor from hogging the model. They are in `cloudflare/worker.js`.
 
+## On kifer.ai
+
+Nothing to start here. There the game uses the site's own agent, through the visitor's sign-in on the AGENT page: it answers for residents and grants wishes (press K). It does not direct city events, because the agent allows only ten messages a minute per person. The code is `src/21e-kifer.js`. Its answers go only to the visitor who asked, and are not put through the word filter.
+
 ## If something is wrong
 
 | You see | Try |

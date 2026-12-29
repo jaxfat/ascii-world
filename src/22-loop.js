@@ -1,6 +1,7 @@
 // ================= loop =================
 let last=performance.now(),fpsAcc=0,fpsN=0,fpsT=0;
 function step(now){
+  if(away){last=now;requestAnimationFrame(step);return}
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const k=keys,run=k.ShiftLeft||k.ShiftRight;
   if(S.playing){
@@ -95,7 +96,7 @@ function start(d){
   resize();addEventListener('resize',resize);
   // warm the shadow map so the first frames are shaded
   const E=env(S.t);updShadow(E.lx,E.ly,E.lz,Q);
-  brainStart();
+  kiferStart();brainStart();
   netStart();   // join everyone else who has this page open, if the page can
   requestAnimationFrame(t=>{last=t;step(t)});
 }

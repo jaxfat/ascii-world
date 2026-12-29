@@ -1,5 +1,8 @@
 # Changelog
 
+## 9.0.1
+Two new rainy-day lines for Earl.
+
 ## 9.0.0
 
 **In the game**

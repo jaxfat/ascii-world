@@ -2,5 +2,6 @@
   "port": 8787,
   "model": { "url": "", "name": "", "key": "", "temperature": 0.8, "maxTokens": 500, "timeoutSeconds": 60, "extra": {} },
   "director": { "on": true, "everySeconds": 45, "maxActions": 5 },
-  "relay": { "on": false, "url": "wss://ascii-world.kifer-ai.workers.dev/brain" }
+  "relay": { "on": false, "url": "wss://ascii-world.kifer-ai.workers.dev/brain" },
+  "words": []
 }

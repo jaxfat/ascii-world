@@ -32,7 +32,7 @@ An action is a JSON object: `{"do": "fireworks", "count": 6, "place": "plaza"}`.
 
 **Director only** actions are refused when they come from a reply to a visitor. A reply can still change the weather or launch fireworks, but only on that visitor's own screen. What the director does is seen by everyone.
 
-`cleanAction` in `shared/validate.mjs` checks every action twice: in the brain, and again in the browser. Unknown actions and unknown ids are refused, numbers are clamped, extra fields are dropped, and text is cut to length and to plain ASCII.
+`cleanAction` in `shared/validate.mjs` checks every action twice: in the brain, and again in the browser. Unknown actions and unknown ids are refused, numbers are clamped, extra fields are dropped, and text is cut to length and to plain ASCII. The brain also drops any reply, headline or line that `brain/words.mjs` finds unfit: rude words, links, addresses and phone numbers.
 
 ## On your own computer: HTTP
 
@@ -71,7 +71,7 @@ Players connect to `/ws`. The brain connects out to `/brain` with the header `Au
 | Message | From, to | Meaning |
 | --- | --- | --- |
 | `{"t":"p","p":{...}}` | player, everyone | position and appearance |
-| `{"t":"hi","me":"id","peers":[...]}` | relay, player | welcome |
+| `{"t":"hi","me":"id","peers":[...],"now":0}` | relay, player | welcome, with the relay's clock in milliseconds, so that every player's day runs together |
 | `{"t":"bye","id":"..."}` | relay, players | someone left |
 | `{"t":"say","q":1,"c":{talk context}}` | player, brain | a question. The relay adds `id` |
 | `{"t":"obs","o":{observation}}` | player, brain | what is going on. The relay adds `id` |

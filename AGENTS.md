@@ -22,6 +22,7 @@ You are maintaining **ASCII world**: a 3D Jacksonville, Florida drawn entirely i
 | Conversation panel, memory, the sixteen activities | `src/21c-talk.js` |
 | How the page finds and talks to a model | `src/21d-brains.js` |
 | Prompts and checking of a model's answers | `brain/mind.mjs` |
+| Which words a model may not say | `brain/words.mjs` |
 | Which model server is used | `brain/model.mjs`, settings in `brain/config.json` |
 | Buildings, streets, bridges | `src/02-city.js` |
 | Anything else | `docs/CODEMAP.md` lists every function with its file and line |

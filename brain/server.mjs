@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Model } from './model.mjs';
 import { Memory } from './memory.mjs';
 import * as mind from './mind.mjs';
+import { addWords } from './words.mjs';
 
 const here = f => fileURLToPath(new URL(f, import.meta.url));
 const json = f => existsSync(here(f)) ? JSON.parse(readFileSync(here(f), 'utf8')) : {};
@@ -15,6 +16,7 @@ export const cfg = merge(json('config.json'), json('config.local.json'));
 if (process.env.BRAIN_PORT) cfg.port = +process.env.BRAIN_PORT;
 if (process.env.MODEL_URL) cfg.model.url = process.env.MODEL_URL;
 if (process.env.RELAY_URL) cfg.relay = { on: true, url: process.env.RELAY_URL };
+addWords(cfg.words);
 const KEY = process.env.BRAIN_KEY || (existsSync(here('key.txt')) ? readFileSync(here('key.txt'), 'utf8').trim() : '');
 const log = (...a) => console.log(new Date().toLocaleTimeString(), ...a);
 const model = new Model(cfg.model), memory = new Memory(process.env.BRAIN_MEMORY || here('data/memory.json'));

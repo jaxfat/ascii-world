@@ -1,7 +1,7 @@
 // ================= residents: sixteen people with names, routines, moods, friends and something to do with you =================
 // Who they are lives in shared/cast.json, where they go in shared/places.json. Here they walk, react and talk.
 const RES=CAST.map((c,n)=>({t:PED,res:true,id:c.id,def:c,name:c.name,k:n*7+3,c:c.look.shirt,pn:c.look.pants,sk:c.look.skin,h:c.look.h,hat:c.look.hat,hatc:c.look.hatc,prop:c.look.prop,skirt:c.look.skirt,
-  sp:3,x:CX,y:CY-3000,z:CITYZ,lx:0,ly:0,mood:c.mood,place:null,doing:'',path:[],over:0,act:'',actEnd:0,say:null,follow:false,offer:false,mv:0,wt:0,on:false}));
+  sp:3,x:CX,y:CY-3000,z:CITYZ,lx:0,ly:0,mood:c.mood,place:null,doing:'',path:[],over:0,act:'',actEnd:0,say:null,follow:false,offer:false,mv:0,hx:1,hy:0,sx:0,sy:0,st:0,free:0,wt:0,on:false}));
 const resident=id=>RES.find(r=>r.id===id);
 const spot=(r,place)=>{const P=PLACES[place],n=r.k;for(let i=0;i<9;i++){const a=hash(n,i*3+1)*6.283,d=1+hash(n,i*3+2)*P.area,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(place!=='bridge'&&(r.dv<180?clear2(x,y):riverD(x,y)>1.8))return [x,y]}return [P.x,P.y+(n%9)-4]};
 function speak(r,text,ms){r.say={text,end:performance.now()+(ms||Math.min(9000,2200+text.length*55))}}
@@ -27,27 +27,46 @@ function route(x0,y0,onB,x1,y1,toB){
 function sendTo(r,place,until){const s=spot(r,place);r.path=route(r.lx,r.ly,r.onB,s[0],s[1],place==='bridge');r.place=place;r.over=until||0;r.follow=false;r.doing='on the way to '+PLACES[place].name}
 function meetUp(a,b,now){a.path=route(a.lx,a.ly,a.onB,b.lx+1.8,b.ly+.6,b.onB);a.over=now+90000;a.doing='going to see '+b.name;a.meet=b;b.wait=now+60000}
 const slotOf=r=>{const h=S.t*24,d=r.def.day;let s=d[d.length-1];for(const x of d)if(h>=x[0])s=x;return s};
+// ---- manners: step around each other, around you, and around trees and lamps ----
+function stepAside(r,ox,oy,R,dt){
+  let dx=r.lx-ox,dy=r.ly-oy,d=Math.hypot(dx,dy);if(d>=R)return;if(d<.01){dx=.01;dy=0;d=.01}
+  let nx=dx/d,ny=dy/d;if(r.mv&&nx*r.hx+ny*r.hy<-.2){nx-=r.hy*.9;ny+=r.hx*.9;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l}   // walking straight at it: pass on the right
+  const q=Math.min(R-d,6*dt),x=r.lx+nx*q,y=r.ly+ny*q;if(clear2(x,y)){r.lx=x;r.ly=y}
+}
+function manners(dt,vx,vy,now){
+  const me=S.playing&&!S.fly&&!S.ride&&!S.inside&&!S.aboard;
+  for(const r of RES){
+    if(r.dv>150||r===S.talk||r.free>now)continue;
+    if(!r.mv||Math.hypot(r.lx-r.sx,r.ly-r.sy)>1.5){r.sx=r.lx;r.sy=r.ly;r.st=now}else if(now-r.st>1800){r.free=now+2500;r.st=now;continue}   // boxed in: squeeze past
+    if(me&&!r.follow&&Math.abs(r.z-(S.pz-FOOT))<3)stepAside(r,vx,vy,1.3,dt);
+    for(const o of RES)if(o!==r&&o.dv<=150&&o.onB===r.onB&&(r.mv||!o.mv))stepAside(r,o.lx,o.ly,1.25,dt);   // whoever is moving gives way
+    if(r.onB)continue;const gx=Math.round(r.lx/GP),gy=Math.round(r.ly/GP);
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const o of furniture(gx+i,gy+j))if(o.t!==CAR)stepAside(r,wd(o.x-CX),wd(o.y-CY),o.t===LAMP||o.t===SIGNAL?.75:.95,dt);
+  }
+}
 function residentsStep(dt,now,E){
   if(S.layer)return;const vx=wd(S.px-CX),vy=wd(S.py-CY),talk=S.talk;
+  manners(dt,vx,vy,now);
   for(const r of RES){
     const s=slotOf(r);
     if(!r.on){r.on=true;const p=spot(r,s[1]);r.lx=p[0];r.ly=p[1];r.place=s[1];r.doing=s[2];r.onB=s[1]==='bridge';r.slot=s}
     if(r.slot!==s&&now>r.over&&!r.follow&&r!==talk){r.slot=s;sendTo(r,s[1],0);r.doing=s[2]}
     else if(r.over&&now>r.over&&!r.follow&&r!==talk){r.over=0;r.meet=null;sendTo(r,s[1],0);r.doing=s[2]}
-    const dv=Math.hypot(r.lx-vx,r.ly-vy);r.dv=dv;r.mv=0;
+    const dv=Math.hypot(r.lx-vx,r.ly-vy),hx=r.lx,hy=r.ly;r.dv=dv;r.mv=0;
     if(r.act&&now>r.actEnd)r.act='';
     if(r.follow&&r!==talk){   // walking with you, over bridges too; catches up if you drive or fly off
       if(S.playing&&!S.inside){if(dv>70&&!S.fly&&!S.ride){r.lx=vx-Math.cos(S.a)*6;r.ly=vy-Math.sin(S.a)*6}
         if(dv>4.5){const q=Math.min(dv,(dv>16?22:9)*dt);r.lx+=(vx-r.lx)/dv*q;r.ly+=(vy-r.ly)/dv*q;r.mv=1}r.onB=deckNow()>-1e8;r.doing='walking with you'}}
     else if(r.path.length&&r!==talk&&!(r.wait>now)){
       let step=(dv>200?46:5.2)*dt;
-      while(step>0&&r.path.length){const p=r.path[0],dx=p[0]-r.lx,dy=p[1]-r.ly,d=Math.hypot(dx,dy);if(p[2]||r.path.length===1)r.onB=!!p[2];if(d<=step){r.lx=p[0];r.ly=p[1];step-=d;r.path.shift();if(r.path.length)r.onB=!!(p[2]&&r.path[0][2])||!!r.path[0][2]&&!!p[2]}else{r.lx+=dx/d*step;r.ly+=dy/d*step;step=0}}
+      while(step>0&&r.path.length){const p=r.path[0],dx=p[0]-r.lx,dy=p[1]-r.ly,d=Math.hypot(dx,dy),near=!r.onB&&dv<150&&d<1.4;if(p[2]||r.path.length===1)r.onB=!!p[2];if(d<=step||near){if(!near||p[2]){r.lx=p[0];r.ly=p[1]}step-=d;r.path.shift();if(r.path.length)r.onB=!!(p[2]&&r.path[0][2])||!!r.path[0][2]&&!!p[2]}else{r.lx+=dx/d*step;r.ly+=dy/d*step;step=0}}
       r.mv=1;
       if(!r.path.length){if(r.meet){const m=r.meet;r.meet=null;r.over=now+30000;chatPair(r,m,now)}else{r.doing=r.over?'visiting '+PLACES[r.place].name:s[2];r.onB=r.place==='bridge'}}
     }else if(r!==talk&&/running|walking|patrol|stretch/.test(r.doing)&&r.place!=='bridge'){   // people on the move keep moving about their patch
       if(!r.wp||now>r.wt){const P=PLACES[r.place],a=Math.random()*6.283,d=Math.random()*(P.area+2);r.wp=[P.x+Math.cos(a)*d,P.y+Math.sin(a)*d];if(riverD(...r.wp)<2)r.wp=[r.lx,r.ly];r.wt=now+2600+Math.random()*3000}
       const dx=r.wp[0]-r.lx,dy=r.wp[1]-r.ly,d=Math.hypot(dx,dy);if(d>.4){const q=Math.min(d,(/running/.test(r.doing)?7:2.4)*dt);r.lx+=dx/d*q;r.ly+=dy/d*q;r.mv=1}
     }
+    if(r.mv){const l=Math.hypot(r.lx-hx,r.ly-hy);if(l>1e-6){r.hx=(r.lx-hx)/l;r.hy=(r.ly-hy)/l}}
     r.sp=r.mv?(/running/.test(r.doing)||r.path.length?4.6:3):3;r.umb=WET>.3&&r.hat!=='hard'&&r.id!=='wanda';
     r.x=(CX+r.lx+N)%N;r.y=(CY+r.ly+N)%N;const dk=r.onB?deckAt(r.x,r.y):-1e9;r.z=dk>-1e8?dk:CITYZ;
     // small reactions: a wave as you walk up, a dance when there is music, a look at the fireworks

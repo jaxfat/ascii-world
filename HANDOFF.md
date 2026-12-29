@@ -7,10 +7,10 @@ Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
 <!-- facts:start (written by tools/build.mjs, do not edit) -->
 | Fact | Now |
 | --- | --- |
-| Version | 9.0.1 |
+| Version | 9.1.0 |
 | Residents, places, model actions | 16, 16, 21 |
 | Source files in `src/` | 27 |
-| Built page | 255 KB |
+| Built page | 258 KB |
 <!-- facts:end -->
 
 ## Right now
@@ -28,15 +28,21 @@ Pick from the top. Move a finished item to the log. Add what you find.
 
 1. **Try a real local model** (owner). Everything so far was tested with a pretend one. Note the model's name, how fast it answers and how often it gives no usable answer
 2. Two new night lines for Gus in `shared/cast.json`. A good first task for a new helper
-3. Residents walk through each other and sometimes clip trees. Start at `residentsStep` in `src/21b-residents.js`
-4. Time of day differs between players, so two people can see a resident in different places. Sharing it needs the relay
-5. A word filter for model replies, before a model runs the public site. `talkResult` in `brain/mind.mjs`
+3. The unnamed crowd (`PEDS` in `src/06-traffic.js`) still walks through residents and each other. `stepAside` in `src/21b-residents.js` could serve them too
+4. Let other players see a resident's speech bubble when you talk to them. Needs a new relay message, and thought about what visitors' words may reach others
 
 Known limits that are accepted for now are at the end of `docs/MAINTENANCE.md`.
 
 ## Log
 
 Newest first. One entry per change: what, why, how it was checked, and anything left open.
+
+### 9.1.0, 2026-12-29
+- Residents step around each other, the player, trees and lamps. Found on the way: a first version left Juno stuck at the bridge steps, so anyone boxed in for two seconds now squeezes through
+- One time of day for everyone while others are online. The relay's welcome message gained its clock
+- `brain/words.mjs` drops model replies with rude words, links or phone numbers
+- Checked: all tests, with new ones for each; two simulated days (longest stall 2 seconds, nobody in the river); two real browsers on a local relay ended on the same hour
+- Left: no test with a real model yet
 
 ### 9.0.1, 2026-12-29
 - Two new rainy-day lines for Earl. `main` protected on GitHub. Project cloned to the owner's PC

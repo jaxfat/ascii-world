@@ -2,7 +2,7 @@
 // The world is generated from the same formulas on every screen, so only players travel over the wire:
 // each page puts its own position, layer, vehicle, colour and last staff shot in its room presence
 // (about 10 times a second) and draws everyone else's. Nothing is stored; with no room it is single player.
-const NET={room:null,user:null,peers:new Map(),names:{},n:1,col:[255,211,107],css:'',sent:0,shot:null,t0:Date.now(),on:false};
+const NET={room:null,user:null,peers:new Map(),names:{},n:1,col:[255,211,107],css:'',sent:0,shot:null,t0:Date.now(),on:false,skew:0};
 const num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d;
 function cssRGB(css){   // a CSS colour from the platform as [r,g,b]
   try{const c=document.createElement('canvas').getContext('2d');c.fillStyle='#000';c.fillStyle=css;const h=c.fillStyle;
@@ -21,7 +21,7 @@ function relayRoom(url){
   function open(){
     try{ws=new WebSocket(url)}catch(e){return}
     ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d!=='object')return;
-      if(d.t==='hi'){me=String(d.me);peers.clear();const j=[];for(const q of Array.isArray(d.peers)?d.peers:[]){const p=mk(q.id,q.p);peers.set(p.peer,p);j.push(p)}retry=1000;fire(j,[]);send()}
+      if(d.t==='hi'){me=String(d.me);if(Number.isFinite(d.now))NET.skew=d.now-Date.now();peers.clear();const j=[];for(const q of Array.isArray(d.peers)?d.peers:[]){const p=mk(q.id,q.p);peers.set(p.peer,p);j.push(p)}retry=1000;fire(j,[]);send()}
       else if(d.t==='p'){const isNew=!peers.has(String(d.id));const p=mk(d.id,d.p);peers.set(p.peer,p);fire(isNew?[p]:[],[])}
       else if(d.t==='brain'||d.t==='act'||d.t==='rep')BRAIN.msg(d);
       else if(d.t==='bye'){const p=peers.get(String(d.id));if(p){peers.delete(p.peer);fire([],[p])}}};

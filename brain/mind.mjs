@@ -2,6 +2,7 @@
 // Two jobs: a resident answers a visitor (talk), and the unseen director keeps the city eventful (direct).
 import { readFileSync } from 'node:fs';
 import { cleanAction, cleanText } from '../shared/validate.mjs';
+import { unfit } from './words.mjs';
 const J = f => JSON.parse(readFileSync(new URL('../shared/' + f, import.meta.url), 'utf8'));
 export const CAST = J('cast.json'), PLACES = J('places.json'), ACTIONS = J('actions.json');
 export const NPCS = CAST.map(c => c.id), SPOTS = Object.keys(PLACES);
@@ -49,9 +50,9 @@ Answer with JSON only: {"say": "what you say", "acts": [{"do": "gesture", "npc":
   return [{ role: 'system', content: system }, ...hist, { role: 'user', content: text }];
 }
 export function talkResult(raw, npc) {
-  if (!raw) return null; const text = cleanText(raw.say ?? raw.text, 400); if (!text) return null;
-  const acts = (Array.isArray(raw.acts) ? raw.acts : []).slice(0, 4).map(a => cleanAction(a && typeof a === 'object' ? { npc, ...a } : a, ACTIONS, NPCS, SPOTS, 'visitor')).filter(a => a && a.do !== 'say' && (!a.npc || a.npc === npc)).slice(0, 2);
-  return { text, acts, note: cleanText(raw.note, 90) };
+  if (!raw) return null; const text = cleanText(raw.say ?? raw.text, 400); if (!text || unfit(text)) return null;
+  const acts = (Array.isArray(raw.acts) ? raw.acts : []).slice(0, 4).map(a => cleanAction(a && typeof a === 'object' ? { npc, ...a } : a, ACTIONS, NPCS, SPOTS, 'visitor')).filter(a => a && a.do !== 'say' && (!a.npc || a.npc === npc) && !unfit(a.text)).slice(0, 2), note = cleanText(raw.note, 90);
+  return { text, acts, note: unfit(note) ? '' : note };
 }
 export function directPrompt(obs, memory, max) {
   const o = cleanObs(obs);
@@ -73,12 +74,12 @@ export const COOL = { weather: 240, fog: 300, time: 600, fireworks: 120, meteors
 export function directResult(raw, obs, memory, max, now = Date.now()) {
   const o = cleanObs(obs), dark = o.hour > 19.3 || o.hour < 5.2, out = [];
   for (const a of (raw && Array.isArray(raw.acts) ? raw.acts : []).slice(0, 12)) {
-    const c = cleanAction(a, ACTIONS, NPCS, SPOTS, 'director'); if (!c || out.length >= max || c.do === 'offer' || c.do === 'follow') continue;
+    const c = cleanAction(a, ACTIONS, NPCS, SPOTS, 'director'); if (!c || out.length >= max || c.do === 'offer' || c.do === 'follow' || unfit(c.text)) continue;
     if (['fireworks', 'meteors', 'saucers', 'lights'].includes(c.do) && !dark) continue;
     if (COOL[c.do] && !memory.cool(c.do, COOL[c.do] * 1000, now)) continue;
     out.push(c);
   }
-  for (const d of (raw && Array.isArray(raw.diary) ? raw.diary : []).slice(0, 2)) if (d && NPCS.includes(d.npc)) memory.write(d.npc, cleanText(d.text, 140));
+  for (const d of (raw && Array.isArray(raw.diary) ? raw.diary : []).slice(0, 2)) if (d && NPCS.includes(d.npc) && !unfit(cleanText(d.text, 140))) memory.write(d.npc, cleanText(d.text, 140));
   for (const a of out) { const t = describe(a); if (t) memory.event(t); }
   return out;
 }

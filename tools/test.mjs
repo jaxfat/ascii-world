@@ -9,6 +9,7 @@ import { cleanAction, cleanText } from '../shared/validate.mjs';
 import { firstJson } from '../brain/model.mjs';
 import { Memory } from '../brain/memory.mjs';
 import * as mind from '../brain/mind.mjs';
+import { unfit } from '../brain/words.mjs';
 
 const at = p => fileURLToPath(new URL('../' + p, import.meta.url)), read = p => readFileSync(at(p), 'utf8').replace(/\r\n/g, '\n');
 let n = 0, bad = 0;
@@ -49,6 +50,14 @@ await part('prompts and answers', () => {
   ok(mind.directResult({ acts: [{ do: 'fireworks' }] }, { hour: 12 }, m, 5).length === 0, 'no fireworks by day'); const t = Date.now(); ok(mind.directResult({ acts: [{ do: 'weather', kind: 'rain' }] }, { hour: 12 }, m, 5, t).length === 1 && mind.directResult({ acts: [{ do: 'weather', kind: 'clear' }] }, { hour: 12 }, m, 5, t + 1000).length === 0, 'big changes have a pause between them');
 });
 
+await part('the word filter', () => {
+  const lines = []; const walk = o => { if (typeof o === 'string') lines.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(CAST); walk(PLACES);
+  ok(!lines.some(unfit), 'the residents pass their own filter', lines.filter(unfit));
+  for (const t of ["He'll pass the bass class", 'Scunthorpe assassin cockpit', 'It is 455 feet', 'Moby Duck', 'a b c d e']) ok(!unfit(t), `"${t}" is fine`);
+  for (const t of ['oh d4mn it', 'D A M N', 'daaaamn!', 'see evil.com', 'me@evil.example', 'call 904 555 0123 44']) ok(unfit(t), `"${t}" is stopped`);
+  ok(mind.talkResult({ say: 'damn', acts: [], note: '' }, 'earl') === null, 'a bad reply falls back to the built-in one');
+  const m = new Memory(''); ok(mind.directResult({ acts: [{ do: 'headline', text: 'Damn fine day' }, { do: 'say', npc: 'earl', text: 'Tide is in.' }] }, { hour: 12 }, m, 5).length === 1, 'a bad headline is dropped, the rest stays');
+});
 await part('the game itself (headless)', async () => {
   const G = loadGame(html); await G.tick(); await G.run(1); const A = G.api, { S } = A;
   ok(!!A && S.live, 'the page opens on the live view'); G.els.play.click(); await G.run(2); ok(S.playing && A.RES.every(r => r.on), 'play starts and residents are out');
@@ -62,6 +71,15 @@ await part('the game itself (headless)', async () => {
   for (const k in A.ACTIONS) { const a = { do: k }; for (const g in A.ACTIONS[k].args) { const v = A.ACTIONS[k].args[g]; if (v.def === undefined) a[g] = v.enum ? v.enum[1] : sample[g]; } ok(A.doAct(a) === true, `action ${k} runs`, a); }
   A.hop(20, 163); await G.run(25); ok(S.px === S.px && A.RES.every(r => Number.isFinite(r.x + r.y + r.z)), 'half a minute of life with everything switched on');
   ok(A.VEH.filter(v => v.e).length > 60, 'traffic is moving', A.VEH.filter(v => v.e).length);
+  { // manners: head-on walkers pass, and a walk down a tree-lined pavement arrives without going through a trunk
+    for (const r of A.RES) { r.path = []; r.follow = false; r.over = 1e12; r.doing = 'standing'; }
+    A.S.fly = false; A.hop(20, 163); const [a, b] = A.RES; Object.assign(a, { lx: 0, ly: 172, onB: false, place: 'southwalk', wait: 0 }); Object.assign(b, { lx: 16, ly: 172, onB: false, place: 'southwalk', wait: 0 }); a.path = [[16, 172, 0]]; b.path = [[0, 172, 0]];
+    let gap = 9; for (let i = 0; i < 160; i++) { await G.run(.05); gap = Math.min(gap, Math.hypot(a.lx - b.lx, a.ly - b.ly)); } ok(gap > .6, 'two residents walking at each other keep apart', gap); ok(!a.path.length && !b.path.length, 'and both arrive', [a.path, b.path]);
+    let tree = null; for (let x = -4; x < 5 && !tree; x++) for (let y = -4; y < 0 && !tree; y++) tree = A.furniture(x, y).find(o => A.TREES.includes(o.t)); const tx = tree.x - A.CX, ty = tree.y - A.CY; A.hop(tx + 3, ty + 14);
+    Object.assign(a, { lx: tx, ly: ty - 8, path: [[tx, ty + 8, 0]], wait: 0 }); gap = 9; for (let i = 0; i < 160; i++) { await G.run(.05); gap = Math.min(gap, Math.hypot(a.lx - tx, a.ly - ty)); } ok(gap > .5, 'a resident goes round a tree', gap); ok(!a.path.length, 'and gets past it', a.path); }
+  { // the shared clock
+    const off = () => Math.min(Math.abs(S.t - A.sharedTime()), 1 - Math.abs(S.t - A.sharedTime())), t = S.t; G.els.spd.value = '0.12'; A.W.timeTo = null; A.W.timeHold = 0; S.t = (A.sharedTime() + .5) % 1; await G.run(2); ok(off() > .4, 'alone, your day is your own', off());
+    A.NET.n = 2; await G.run(40); ok(off() < .01, 'with others online, the day is shared', off()); S.ownTime = true; S.t = (A.sharedTime() + .5) % 1; await G.run(5); ok(off() > .4, 'unless you set the time yourself', off()); S.t = t; A.NET.n = 1; G.els.spd.value = '0'; }
   A.startLive(true); await G.run(3); ok(!!S.live, 'the live view opens');
 });
 

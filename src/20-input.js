@@ -125,5 +125,5 @@ sh.addEventListener('change',()=>{SET.shadows=sh.checked});
 ed.addEventListener('change',()=>{SET.edges=ed.checked});
 ob.addEventListener('change',()=>{SET.objects=ob.checked});
 mb.addEventListener('change',()=>{SET.mobs=mb.checked;if(!SET.mobs)for(const m of MOBS)m.dying=true});
-tod.addEventListener('input',()=>S.t=+tod.value);
+tod.addEventListener('input',()=>{S.t=+tod.value;S.ownTime=true});
 

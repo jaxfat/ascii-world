@@ -30,6 +30,7 @@ Copy what you want to change from `brain/config.json` into a new file, `brain/co
 | `model.extra` | Extra fields for the request. For example `{"reasoning_effort": "none"}` can speed up some thinking models |
 | `director.on`, `director.everySeconds`, `director.maxActions` | Whether and how often the model stages events |
 | `relay.on`, `relay.url` | Whether it also runs the public site |
+| `words` | Extra words to stop, for example `["example"]`. The built-in list is in `brain/words.mjs` |
 
 `director.everySeconds` applies to the public site. On your own computer the page asks every 30 seconds.
 
@@ -49,7 +50,7 @@ When your computer is off, the site goes back to the built-in personalities by i
 ### Before you turn that on
 
 - **Visitors' messages will reach your computer** and appear in the brain's window. They are not saved. The conversation panel tells visitors their words go to the person running the model.
-- **You are publishing what your model says.** Prompts ask for all-ages language, and the code limits what it can do, but nothing checks the meaning of its words. A small model can be talked into silly or rude replies. A reply goes only to the visitor who asked; director lines go to everyone and never include visitors' text.
+- **You are publishing what your model says.** Prompts ask for all-ages language, and the code limits what it can do, and a word filter drops rude words, links and phone numbers. Nothing checks the meaning of what is left. A small model can be talked into silly or rude replies. A reply goes only to the visitor who asked; director lines go to everyone and never include visitors' text.
 - Limits stop one visitor from hogging the model. They are in `cloudflare/worker.js`.
 
 ## If something is wrong

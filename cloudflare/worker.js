@@ -48,7 +48,7 @@ export class World {
     server.serializeAttachment({ id, p: null, n: 0, w: Date.now(), st: 0, sw: 0, sn: 0, ot: 0 });
     const peers = [];
     for (const w of socks) { const a = w.deserializeAttachment(); if (a && a.p) peers.push({ id: a.id, p: a.p }); }
-    send(server, { t: 'hi', me: id, peers });
+    send(server, { t: 'hi', me: id, peers, now: Date.now() });   // the time, so every player's day runs together
     const b = this.brain(); if (b) { const a = b.deserializeAttachment(); if (a && a.ready) { send(server, { t: 'brain', on: true, model: a.model }); send(b, { t: 'join', id }); } }
     return new Response(null, { status: 101, webSocket: client });
   }

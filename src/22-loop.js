@@ -60,6 +60,7 @@ function step(now){
     else if(o.t===GEM)o.z=o.z0+Math.sin(Ts*2+o.k)*.6;
   }
   if(SET.real){const j=jaxTime();S.t=((j.h+j.m/60+j.s/3600)/24)%1}else S.t=(S.t+dt*(+spd.value)*.02)%1;
+  shareClock(dt,now);
   stepWeather(now,dt);
   if(document.activeElement!==tod)tod.value=S.t;
   // load the tiles coming into view, nearest first

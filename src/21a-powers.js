@@ -2,7 +2,7 @@
 // doAct() runs a cleaned action from shared/actions.json. The built-in director, a resident's special activity and a
 // language model all use it, so anything one of them can do, the others can too. Timed changes undo themselves.
 const NPC_IDS=CAST.map(c=>c.id),PLACE_IDS=Object.keys(PLACES);
-const W={wx:null,fog:0,fogA:0,fogEnd:0,tr:'normal',trEnd:0,lm:'normal',lmEnd:0,sign:'DUUUVAL',sauc:null,saucEnd:0,rk:30,timeTo:null,crowd:null,news:null,q:[],log:[],scare:null};
+const W={wx:null,fog:0,fogA:0,fogEnd:0,tr:'normal',trEnd:0,lm:'normal',lmEnd:0,sign:'DUUUVAL',sauc:null,saucEnd:0,rk:30,timeTo:null,timeHold:0,crowd:null,news:null,q:[],log:[],scare:null};
 const LT={on:true,col:null,rb:false};   // the city's lights, read by the renderer
 const LCOL={teal:[0,230,215],gold:[255,196,60],pink:[255,90,180],red:[255,60,50],blue:[70,130,255],green:[70,255,120],white:[255,255,245]};
 const CARCAP={calm:70,normal:170,rush:230,stopped:170},CARSPD={calm:.8,normal:1,rush:1.12,stopped:0};
@@ -13,7 +13,7 @@ function doAct(raw,who='director'){
   switch(a.do){
     case 'weather':W.wx=a.kind==='auto'?null:{kind:a.kind,end};if(a.kind!=='auto')remember(a.kind==='clear'?'the sky cleared':a.kind==='rain'?'it started to rain':'a storm rolled in');break;
     case 'fog':W.fog=a.amount;W.fogEnd=end;if(a.amount>.2)remember('fog rolled in off the river');break;
-    case 'time':W.timeTo=a.hour/24%1;break;
+    case 'time':W.timeTo=a.hour/24%1;W.timeHold=performance.now()+240000;break;
     case 'fireworks':for(let i=0;i<a.count;i++)W.q.push({at:now+i*750+Math.random()*400,k:'fw',x:P.x+(Math.random()-.5)*50,y:P.y+(Math.random()-.5)*30});remember('there were fireworks over '+P.name);break;
     case 'meteors':for(let i=0;i<a.count;i++)W.q.push({at:now+i*420+Math.random()*900,k:'met'});remember('shooting stars crossed the sky');break;
     case 'dolphins':for(let i=0;i<a.count;i++)W.q.push({at:now+i*600+Math.random()*700,k:'dol'});remember('dolphins came up the river');break;
@@ -55,6 +55,13 @@ function powersStep(dt,now,E){
       for(let j=0;j<4;j++)FX.push({t:SPARK,x:CX+r[0]+j*1.1,y:CY+r[1],z:WL-.6-j*.5,vx:6,vy:0,vz:8.5,g:14,h:1.5,life:1.3,col:[150,166,184],k:j,far:true})}}
 }
 // ---- crowds: some of the people on the streets gather, react, and drift off again ----
+// ---- one clock for everyone: with other players online, the hour comes from the real time, so all see the same day ----
+// It moves there gently: forwards at speed, or waiting if you are only a little ahead. Alone, or after you set the time yourself, it is your own.
+const sharedTime=()=>((Date.now()+NET.skew)/1000*.0024)%1;   // .0024 a second is the default day speed
+function shareClock(dt,now){
+  if(NET.n<2||SET.real||S.ownTime||W.timeTo!==null||now<W.timeHold||Math.abs(+spd.value-.12)>1e-6)return;
+  const d=((sharedTime()-S.t)%1+1)%1;if(d>.85)S.t=(S.t-Math.min(1-d,.0022*dt)+1)%1;else S.t=(S.t+Math.min(d,.02*dt))%1;
+}
 const clear2=(x,y)=>riverD(x,y)>1.8&&matC(x,y)!==BLDG&&matC(x,y)!==WATER;
 function startCrowd(place,mood,end){
   endCrowd();const P=PLACES[place],far=Math.hypot(wd(S.px-CX)-P.x,wd(S.py-CY)-P.y)>110;W.crowd={place,mood,end};

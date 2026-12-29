@@ -46,8 +46,8 @@ The tests run the game without drawing it. They cannot see a floating car or unr
 
 ## Known limits
 
-- **Time of day is each player's own.** Two players can see the same resident in different places. Director events do reach everyone.
-- **Residents walk through each other, and sometimes clip a tree or a parked car.** They avoid water and follow pavements; nothing more.
+- **Time of day is shared only while others are online,** and not by a player who set the time or the day speed themselves. An activity that changes the hour holds it for four minutes on that player's screen. Residents are then in the same places, but not in the same steps.
+- **Residents step around each other, you, trees and lamps** (`manners` in `src/21b-residents.js`), but not cars or the unnamed crowd. One who is boxed in for two seconds squeezes through, so brief overlaps still happen.
 - **A player's conversation is not seen by other players.**
 - **The day is short.** At the default speed it lasts about seven minutes, so routines are brisk.
 - **Sound** is one small synthesiser, used only for the busker.

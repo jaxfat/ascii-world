@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.1.0
+- Residents step around each other, you, trees and lamps
+- With other players online, everyone shares the same time of day
+- A word filter for what a model says
+
 ## 9.0.1
 Two new rainy-day lines for Earl.
 

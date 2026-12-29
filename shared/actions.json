@@ -1,0 +1,23 @@
+{
+  "weather":   {"about": "Change the weather for everyone nearby.", "who": "visitor", "args": {"kind": {"enum": ["clear", "rain", "storm", "auto"]}, "minutes": {"num": [1, 30], "def": 4}}},
+  "fog":       {"about": "Roll in fog. 0 clears it, 1 is thick.", "who": "visitor", "args": {"amount": {"num": [0, 1], "def": 0.6}, "minutes": {"num": [1, 30], "def": 4}}},
+  "time":      {"about": "Glide to a time of day, 0 to 24. 20.5 is a good dark evening, 7 is dawn.", "who": "director", "args": {"hour": {"num": [0, 24]}}},
+  "fireworks": {"about": "Launch fireworks over a place. Best after dark.", "who": "visitor", "args": {"count": {"num": [1, 12], "def": 5}, "place": {"ref": "place", "def": "plaza"}}},
+  "meteors":   {"about": "A shower of shooting stars. Night only.", "who": "visitor", "args": {"count": {"num": [3, 40], "def": 16}}},
+  "dolphins":  {"about": "Dolphins leap in the St. Johns River.", "who": "visitor", "args": {"count": {"num": [1, 12], "def": 5}}},
+  "traffic":   {"about": "Set how the traffic behaves.", "who": "director", "args": {"mode": {"enum": ["normal", "calm", "rush", "stopped"]}, "minutes": {"num": [1, 15], "def": 3}}},
+  "lights":    {"about": "Change the city's lights at night: blackout, rainbow, or one named colour.", "who": "visitor", "args": {"mode": {"enum": ["normal", "blackout", "rainbow", "teal", "gold", "pink", "red", "blue", "green", "white"]}, "minutes": {"num": [1, 15], "def": 3}}},
+  "crowd":     {"about": "People gather at a place and dance, cheer or just watch.", "who": "director", "args": {"place": {"ref": "place"}, "mood": {"enum": ["dance", "cheer", "watch"], "def": "watch"}, "minutes": {"num": [1, 10], "def": 3}}},
+  "sign":      {"about": "Put a word on the stadium's big board. Letters and spaces only.", "who": "director", "args": {"text": {"text": 10, "pattern": "^[A-Z ]+$", "upper": true}}},
+  "saucers":   {"about": "Show or hide the flying saucers over downtown.", "who": "director", "args": {"on": {"bool": true, "def": true}, "minutes": {"num": [1, 15], "def": 3}}},
+  "rocket":    {"about": "Start the ten second countdown at Cecil Spaceport, west of town.", "who": "visitor", "args": {}},
+  "music":     {"about": "Someone plays a short tune.", "who": "visitor", "args": {"mood": {"enum": ["happy", "slow", "spooky", "funk"], "def": "happy"}}},
+  "headline":  {"about": "A line of local news across the top of the screen.", "who": "director", "args": {"text": {"text": 90}}},
+  "say":       {"about": "A resident says one short line out loud.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "text": {"text": 160}}},
+  "go":        {"about": "A resident walks to a place.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "place": {"ref": "place"}, "minutes": {"num": [1, 20], "def": 5}}},
+  "meet":      {"about": "One resident walks over to another so they can talk.", "who": "director", "args": {"npc": {"ref": "npc"}, "with": {"ref": "npc"}}},
+  "gesture":   {"about": "A resident acts something out.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "act": {"enum": ["wave", "dance", "cheer", "point", "think", "laugh", "bow"]}}},
+  "mood":      {"about": "Change how a resident feels.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "mood": {"enum": ["cheerful", "calm", "excited", "grumpy", "worried", "sad", "curious", "proud"]}}},
+  "follow":    {"about": "A resident follows the person they are talking to, or stops.", "who": "visitor", "args": {"npc": {"ref": "npc"}, "on": {"bool": true, "def": true}}},
+  "offer":     {"about": "A resident offers their special activity again (the button in the chat).", "who": "visitor", "args": {"npc": {"ref": "npc"}}}
+}

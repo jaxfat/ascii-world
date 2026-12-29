@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII world 8.0: Jacksonville</title>
-<meta name="claude:search" content="An online multiplayer 3D world drawn entirely with ASCII characters, with a detailed downtown Jacksonville, Florida at its centre: the St. Johns River, the Main Street, Acosta, Hart, Mathews, Fuller Warren and Dames Point bridges, the Bank of America Tower, 1 Independent Square, EverBank Center, Riverplace Tower, Friendship Fountain, the football stadium, the Skyway monorail, traffic that obeys signals, pedestrians, boats, rain and fireworks. A live view switches between city cameras. Ultra fine detail settings X1 to X5. Drive cars, fly, enter towers, explore psychedelic regions and a hollow earth, and find twelve shards.">
+<title>ASCII world 9.0: Jacksonville</title>
+<meta name="claude:search" content="Sixteen residents with routines, memories and their own activities, who can be driven by a local language model. An online multiplayer 3D world drawn entirely with ASCII characters, with a detailed downtown Jacksonville, Florida at its centre: the St. Johns River, the Main Street, Acosta, Hart, Mathews, Fuller Warren and Dames Point bridges, the Bank of America Tower, 1 Independent Square, EverBank Center, Riverplace Tower, Friendship Fountain, the football stadium, the Skyway monorail, traffic that obeys signals, pedestrians, boats, rain and fireworks. A live view switches between city cameras. Ultra fine detail settings X1 to X5. Drive cars, fly, enter towers, explore psychedelic regions and a hollow earth, and find twelve shards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -47,6 +47,22 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 @media (pointer:coarse){.playing #pad,.playing #alt{display:grid}}
 #lab:not([open]){width:auto}
 @media(max-width:640px){#start h1{font-size:32px}#lab{width:200px}#lab select,#lab input[type=range]{width:96px}}
+#talkbtn{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#7dffb0;color:#03140a;border-color:#7dffb0;font-weight:700}
+#talkbtn[hidden],#chat[hidden],#who[hidden]{display:none}
+#chat,#who{right:12px;bottom:56px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 130px));display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid rgba(125,255,176,.4);background:rgba(6,9,20,.92)}
+#chat header,#who header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#chat h2,#who h2{margin:0;font-size:20px;color:#7dffb0}
+#chatrole,#chatmind{color:var(--dim);font-size:13px;margin:0}
+#chatx,#whox{min-height:36px;padding:2px 12px}
+#chatlog{overflow:auto;min-height:90px;flex:1 1 auto}
+#chatlog p{margin:0 0 8px;overflow-wrap:anywhere}#chatlog b{color:#7dffb0}#chatlog .me b{color:var(--acc)}#chatlog .wait{color:var(--dim)}
+#chatchoices{display:flex;flex-wrap:wrap;gap:6px}
+#chatchoices button{font-size:13px;min-height:36px;padding:5px 11px}
+#chatform{display:flex;gap:8px}#chatform label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#chattext{flex:1;font:inherit;font-size:16px;color:var(--ink);background:#03050c;border:1px solid var(--dim);border-radius:8px;padding:8px 10px;min-height:44px}
+#wholist{overflow:auto;display:flex;flex-direction:column;gap:6px}
+#wholist button{text-align:left;display:flex;flex-direction:column;gap:2px;font-size:13px}#wholist span{color:var(--dim)}
+@media(max-width:640px){#chat,#who{bottom:12px;max-height:62dvh;z-index:3}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -55,14 +71,14 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 <canvas id="hud" aria-hidden="true"></canvas>
 
 <div class="panel" id="start">
-  <h1>ASCII world <span>8.0</span></h1>
-  <p>The city is now <b style="color:var(--ink)">Jacksonville, Florida</b>: the skyline, the St. Johns River and its bridges, both riverwalks, Friendship Fountain, the Skyway and the stadium, all in ASCII.</p>
-  <p>Start on the Southbank Riverwalk facing downtown, or watch the live view switch between cameras around the city.</p>
+  <h1>ASCII world <span>9.0</span></h1>
+  <p>Jacksonville, Florida, in ASCII. Now <b style="color:var(--ink)">sixteen residents</b> live here. Each has a routine, friends, opinions and something to do with you, and they remember you.</p>
+  <p>Fish with Earl, race Coach Ray, ride Captain Coral's boat, or let Pix repaint the skyline.</p>
   <div class="row">
     <button class="main" id="play">Play</button>
     <button id="watch">Live view</button>
   </div>
-  <p class="keys"><b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> fly · <b>G</b> get in / out of cars · <b>T</b> car view · <b>1</b> to <b>5</b> ultra fine detail · <b>L</b> live view · <b>M</b> world map · <b>V</b> top-down · <b>click</b> or <b>X</b> fire staff</p>
+  <p class="keys"><b>E</b> talk · <b>O</b> who is about · <b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> fly · <b>G</b> get in / out of cars · <b>T</b> car view · <b>1</b> to <b>5</b> ultra fine detail · <b>L</b> live view · <b>M</b> world map · <b>V</b> top-down · <b>click</b> or <b>X</b> fire staff</p>
   <p class="keys">Beyond the city: twelve shards, caves to the hollow earth and stranger lands, and shades after dark. Everyone with this page open plays in the same world.</p>
 </div>
 
@@ -82,10 +98,24 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
   <label>Words <input type="checkbox" id="words"></label>
   <label>Weather <select id="wx"><option value="0">Changing</option><option value="1">Clear</option><option value="2">Rain</option></select></label>
   <label>Jacksonville time <input type="checkbox" id="rt"></label>
+  <label>Sound <input type="checkbox" id="snd" checked></label>
   <label>Time <input id="tod" type="range" min="0" max="1" step="0.001" value="0.4"></label>
   <label>Day speed <input id="spd" type="range" min="0" max="1" step="0.01" value="0.12"></label>
   <p class="note" id="fps">-- fps</p>
 </details>
+
+<button id="talkbtn" hidden></button>
+<section class="panel" id="chat" aria-label="Conversation" hidden>
+  <header><div><h2 id="chatname"></h2><span id="chatrole"></span></div><button id="chatx" aria-label="End the conversation">x</button></header>
+  <div id="chatlog" role="log" aria-live="polite"></div>
+  <div id="chatchoices"></div>
+  <form id="chatform" autocomplete="off"><label for="chattext">Say something</label><input id="chattext" maxlength="240" placeholder="Say anything"><button>Say</button></form>
+  <p id="chatmind"></p>
+</section>
+<section class="panel" id="who" aria-label="Who is about" hidden>
+  <header><h2>Who is about</h2><button id="whox" aria-label="Close">x</button></header>
+  <div id="wholist"></div>
+</section>
 
 <div id="pad">
   <span></span><button data-k="KeyW" aria-label="Forward">^</button><span></span>
@@ -100,6 +130,34 @@ button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-wei
 
 <script>
 {
+// ================= shared data (built from shared/) =================
+const ACTIONS={"weather":{"about":"Change the weather for everyone nearby.","who":"visitor","args":{"kind":{"enum":["clear","rain","storm","auto"]},"minutes":{"num":[1,30],"def":4}}},"fog":{"about":"Roll in fog. 0 clears it, 1 is thick.","who":"visitor","args":{"amount":{"num":[0,1],"def":0.6},"minutes":{"num":[1,30],"def":4}}},"time":{"about":"Glide to a time of day, 0 to 24. 20.5 is a good dark evening, 7 is dawn.","who":"director","args":{"hour":{"num":[0,24]}}},"fireworks":{"about":"Launch fireworks over a place. Best after dark.","who":"visitor","args":{"count":{"num":[1,12],"def":5},"place":{"ref":"place","def":"plaza"}}},"meteors":{"about":"A shower of shooting stars. Night only.","who":"visitor","args":{"count":{"num":[3,40],"def":16}}},"dolphins":{"about":"Dolphins leap in the St. Johns River.","who":"visitor","args":{"count":{"num":[1,12],"def":5}}},"traffic":{"about":"Set how the traffic behaves.","who":"director","args":{"mode":{"enum":["normal","calm","rush","stopped"]},"minutes":{"num":[1,15],"def":3}}},"lights":{"about":"Change the city's lights at night: blackout, rainbow, or one named colour.","who":"visitor","args":{"mode":{"enum":["normal","blackout","rainbow","teal","gold","pink","red","blue","green","white"]},"minutes":{"num":[1,15],"def":3}}},"crowd":{"about":"People gather at a place and dance, cheer or just watch.","who":"director","args":{"place":{"ref":"place"},"mood":{"enum":["dance","cheer","watch"],"def":"watch"},"minutes":{"num":[1,10],"def":3}}},"sign":{"about":"Put a word on the stadium's big board. Letters and spaces only.","who":"director","args":{"text":{"text":10,"pattern":"^[A-Z ]+$","upper":true}}},"saucers":{"about":"Show or hide the flying saucers over downtown.","who":"director","args":{"on":{"bool":true,"def":true},"minutes":{"num":[1,15],"def":3}}},"rocket":{"about":"Start the ten second countdown at Cecil Spaceport, west of town.","who":"visitor","args":{}},"music":{"about":"Someone plays a short tune.","who":"visitor","args":{"mood":{"enum":["happy","slow","spooky","funk"],"def":"happy"}}},"headline":{"about":"A line of local news across the top of the screen.","who":"director","args":{"text":{"text":90}}},"say":{"about":"A resident says one short line out loud.","who":"visitor","args":{"npc":{"ref":"npc"},"text":{"text":160}}},"go":{"about":"A resident walks to a place.","who":"visitor","args":{"npc":{"ref":"npc"},"place":{"ref":"place"},"minutes":{"num":[1,20],"def":5}}},"meet":{"about":"One resident walks over to another so they can talk.","who":"director","args":{"npc":{"ref":"npc"},"with":{"ref":"npc"}}},"gesture":{"about":"A resident acts something out.","who":"visitor","args":{"npc":{"ref":"npc"},"act":{"enum":["wave","dance","cheer","point","think","laugh","bow"]}}},"mood":{"about":"Change how a resident feels.","who":"visitor","args":{"npc":{"ref":"npc"},"mood":{"enum":["cheerful","calm","excited","grumpy","worried","sad","curious","proud"]}}},"follow":{"about":"A resident follows the person they are talking to, or stops.","who":"visitor","args":{"npc":{"ref":"npc"},"on":{"bool":true,"def":true}}},"offer":{"about":"A resident offers their special activity again (the button in the chat).","who":"visitor","args":{"npc":{"ref":"npc"}}}};
+const CAST=[{"id":"earl","name":"Earl","role":"retired tugboat pilot who fishes all day","mood":"calm","look":{"shirt":[92,120,150],"pants":[70,70,60],"skin":[206,156,116],"h":2.8,"hat":"cap","hatc":[180,60,50],"prop":"rod","skirt":0},"day":[[5,"southwalk","fishing"],[12,"northwalk","fishing"],[17,"southwalk","fishing"],[22,"sanmarco","heading home"]],"voice":"Dry, patient, few words. Measures everything in knots and tides. Tells fish stories that grow.","deal":{"id":"fish","label":"Fish with Earl"},"lines":{"hi":["Tide's turning. Sit a spell.","Mornin'. Or whatever this is.","Keep your voice down. They can hear you."],"again":["You're back. The fish aren't.","Told the mullet you'd be by."],"idle":["Come on, you big ugly redfish.","Ran tugs under that blue bridge thirty years.","River's running black today. Good sign."],"rain":["Fish don't mind wet. Neither do I."],"night":["Best bite's after dark."],"tip":["River runs north, you know. Backwards, like most of us."],"bye":["Mind the wake."]},"about":{"coral":"Captain Coral? Taught her to dock. She'll deny it.","nia":"That girl talks to dolphins. They scare off my fish."}},{"id":"coral","name":"Captain Coral","role":"river taxi captain","mood":"cheerful","look":{"shirt":[240,200,60],"pants":[40,60,110],"skin":[150,104,72],"h":2.7,"hat":"cap","hatc":[250,250,250],"prop":null,"skirt":0},"day":[[6,"northwalk","boarding passengers"],[13,"southwalk","boarding passengers"],[19,"northwalk","last call for the boat"],[23,"hyatt","off duty"]],"voice":"Big laugh, loud voice, calls everyone sailor. Fiercely proud of her little yellow boat.","deal":{"id":"ferry","label":"Ride across the river"},"lines":{"hi":["Ahoy, sailor! Crossing or gawking?","Welcome aboard! Well, nearly aboard."],"again":["My favourite passenger! I say that to everybody.","Back for more river, sailor?"],"idle":["River taxi! Best seat in Duval!","Keep your hands in the boat and your hat on your head!"],"rain":["A little rain never sank anybody!"],"night":["You have not seen this city till you've seen it from the water at night."],"tip":["Look back at the skyline from the middle of the river. That's the photo."],"bye":["Fair winds, sailor!"]},"about":{"earl":"Earl? Never taught me a thing. Except docking.","boom":"Pete fires those rockets right over my boat. I love it."}},{"id":"juno","name":"Juno","role":"busker with a battered guitar","mood":"cheerful","look":{"shirt":[190,60,120],"pants":[40,40,60],"skin":[104,70,48],"h":2.7,"hat":"beanie","hatc":[80,200,170],"prop":"guitar","skirt":0},"day":[[9,"bay","busking"],[13,"park","busking"],[18,"theatre","busking for the queue"],[23,"fountain","playing for nobody"]],"voice":"Warm, a little sleepy, thinks in songs. Names chords after people she meets.","deal":{"id":"song","label":"Request a song"},"lines":{"hi":["Hey, you. What key are you in today?","Got a song for that face."],"again":["I started one about you. It's all verse so far.","You came back. That's a chorus."],"idle":["This one's called Rent.","Any requests? No? Same one again, then."],"rain":["Rain's the best drummer in town."],"night":["Night crowd listens better."],"tip":["Play near the theatre doors around seven. Everyone's early and bored."],"bye":["Keep it in tune."]},"about":{"boom":"Pete can't keep time, but he sure can end a song.","otis":"Otis hums on the Skyway. He's flat. Don't tell him."}},{"id":"wanda","name":"Weather Wanda","role":"TV weather forecaster between broadcasts","mood":"excited","look":{"shirt":[60,130,220],"pants":[40,50,90],"skin":[240,200,166],"h":2.75,"hat":null,"hatc":null,"prop":null,"skirt":1},"day":[[6,"plaza","doing the morning forecast"],[12,"cityhall","lunch"],[17,"southwalk","filming the evening forecast"],[23,"hyatt","asleep, probably"]],"voice":"Bright broadcast voice, percentages for everything, privately thrilled by storms.","deal":{"id":"weather","label":"Ask for a change in the weather"},"lines":{"hi":["There's a one hundred percent chance of hello!","Live from the riverfront, it's you!"],"again":["Repeat visitor, moving in from the west!"],"idle":["Sea breeze by three, thunder by four. It's Florida.","Humidity at a crisp ninety-six percent."],"rain":["I CALLED this. Did I not call this?"],"night":["Clear skies make good stars and bad television."],"tip":["If you can hear thunder, go indoors. That one's not a joke."],"bye":["Back to you!"]},"about":{"okafor":"Doctor Okafor wants clear skies. I want lightning. We're close friends.","gus":"Gus keeps asking me to forecast saucers."}},{"id":"okafor","name":"Dr. Okafor","role":"astronomer at the science museum","mood":"curious","look":{"shirt":[70,60,110],"pants":[50,50,60],"skin":[104,70,48],"h":2.95,"hat":null,"hatc":null,"prop":"scope","skirt":0},"day":[[8,"museum","teaching a class"],[17,"fountain","setting up the telescope"],[21,"southwalk","watching the sky"]],"voice":"Gentle, precise, easily delighted. Explains huge things with small objects.","deal":{"id":"stars","label":"Look through the telescope"},"lines":{"hi":["Good to see you. Have you looked up today?","Hello! Mind the tripod."],"again":["You again! In all this space, what are the odds?"],"idle":["That one is a planet. It doesn't twinkle, you see.","Light from there left before this city existed."],"rain":["Clouds. My oldest enemy."],"night":["Now it gets good."],"tip":["Let your eyes rest in the dark for twenty minutes. You'll see twice as many stars."],"bye":["Keep looking up. Except near kerbs."]},"about":{"gus":"Gus and I look at the same sky and see different things. I enjoy him.","vega":"Vega sends things up there. I only watch."}},{"id":"ray","name":"Coach Ray","role":"running coach who never sits down","mood":"excited","look":{"shirt":[240,120,40],"pants":[30,30,36],"skin":[150,104,72],"h":2.85,"hat":"band","hatc":[250,250,250],"prop":"whistle","skirt":0},"day":[[5,"northwalk","running laps"],[10,"stadium","timing sprints"],[16,"southwalk","running laps"],[21,"fountain","stretching"]],"voice":"Shouts encouragement at full volume. Everything is a race. Secretly soft-hearted.","deal":{"id":"race","label":"Race Coach Ray"},"lines":{"hi":["KNEES UP! Oh, hi!","There's my champion! Are you my champion?"],"again":["Faster than last time! Probably!"],"idle":["PACE! It's all PACE!","Hydrate or evaporate!"],"rain":["Rain is just the sky keeping you COOL!"],"night":["No such thing as too late for a lap!"],"tip":["Hold Shift to run. That's the whole secret. Don't tell the others."],"bye":["DON'T WALK AWAY! RUN AWAY!"]},"about":{"theo":"Theo's dog has better form than half my squad.","earl":"Earl hasn't moved since spring. Respect the discipline."}},{"id":"pix","name":"Pix","role":"muralist who paints with light","mood":"excited","look":{"shirt":[40,210,200],"pants":[60,40,80],"skin":[226,180,140],"h":2.6,"hat":"beanie","hatc":[255,90,170],"prop":"brush","skirt":0},"day":[[10,"bay","sketching the towers"],[15,"library","sketching"],[19,"plaza","testing colours"],[23,"bridge","admiring the view"]],"voice":"Quick, mischievous, talks in colours. Cannot leave a blank wall alone.","deal":{"id":"paint","label":"Repaint the skyline"},"lines":{"hi":["Ooh. You're a very good shade of something.","Hold still. No? Fine."],"again":["You're back, and the skyline still needs work."],"idle":["That tower is begging for pink.","Beige. Who chose BEIGE?"],"rain":["Wet streets are free glitter."],"night":["Now the city's a canvas."],"tip":["Try the Lab panel and switch the look. The whole world changes."],"bye":["Stay colourful."]},"about":{"bell":"Officer Bell says I need a permit. I say I need a taller ladder.","abby":"Ms. Abernathy let me paint one shelf. ONE."}},{"id":"bell","name":"Officer Bell","role":"traffic officer, forty thousand cars and counting","mood":"calm","look":{"shirt":[40,60,120],"pants":[30,34,50],"skin":[240,200,166],"h":2.9,"hat":"cap","hatc":[30,40,80],"prop":"whistle","skirt":0},"day":[[6,"bay","directing traffic"],[12,"cityhall","filling in forms"],[15,"theatre","directing traffic"],[21,"central","night patrol"]],"voice":"Formal, deadpan, deeply sincere about crossings. Finds joy in a well-timed green light.","deal":{"id":"traffic","label":"Take charge of the traffic"},"lines":{"hi":["Afternoon. Look both ways.","You are standing in a well-regulated area."],"again":["I remember you. Excellent kerb discipline."],"idle":["Green means go. Amber means think about your life.","That is forty thousand and twelve."],"rain":["Wet roads. Double your distance."],"night":["Headlights on, everyone."],"tip":["The cars do stop for you. Please do not make a hobby of it."],"bye":["Proceed safely."]},"about":{"lou":"Lou has eleven warnings. He frames them.","pix":"The artist is under observation. It is a very nice mural, though."}},{"id":"boom","name":"Boom-Boom Pete","role":"fireworks master with one eyebrow","mood":"excited","look":{"shirt":[190,40,40],"pants":[50,40,36],"skin":[240,200,166],"h":2.8,"hat":"hard","hatc":[250,200,40],"prop":null,"skirt":0},"day":[[11,"plaza","checking the fuses"],[17,"southwalk","measuring the wind"],[20,"plaza","ready to launch"]],"voice":"Shouts slightly because of his hearing. Loves safety checklists as much as explosions.","deal":{"id":"fireworks","label":"Light the fuse"},"lines":{"hi":["WHAT? OH! HELLO!","STAND BEHIND THE LINE! There's no line. STAND ANYWAY!"],"again":["YOU'RE BACK! SO IS MY EYEBROW! NEARLY!"],"idle":["Checklist item nine: do not be Pete.","Wind's good. Fuse is good. Eyebrow's fair."],"rain":["Damp powder. Saddest words there are."],"night":["NOW we're talking!"],"tip":["Watch from the Southbank. You get every one twice, once in the river."],"bye":["KEEP YOUR EYEBROWS!"]},"about":{"coral":"Coral toots her horn when I launch. Best audience I've got.","wanda":"Wanda tells me the wind. I tell her the sparkle."}},{"id":"nia","name":"Nia","role":"marine biologist who studies the river dolphins","mood":"calm","look":{"shirt":[50,150,160],"pants":[60,70,80],"skin":[104,70,48],"h":2.7,"hat":"sun","hatc":[230,210,150],"prop":null,"skirt":0},"day":[[7,"southwalk","counting dolphins"],[13,"museum","writing up notes"],[17,"bridge","counting dolphins"],[22,"sanmarco","heading home"]],"voice":"Soft-spoken, notices everything, names each dolphin after a neighbour.","deal":{"id":"dolphins","label":"Call the dolphins"},"lines":{"hi":["Shh. Listen. That breath was Beatrice.","Hello. Did you see the fin?"],"again":["Beatrice asked about you. In her way."],"idle":["Three today. That's a family.","They know the boats by sound."],"rain":["They play more in the rain."],"night":["They sleep with half a brain. Same as me at finals."],"tip":["The river is salty and fresh here at once. That's why everyone wants to live in it."],"bye":["Go quietly."]},"about":{"earl":"Earl says they steal his fish. They were here first.","coral":"Captain Coral slows down for the calves. I've seen her."}},{"id":"otis","name":"Otis","role":"Skyway conductor who hums","mood":"calm","look":{"shirt":[0,120,140],"pants":[40,44,56],"skin":[150,104,72],"h":2.85,"hat":"cap","hatc":[0,90,110],"prop":null,"skirt":0},"day":[[6,"central","greeting riders"],[14,"museum","coffee break"],[16,"central","greeting riders"],[23,"park","walking home"]],"voice":"Unhurried, courtly, loves the little monorail with his whole heart. Hums between sentences.","deal":{"id":"skyway","label":"Ride the Skyway"},"lines":{"hi":["Mmm-hmm. Step up, step up.","Afternoon. The view leaves in one minute."],"again":["Mmm. Knew you'd be back. Folks get attached."],"idle":["Mmm mm mmm. Mind the gap.","She may be small, but she's never been stuck in traffic."],"rain":["Dry as a biscuit up there."],"night":["City looks like a jewellery box from up top."],"tip":["Sit on the left going south. River side."],"bye":["Mmm. Watch your step."]},"about":{"juno":"Juno and I do harmonies. She's very patient.","bell":"Officer Bell salutes the train. Every time."}},{"id":"abby","name":"Ms. Abernathy","role":"head librarian and keeper of the shard map","mood":"calm","look":{"shirt":[120,60,90],"pants":[60,50,60],"skin":[240,200,166],"h":2.6,"hat":null,"hatc":null,"prop":"book","skirt":1},"day":[[8,"library","opening up"],[13,"park","reading on a bench"],[15,"library","at the front desk"],[20,"theatre","seeing a play"]],"voice":"Crisp, wry, devastatingly well read. Whispers when it matters. Loves a good question.","deal":{"id":"shard","label":"Ask about the nearest shard"},"lines":{"hi":["Good day. Overdue, or merely curious?","Ah. A reader. I can always tell."],"again":["Back so soon? Then you finished it. Good."],"idle":["Nineteen-oh-one, the Great Fire. The city rebuilt itself in ten years.","People ask me for the wifi. I give them Baldwin."],"rain":["Perfect weather. For books."],"night":["The best chapters happen after dark."],"tip":["They called it Cowford once. A place where cattle crossed the river. Do sit down, there's more."],"bye":["Do return things."]},"about":{"pix":"Pix painted one shelf. Circulation of that shelf tripled. I am furious.","gus":"Gus has borrowed the same book on saucers forty times."}},{"id":"theo","name":"Theo","role":"dog walker, and Biscuit, who is walking him","mood":"cheerful","look":{"shirt":[110,160,80],"pants":[70,60,50],"skin":[226,180,140],"h":2.8,"hat":null,"hatc":null,"prop":"dog","skirt":0},"day":[[7,"park","walking Biscuit"],[12,"southwalk","walking Biscuit"],[17,"northwalk","walking Biscuit"],[21,"bay","last walk"]],"voice":"Easygoing, apologetic. Translates for his dog Biscuit, who has strong opinions.","deal":{"id":"dog","label":"Pet Biscuit"},"lines":{"hi":["Hey! He likes you. He likes everyone. But he likes you.","Sorry, sorry, he just wants to smell your shoes."],"again":["Biscuit remembered you! Tail's going like a helicopter."],"idle":["Biscuit, no. Biscuit. Biscuit, that's a pelican.","He pulls, I follow. That's the arrangement."],"rain":["Wet dog. There's no poetry in it."],"night":["He thinks the moon is a ball."],"tip":["Biscuit can smell a shard a mile off. I just thought they were very shiny squirrels."],"bye":["Say bye, Biscuit! He says bye."]},"about":{"ray":"Coach Ray races Biscuit. Ray has never won.","nia":"Biscuit barked at a dolphin once. The dolphin seemed flattered."}},{"id":"lou","name":"Lou","role":"cabbie who knows every short cut","mood":"cheerful","look":{"shirt":[246,200,40],"pants":[60,60,66],"skin":[240,200,166],"h":2.75,"hat":"flat","hatc":[90,80,70],"prop":null,"skirt":0},"day":[[6,"hyatt","waiting for a fare"],[12,"theatre","waiting for a fare"],[17,"cityhall","waiting for a fare"],[21,"bay","waiting for a fare"]],"voice":"Fast talker, always mid-story. Claims to have driven everyone famous. Heart of gold.","deal":{"id":"taxi","label":"Take a taxi somewhere"},"lines":{"hi":["Where to, boss? Don't say the beach, I got a guy at the beach.","Hop in! Metaphorically. Then really."],"again":["My best fare! Where to this time?"],"idle":["So I says to the governor, that's YOUR bridge?","Six bridges, one shortcut, and I ain't telling."],"rain":["Everybody wants a cab when it rains. Suddenly I'm popular."],"night":["Night shift. That's where the stories live."],"tip":["Press T when you're driving. You get to see the car. Beautiful thing."],"bye":["Five stars, yeah?"]},"about":{"bell":"Bell? Love the guy. Eleven warnings. I framed 'em.","otis":"Otis is competition, and I'd take a bullet for him."}},{"id":"vega","name":"Vega","role":"launch engineer from Cecil Spaceport","mood":"curious","look":{"shirt":[230,230,236],"pants":[60,70,90],"skin":[206,156,116],"h":2.8,"hat":null,"hatc":null,"prop":"pad","skirt":0},"day":[[8,"museum","giving a talk"],[13,"cityhall","asking for funding"],[17,"fountain","checking telemetry"],[22,"northwalk","watching the west"]],"voice":"Rapid, exact, counts down under her breath. Calls ordinary events nominal or off-nominal.","deal":{"id":"rocket","label":"Go for launch"},"lines":{"hi":["Hello. You're four seconds early. Nominal.","Badge? No? You seem trustworthy. Go for hello."],"again":["Reacquired signal. Good to see you."],"idle":["Ten, nine, eight. Sorry. Habit.","Winds aloft look nominal."],"rain":["Scrub. I hate that word. Scrub."],"night":["Night launches turn the whole river orange."],"tip":["Face west from the bridge when we launch. Far off, but you'll see it climb."],"bye":["Vega out."]},"about":{"okafor":"The doctor sends me star charts with little notes. They're very kind.","gus":"Gus thinks my rockets are cover for saucers. I wish we had that budget."}},{"id":"gus","name":"Gus","role":"saucer watcher with a notebook","mood":"worried","look":{"shirt":[110,120,90],"pants":[80,70,60],"skin":[240,200,166],"h":2.75,"hat":"foil","hatc":[210,215,225],"prop":"pad","skirt":0},"day":[[10,"park","comparing notes"],[16,"library","research"],[19,"bridge","watching the sky"],[23,"southwalk","watching the sky"]],"voice":"Whispery, earnest, generous with evidence. Never mean, never quite wrong.","deal":{"id":"saucers","label":"Signal the saucers"},"lines":{"hi":["You weren't followed? Good. Were you? Look anyway.","Quick, act natural. That's too natural."],"again":["You came back. They usually don't. Kidding. Mostly."],"idle":["Three lights Tuesday. Two were planes. TWO.","Page four hundred and nine. Humming, faint."],"rain":["They hide in this. So do I."],"night":["Now. Watch above the tall one."],"tip":["There's a whole country under this one. Find a cave and climb down. I'm serious."],"bye":["We never spoke. But it was lovely."]},"about":{"okafor":"The doctor is polite about my photos. Very polite. Suspicious.","abby":"Ms. Abernathy lets me renew forever. She KNOWS something."}}];
+const PLACES={"fountain":{"name":"Friendship Fountain","x":32,"y":246,"area":4},"southwalk":{"name":"the Southbank Riverwalk","x":14,"y":162,"area":4},"northwalk":{"name":"the Northbank Riverwalk","x":34,"y":22,"area":4},"plaza":{"name":"Riverfront Plaza","x":-14,"y":17,"area":5},"park":{"name":"James Weldon Johnson Park","x":-21,"y":-279,"area":7},"theatre":{"name":"the Florida Theatre","x":160,"y":-119,"area":5},"cityhall":{"name":"City Hall","x":-32,"y":-329,"area":6},"library":{"name":"the Main Library","x":32,"y":-264,"area":6},"stadium":{"name":"the stadium","x":360,"y":-183,"area":7},"bay":{"name":"Bay and Laura","x":-9,"y":-55,"area":3},"central":{"name":"Central Skyway station","x":-55,"y":-84,"area":2},"museum":{"name":"the Museum of Science and History","x":-32,"y":201,"area":5},"basilica":{"name":"the Basilica","x":96,"y":-263,"area":5},"bridge":{"name":"the Main Street Bridge","x":56.4,"y":90,"area":1},"sanmarco":{"name":"San Marco","x":9,"y":311,"area":3},"hyatt":{"name":"the riverfront hotels","x":160,"y":-9,"area":5}};
+// Every action, from any brain, passes through here before it can touch the world. Returns a clean copy, or null.
+// Unknown actions, unknown arguments and out-of-range values never get through; text is cut to length and to plain characters.
+function cleanText(v, max) {
+  return String(v ?? '').normalize('NFKD').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...')
+    .replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function cleanAction(raw, spec, npcs, places, who = 'director') {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.do !== 'string') return null;
+  if (!Object.prototype.hasOwnProperty.call(spec, raw.do)) return null;
+  const S = spec[raw.do];
+  if (who === 'visitor' && S.who !== 'visitor') return null;
+  const out = { do: raw.do };
+  for (const k in S.args) {
+    const a = S.args[k]; let v = raw[k];
+    if (v === undefined || v === null || v === '') { if (a.def === undefined) return null; v = a.def; }
+    if (a.enum) { v = String(v).toLowerCase(); if (!a.enum.includes(v)) return null; }
+    else if (a.num) { v = Number(v); if (!Number.isFinite(v)) return null; v = Math.min(a.num[1], Math.max(a.num[0], v)); }
+    else if (a.bool) v = v === true || v === 'true' || v === 1;
+    else if (a.ref) { v = String(v).toLowerCase(); if (!(a.ref === 'npc' ? npcs : places).includes(v)) return null; }
+    else if (a.text) { v = cleanText(v, a.text); if (a.upper) v = v.toUpperCase(); if (!v || (a.pattern && !new RegExp(a.pattern).test(v))) return null; }
+    out[k] = v;
+  }
+  return out;
+}
 const $=i=>document.getElementById(i);
 // ================= noise =================
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
@@ -776,7 +834,7 @@ const pickKind=h=>h<.36?'sedan':h<.62?'suv':h<.76?'pickup':h<.83?'taxi':h<.87?'p
 const VEH=[];
 const car=(n,fly)=>{const kd=fly?'fly':pickKind(hash(n,803)),c=kd==='taxi'?[246,200,40]:kd==='police'?[236,238,244]:kd==='bus'?[236,240,244]:kd==='truck'?[232,232,228]:VPAL[(hash(n,808)*VPAL.length)|0];
   return {t:fly?FCAR:CAR,x:0,y:0,z:CITYZ,h:CARS[kd][3],k:n,kd,c,fly:!!fly,parked:false,a:0,v:0,vmax:(kd==='bus'||kd==='truck'?10:13)+hash(n,806)*6,e:null,s:0,len:CARS[kd][0],brake:0}};
-const NCAR=170;
+const NCAR=230;   // how many are out at once depends on W.tr, see CARCAP
 for(let n=0;n<NCAR;n++)VEH.push(car(n,0));
 for(let n=0;n<12;n++)VEH.push(Object.assign(car(n+300,1),{rad:90+hash(n,815)*330,w:hash(n,816)*6.283,alt:CITYZ+70+hash(n,817)*150,dir:hash(n,804)<.5?-1:1,sp:18+hash(n,805)*14}));
 {for(let j=0;j<6;j++){const v=car(400+j,j<4);v.parked=true;[v.x,v.y]=cpos(96+j*5.6,174);v.a=-Math.PI/2;VEH.push(v)}}   // the sky port on the Southbank
@@ -806,7 +864,7 @@ function chooseNext(v){
 }
 function moveCar(v,dt,T){
   const e=v.e;if(!e)return;
-  let want=v.vmax;
+  let want=v.vmax*CARSPD[W.tr];
   if(v.j){
     want=Math.min(want,v.j.turn?7.5:13);v.v+=clamp(want-v.v,-14*dt,6*dt);v.s+=v.v*dt;
     if(v.s>=v.j.L){v.s=JN+(v.s-v.j.L);v.e=v.j.n;v.j=null;v.n=null}
@@ -839,6 +897,7 @@ for(let n=0;n<230;n++)PEDS.push({t:PED,x:0,y:0,z:CITYZ,h:2.5+hash(n,1101)*.35,k:
 const corner=(bx,by,q)=>[bx*GP+(q===0||q===3?8.6:GP-8.6),by*GP+(q<2?8.6:GP-8.6)];   // corners of a block's pavement, clockwise
 const dryB=(bx,by)=>{for(let q=0;q<4;q++){const [x,y]=corner(bx,by,q);if(riverD(x,y)<10||Math.hypot(x,y)>680||Math.hypot(x+608,y+224)<60)return false}return !stadium(bx,by)};
 function seedPed(p,r0,r1){
+  if(p.goal){p.lx=p.goal.x;p.ly=p.goal.y;p.on=true;return}
   const cx=wd(S.px-CX),cy=wd(S.py-CY);p.on=false;
   for(let q=0;q<24;q++){
     const an=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r;
@@ -855,7 +914,13 @@ function walkPed(p,dt){
   p.x=(CX+p.lx+N)%N;p.y=(CY+p.ly+N)%N;p.z=CITYZ;p.mv=1;
 }
 function movePed(p,dt,T){
-  if(!p.on)return;if(p.walk){walkPed(p,dt);return}
+  if(!p.on)return;
+  // reactions: umbrellas up in the rain, running from staff fire, waving now and then, joining a crowd
+  p.umb=WET>.25&&p.k%5<3;if(p.act&&T>(p.actEnd||0))p.act='';
+  const fr=W.scare&&T<W.scare.end&&Math.hypot(wd(p.x-W.scare.x),wd(p.y-W.scare.y))<36;if(fr){p.act='panic';p.actEnd=T+700;dt*=3.4}
+  else if(!p.act&&S.playing&&p.k%4===0&&T>(p.wv||0)&&Math.hypot(wd(p.x-S.px),wd(p.y-S.py))<9){p.act='wave';p.actEnd=T+1500;p.wv=T+30000}
+  if(p.goal){const dx=p.goal.x-p.lx,dy=p.goal.y-p.ly,d=Math.hypot(dx,dy);if(d>.5){const q=Math.min(d,4.6*dt);p.lx+=dx/d*q;p.ly+=dy/d*q;p.mv=1}else{p.mv=0;if(!p.act){p.act=p.goal.mood==='dance'?'dance':p.goal.mood==='cheer'&&(p.k+(T/900|0))%3===0?'cheer':'';p.actEnd=T+2500}}p.x=(CX+p.lx+N)%N;p.y=(CY+p.ly+N)%N;p.z=CITYZ;return}
+  if(p.walk){walkPed(p,dt);return}
   const c=corner(p.bx,p.by,p.q),dx=c[0]-p.lx,dy=c[1]-p.ly,d=Math.hypot(dx,dy);p.mv=1;
   if(d<.8){   // at a corner: carry on round the block, or cross when the traffic there is stopped
     if(p.wait&&T<p.wait){p.mv=0;return}
@@ -918,7 +983,7 @@ function nearSprites(){
   if(!L){
     const cx=wd(S.px-CX),cy=wd(S.py-CY);
     if(Math.hypot(cx,cy)<CR+200){const gx=Math.round(cx/GP),gy=Math.round(cy/GP);for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)for(const o of furniture(gx+i,gy+j))out.push(o)}
-    for(const v of VEH)out.push(v);for(const v of AIR)out.push(v);for(const v of PEDS)if(v.on)out.push(v);
+    for(const v of VEH)out.push(v);for(const v of AIR)out.push(v);for(const v of PEDS)if(v.on)out.push(v);for(const r of RES)if(r.on)out.push(r);
   }
   // other players online, in this layer and out in the open (not inside a tower)
   if(!S.inside)for(const o of NET.peers.values())if(o.ok&&o.layer===L&&!o.inside){out.push(o);if(o.tag.art)out.push(o.tag)}
@@ -932,7 +997,7 @@ for(let n=0;n<2;n++)AIR.push({t:SHIP,ship:n,x:0,y:0,z:0,h:9,k:n,far:true});
 const HELI={x:0,y:0,z:0,a:0};
 const ROCK0={t:ROCKET,x:PADX,y:PADY,z:CITYZ,h:16,k:0,far:true,cd:0,lift:false};AIR.push(ROCK0);
 let seedN=0;
-function reseed(){LQ.clear();for(const v of VEH)if(!v.fly&&!v.parked&&v!==S.ride)seedCar(v,0,340);for(const p of PEDS)seedPed(p,0,190)}
+function reseed(){LQ.clear();for(const v of VEH)if(!v.fly&&!v.parked&&v!==S.ride){if(v.k<CARCAP[W.tr])seedCar(v,0,340);else{v.e=null;v.j=null;v.x=CX;v.y=CY-3000}}for(const p of PEDS)seedPed(p,0,190)}
 const FW=[];let fwNext=0;
 function updateCity(now,dt,E){
   const Ts=now/1000,cx=wd(S.px-CX),cy=wd(S.py-CY),inC=!S.layer&&Math.hypot(cx,cy)<CR+300;
@@ -940,16 +1005,16 @@ function updateCity(now,dt,E){
   if(inC){
     if(!seedN){seedN=1;reseed()}
     LQ.clear();for(const v of VEH)if(v.e&&!v.parked&&v!==S.ride&&!v.j){const l=LQ.get(v.e.id);if(l)l.push(v);else LQ.set(v.e.id,[v])}
-    for(const v of VEH){if(v.fly||v.parked||v===S.ride)continue;moveCar(v,dt,now);
+    for(const v of VEH){if(v.fly||v.parked||v===S.ride)continue;if(v.k>=CARCAP[W.tr]){if(v.e&&(Math.hypot(wd(v.x-S.px),wd(v.y-S.py))>90||S.cut&&now-S.cut<400)){v.e=null;v.j=null;v.x=CX;v.y=CY-3000}if(!v.e)continue}moveCar(v,dt,now);
       if(!v.e||Math.hypot(wd(v.x-S.px),wd(v.y-S.py))>390)if(Math.random()<dt*6)seedCar(v,230,370)}
-    for(const p of PEDS){movePed(p,dt,now);if((!p.on||Math.hypot(wd(p.x-S.px),wd(p.y-S.py))>240)&&Math.random()<dt*4)seedPed(p,90,220)}
+    for(const p of PEDS){movePed(p,dt,now);if((!p.on||Math.hypot(wd(p.x-S.px),wd(p.y-S.py))>240&&!p.goal)&&Math.random()<dt*4)seedPed(p,90,220)}
     for(const t of TRAINS){
       if(now<t.hold){t.v=0;continue}
       let lim=17;for(let i=0;i<SKST.length;i++){const d=(SKST[i][0]-t.s)*t.dir;if(i!==t.last&&d>-1&&d<26){lim=Math.min(lim,Math.max(1.2,d*.9));if(d<.6){t.hold=now+5000;t.last=i}}}
       for(const o of TRAINS)if(o!==t){const d=(o.s-t.s)*t.dir;if(d>0&&d<24&&o.dir===t.dir)lim=0}
       t.v+=clamp(lim-t.v,-16*dt,5*dt);t.s+=t.dir*t.v*dt;if(t.s>SKL-8){t.s=SKL-8;t.dir=-1;t.last=-1}if(t.s<10){t.s=10;t.dir=1;t.last=-1}
     }
-    for(const b of BOATS)moveBoat(b,dt,Ts);
+    for(const b of BOATS)if(!b.fix)moveBoat(b,dt,Ts);
     const ha=Ts*.07;HELI.x=(CX+Math.cos(ha)*230+N)%N;HELI.y=(CY-20+Math.sin(ha)*190+N)%N;HELI.z=CITYZ+118+Math.sin(Ts*.3)*8;HELI.a=ha+Math.PI/2;
     // Friendship Fountain: rings of jets, lit in colour after dark
     const fd=Math.hypot(cx-32,cy-224);
@@ -964,11 +1029,11 @@ function updateCity(now,dt,E){
   for(const p of AIR){
     if(p.t===PLANE){if(p.jet){const q=(Ts*p.sp)%1500;p.x=(p.x0+Math.cos(p.ang)*q+N)%N;p.y=(p.y0+Math.sin(p.ang)*q+N)%N}else{p.x=(((p.x0+Math.cos(p.ang)*p.sp*Ts)%N)+N)%N;p.y=(((p.y0+Math.sin(p.ang)*p.sp*Ts)%N)+N)%N}}
     else if(p.t===SHIP){
-      const n=p.ship;p.x=(CX+Math.cos(Ts*.03+n*3)*(260+n*190)+N)%N;p.y=(CY+Math.sin(Ts*.022+n*2)*(260+n*190)+N)%N;p.z=E.day<.3?CITYZ+(n?270:330)+Math.sin(Ts*.8+n)*2:-500;   // saucers only show themselves at night
+      const n=p.ship;p.x=(CX+Math.cos(Ts*.03+n*3)*(260+n*190)+N)%N;p.y=(CY+Math.sin(Ts*.022+n*2)*(260+n*190)+N)%N;p.z=(W.sauc===null?E.day<.3:W.sauc)?CITYZ+(n?270:330)+Math.sin(Ts*.8+n)*2:-500;   // saucers only show themselves at night
     }
   }
   // the rocket at Cecil Spaceport: rolls out, counts down, launches, repeats
-  const R0=ROCK0,tt=(Ts+30)%95,dist=Math.hypot(wd(PADX-S.px),wd(PADY-S.py)),tell=S.playing&&!S.inside&&!S.layer&&dist<220;
+  const R0=ROCK0,tt=(Ts+W.rk)%95,dist=Math.hypot(wd(PADX-S.px),wd(PADY-S.py)),tell=S.playing&&!S.inside&&!S.layer&&dist<220;
   if(tt<75){
     R0.z=CITYZ;R0.lift=false;if(tt<65)R0.cd=0;
     if(tt>65&&tell){const n=Math.ceil(75-tt);if(n!==R0.cd){R0.cd=n;msg(`Cecil Spaceport: launch in ${n}`,950)}}
@@ -1063,7 +1128,7 @@ const maxCharge=()=>4+Math.floor(GEMS.filter(g=>g.got).length/3)+(S.upg>=1?1:0);
 function fire(now){
   if(!S.playing||S.inside||S.ride||now-lastShot<220)return;
   if(S.charge<1){if(now-lastShot>700)msg('The staff is recharging...',900);lastShot=now;return}
-  S.charge--;lastShot=now;S.recoil=now;
+  S.charge--;lastShot=now;S.recoil=now;W.scare={x:S.px,y:S.py,end:now+3200};
   const tanH=Math.tan(1.15/2),fr=(cols*cw/2)/tanH/chh,horizon=rows*.42+S.pitch,V=110;
   const ca=Math.cos(S.a),sa=Math.sin(S.a),z0=camZ-1.2;
   let vx=ca*V,vy=sa*V,vz=S.top?0:(horizon-rows*.5)/fr*V;
@@ -1285,9 +1350,9 @@ function mapFor(L){
 
 // ================= state =================
 const DET=[0,9,7,5.6,4.6,3.8];   // X1 to X5: character size in pixels
-const SET={look:1,tint:2,fs:matchMedia('(pointer:coarse)').matches?9:7,wx:0,real:false,shadows:true,edges:true,objects:true,mobs:true,words:false};
+const SET={look:1,tint:2,fs:matchMedia('(pointer:coarse)').matches?9:7,wx:0,real:false,sound:true,shadows:true,edges:true,objects:true,mobs:true,words:false};
 const FOOT=2.9,CARH=2.1;
-const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:false,live:null,chase:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0,top:false,zoom:1,matter:0,maxH:3,upg:0,layer:0,exw:0};
+const S={px:180,py:300,pz:40,vz:0,a:.4,pitch:0,t:.4,fly:false,playing:false,tour:false,live:null,talk:null,way:null,race:null,aboard:null,chase:true,map:false,won:false,hearts:3,invuln:0,flash:0,wasNight:false,safe:false,sx:180,sy:300,charge:4,recoil:0,kills:0,inside:null,ride:null,spd:0,pcd:0,pflash:0,tcd:0,top:false,zoom:1,matter:0,maxH:3,upg:0,layer:0,exw:0};
 S.px=CX+20;S.py=CY+165;S.a=-Math.PI/2;   // the Southbank Riverwalk, facing the skyline
 let camZ=40,onGround=false;
 const msgs=[];const msg=(t,ms=3000)=>{msgs.length=0;msgs.push({t,until:performance.now()+ms})};
@@ -1574,7 +1639,7 @@ function solids(list){
     box3(x,y,z,z+3.6,4.4,1.5,A[2],(f,s,q)=>{if(f===4)return ink(61,226,230,234);if(f===5)return ink(61,60,60,66);
       if(f<2)return fw&&(f===0)===(t.dir>0)&&q>.12&&q<.26&&(s<.25||s>.75)?ink(64,255,250,220,0):q>.4&&q<.85&&Math.abs(s-.5)<.4?ink(58,60,96,120):ink(35,0,140,160);
       if(q>.42&&q<.8&&(s*5%1)>.12)return ink(nt?35:58,nt?255:96,nt?226:140,nt?160:170,nt?0:1);return q<.3?ink(61,0,140,160):ink(35,236,240,242)})}
-  for(const b of BOATS)boat3(b,T,nt);
+  for(const b of BOATS)boat3(b,T,nt);if(S.aboard&&S.aboard.k==='ferry')boat3(FERRY,T,nt);
   // the news helicopter (unless you are aboard it)
   if(!(S.live&&CAMS[S.live.i].fol==='heli')){const x=wd(HELI.x-G3.cx),y=wd(HELI.y-G3.cy);if(vis(x,y,6,430)){box3(x,y,HELI.z,HELI.z+2.4,3,1.3,HELI.a,(f,s,t)=>t>.4&&(f===0||(f>1&&s>.55))?ink(58,110,160,190):ink(35,210,40,50));
     const c=Math.cos(HELI.a),s=Math.sin(HELI.a),r=T*.03;line3(x-c*3,y-s*3,HELI.z+1.6,x-c*8,y-s*8,HELI.z+2,[200,50,56],.5);for(const q of [0,Math.PI/2])line3(x-Math.cos(r+q)*6,y-Math.sin(r+q)*6,HELI.z+3,x+Math.cos(r+q)*6,y+Math.sin(r+q)*6,HELI.z+3,[150,152,160],.15);
@@ -1582,7 +1647,7 @@ function solids(list){
   // the JAX sign on Riverfront Plaza, and the stadium's light towers and board
   {const [x,y]=rel(8,20);if(vis(x,y,10,300))for(let i=0;i<3;i++)for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(FONT5['JAX'[i]][r*3+c]==='#')box3(x+(i*4+c-5)*1.15,y,CITYZ+(4-r)*1.15,CITYZ+(5-r)*1.15,.57,.6,0,()=>nt?ink(35,...hue(i*.12+.48+T*.00003,.62),0):ink(35,[0,240,255][i],[130,120,196][i],[150,40,60][i]))}
   {const [x,y]=rel(384,-256);if(vis(x,y,70,440)){for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const px=x+sx*46,py=y+sy*42;line3(px,py,CITYZ+30,px,py,CITYZ+66,[190,192,198],.8);box3(px,py,CITYZ+63,CITYZ+69,.8,5,Math.atan2(sy,sx),(f)=>nt?ink(64,255,252,236,0):ink(58,226,228,232))}
-      for(const e of [-1,1])box3(x+e*52,y,CITYZ+30,CITYZ+46,1,24,0,(f,s,t)=>f>1?ink(61,60,64,70):letter('DUUUVAL',f===(0)?s:1-s,(t-.2)/.6)?ink(35,255,206,90,0):ink(46,0,70,80,0))}}
+      for(const e of [-1,1])box3(x+e*52,y,CITYZ+30,CITYZ+46,1,24,0,(f,s,t)=>f>1?ink(61,60,64,70):letter(W.sign,f===(0)?s:1-s,(t-.2)/.6)?ink(35,255,206,90,0):ink(46,0,70,80,0))}}
   // cars, signals and lamps
   for(const o of list){
     const x=wd(o.x-G3.cx),y=wd(o.y-G3.cy);if(S.live&&(o.t===LAMP||o.t===SIGNAL)&&x*x+y*y<150)continue;const far=o.t===CAR||o.t===FCAR?(o.st?200:380):o.t===SIGNAL?150:190;if(!vis(x,y,8,far))continue;const d=Math.hypot(x,y);
@@ -1593,7 +1658,8 @@ function solids(list){
       if(!o.kd){o.kd=o.t===FCAR?'fly':'sedan';o.fly=o.t===FCAR}
       car3(o,x,y,d)}
     else if(o.t===LAMP){const h=o.z+o.h,ux=o.ux||0,uy=o.uy||0;line3(x,y,o.z,x,y,h,[96,104,112],.22);line3(x,y,h,x+ux*2.6,y+uy*2.6,h+.4,[96,104,112],.18);
-      if(nt)glowDot(x+ux*2.6,y+uy*2.6,h+.1,[255,226,150],.7);else line3(x+ux*2,y+uy*2,h+.3,x+ux*3,y+uy*3,h+.3,[200,204,210],.3)}
+      if(nt&&LT.on)glowDot(x+ux*2.6,y+uy*2.6,h+.1,[255,226,150],.7);else line3(x+ux*2,y+uy*2,h+.3,x+ux*3,y+uy*3,h+.3,[200,204,210],.3)}
+    else if(o.t===PED){if(o.prop&&d<95)prop3(o,x,y,T)}
     else if(o.t===SIGNAL){
       const e=signal(o.kx,o.ky,o.ux,T),h=o.z+7.4;   // a mast arm out over the lane, lights facing the oncoming cars
       line3(x,y,o.z,x,y,h+.4,[70,74,80],.3);const tx=x+o.uy*6.2,ty=y-o.ux*6.2;line3(x,y,h,tx,ty,h,[70,74,80],.22);
@@ -1699,20 +1765,37 @@ function roadAt(x,y,m,z){
   const p=vnoise(x*.12,y*.12,4096)>.62?.86:1;rgb(57*j*p,59*j*p,65*j*p);return 1;
 }
 // ---- living things drawn as shapes rather than stamps, so they gain detail with the finer settings ----
+const UMB=[[210,60,60],[60,110,200],[240,200,60],[60,160,120],[150,90,190]],HAIR=[[50,34,26],[30,26,28],[120,84,50],[160,150,146],[150,70,40]];
 const LEAF=[37,38,64,42,35,111];
 function organic(o,sc,base,hr,depth,ux,T,E,f){
   const H=o.h,uy=hr/H,i0=((o.y|0)&MASK)*Q+((o.x|0)&MASK),sh=SET.shadows?.3+.7*SH[i0]/255:1,am=E.amb*1.15+(isCityM(M[i0])?(1-E.day)*.26:0),d=sh*(.35+.65*E.lz)*E.lk,A=isCityM(M[i0])?mix3(E.ac,[1,.95,.88],(1-E.day)*.8):E.ac,su=E.sun,hor=E.hor;
   const C=(r,g,b,k)=>fin(lerp(r*k*(am*A[0]+d*su[0]),hor[0],f),lerp(g*k*(am*A[1]+d*su[1]),hor[1],f),lerp(b*k*(am*A[2]+d*su[2]),hor[2],f));
-  const W=o.t===PED?1.1:o.t===PALM?H*.42:o.t===OAK?H*.66:H*.3,c0=Math.max(0,Math.floor(sc-W*ux)),c1=Math.min(cols-1,Math.ceil(sc+W*ux)),r0=Math.max(0,Math.floor(base-hr)),r1=Math.min(rows-1,Math.floor(base));
+  const wd2=o.t===PED?1.5:o.t===PALM?H*.42:o.t===OAK?H*.66:H*.3,c0=Math.max(0,Math.floor(sc-wd2*ux)),c1=Math.min(cols-1,Math.ceil(sc+wd2*ux)),r0=Math.max(0,Math.floor(base-hr*(o.t===PED?(o.umb?1.5:/^(wave|cheer|dance|panic|point)$/.test(o.act||'')?1.2:1.06):1))),r1=Math.min(rows-1,Math.floor(base));
   const sw=Math.sin(T*.0011+o.k)*.02*H,ph=T*.0075*(o.sp||2)*.7+o.k,walk=o.mv?Math.sin(ph):0;
+  let aL=.16+walk*.5,aR=.16-walk*.5,bob=0,lean=0;const act=o.act;
+  if(o.t===PED){const q=T*.009+o.k;
+    if(act==='wave')aR=2.5+Math.sin(T*.014)*.4;else if(act==='dance'){aL=1.7+Math.sin(q)*1.1;aR=1.7-Math.sin(q)*1.1;bob=Math.abs(Math.sin(q))*.16;lean=Math.sin(q)*.07}
+    else if(act==='cheer'||act==='panic'){aL=2.7+Math.sin(q*2)*.2;aR=2.7-Math.sin(q*2)*.2;bob=act==='cheer'?Math.abs(Math.sin(q*1.2))*.3:0}else if(act==='point')aR=1.75;else if(act==='think')aR=2.35;
+    else if(act==='laugh'){lean=Math.sin(T*.02)*.03;aL=.7;aR=.7}else if(act==='bow')lean=.22;else if(act==='strum'){aL=1.1;aR=.75+Math.sin(T*.02)*.25;bob=Math.abs(Math.sin(T*.006))*.05}
+    else if(o.prop==='guitar')aL=1.05;else if(o.prop==='rod'||o.prop==='book'||o.prop==='pad')aR=.8;if(o.umb&&aL<1.2)aL=.75}
   for(let r=r0;r<=r1;r++){const y=(base-r)/uy;
     for(let c=c0;c<=c1;c++){
       const oo=r*cols+c;if(ZB[oo]<=depth)continue;const x=(c+.5-sc)/ux;let ch=0,k=0;
       if(o.t===PED){
-        const v=y/H,u=x/H,au=Math.abs(u);
-        if(v>.86){if(u*u+(v-.93)*(v-.93)<.0049){ch=v>.955?35:64;k=v>.955?C(50,34,26,1):C(...o.sk,1.1)}}
-        else if(v>.47){if(au<.105-(v>.8?.03:0)){ch=35;k=C(o.c[0],o.c[1],o.c[2],1)}else if(au<.17&&v<.8){const s=u>0?1:-1;if(Math.abs(au-.135-(.8-v)*.05*s*walk)<.035){ch=v<.55?111:u>0?92:47;k=v<.55?C(...o.sk,1):C(o.c[0],o.c[1],o.c[2],.85)}}}
-        else{const q=(.47-v)*.34*walk;if(Math.abs(u-.045-q)<.042||Math.abs(u+.045+q)<.042){ch=v<.045?61:124;k=v<.045?C(40,40,44,1):C(...o.pn,1)}}
+        // a person: head, hair or hat, torso, two arms that can act things out, legs in step, and an umbrella when it rains
+        const v=(y-bob)/H,u=x/H-lean*(y/H),au=Math.abs(u);
+        if(o.umb&&v>1.1){const q=(u*u)/.13+(v-1.1)*(v-1.1)/.052;if(q<1){ch=q>.8?61:35;k=C(...UMB[o.k%5],au*4%.4<.05?.7:1.05)}}
+        else if(o.umb&&v>.72&&Math.abs(u-.02)<.02){ch=124;k=C(120,120,126,1)}
+        if(!ch&&v>.84){const hv=v-.93,in_=u*u+hv*hv<.0052,hc=o.hatc;
+          if(hc&&(o.hat==='sun'||o.hat==='cap'||o.hat==='flat'||o.hat==='hard'||o.hat==='foil')&&v>.955){
+            if(o.hat==='foil'?au<(1.06-v)*.75:o.hat==='sun'?(v<.985?au<.15:au<.075&&v<1.03):(v<.972?au<.075||(u>0&&u<.12):au<.072&&v<(o.hat==='hard'?1.03:1.015))){ch=o.hat==='foil'?47:35;k=C(...hc,v<.972?.8:1.05)}}
+          else if(hc&&(o.hat==='beanie'&&v>.95||o.hat==='band'&&v>.945&&v<.965)&&u*u+hv*hv<.0066){ch=35;k=C(...hc,1)}
+          if(!ch&&in_){const hr2=v>.955||(au>.05&&v>.9);ch=hr2?35:v<.935&&v>.92&&Math.abs(au-.026)<.012?39:v<.9&&v>.888&&au<.024?45:64;k=hr2?C(...HAIR[o.k%5],1):ch===64?C(...o.sk,1.1):C(60,36,30,1)}}
+        if(!ch&&v>.44&&v<1.24)for(let s=-1;s<=1;s+=2){   // arms: a line from the shoulder at an angle, 0 hanging, pi straight up
+          const an=s<0?aL:aR,hx=s*Math.sin(an),hy=-Math.cos(an),du=u-s*.115,dv=v-.79,q=du*hx+dv*hy;if(q>-.01&&q<.31&&Math.abs(du*hy-dv*hx)<.03){ch=q>.26?111:an>.8?(s*hy>0?47:92):u>0?92:47;k=q>.26?C(...o.sk,1.05):C(o.c[0],o.c[1],o.c[2],.86);break}}
+        if(!ch&&v<=.86&&v>.45){if(au<.105-(v>.8?.03:0)){ch=v>.45&&v<.48?61:35;k=v<.48?C(60,50,40,1):C(o.c[0],o.c[1],o.c[2],u>0?.92:1.04)}}
+        else if(!ch&&o.skirt&&v>.2&&v<=.45){if(au<.1+(.45-v)*.28){ch=35;k=C(o.pn[0],o.pn[1],o.pn[2],1.1)}}
+        if(!ch&&v<=.45&&v>=0){const q=(.45-v)*.34*walk;if(Math.abs(u-.045-q)<.042||Math.abs(u+.045+q)<.042){ch=v<.045?61:124;k=v<.045?C(40,40,44,1):o.skirt?C(...o.sk,1):C(...o.pn,1)}}
       }else if(o.t===PALM){
         const top=H*.76,cx=Math.sin(y/H*2.4+o.k)*H*.03,px=x-cx-sw*(y/H);
         if(y<top){if(Math.abs(px)<H*.024+(y<H*.06?H*.012:0)){ch=((y*2.6)|0)&1?61:124;k=C(136,112,82,px>0?.8:1.05)}}
@@ -1733,11 +1816,11 @@ function organic(o,sc,base,hr,depth,ux,T,E,f){
     }}
 }
 // ---- weather: Florida showers that build, pour and pass, with lightning in the heaviest rain ----
-let WET=0,FLASH=0,nextBolt=0;
+let WET=0,FLASH=0,nextBolt=0;   // W.wx, set by an action, overrides the natural cycle
 function stepWeather(now,dt){
-  const q=(now/1000%260)/260,w=SET.wx===1?0:SET.wx===2?1:clamp(Math.sin((q-.45)*Math.PI/.3),0,1)*(q>.45&&q<.75?1:0);
+  const q=(now/1000%260)/260,w=W.wx&&SET.wx===0?(W.wx.kind==='clear'?0:1):SET.wx===1?0:SET.wx===2?1:clamp(Math.sin((q-.45)*Math.PI/.3),0,1)*(q>.45&&q<.75?1:0);
   WET+=(w-WET)*Math.min(1,dt*.5);if(WET<.004)WET=0;FLASH=Math.max(0,FLASH-dt*4.5);
-  if(WET>.8&&now>nextBolt&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(nextBolt)FLASH=.5;nextBolt=now+9000+Math.random()*14000}
+  if(WET>.8&&now>nextBolt&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(nextBolt)FLASH=.5;nextBolt=now+(W.wx&&W.wx.kind==='storm'?2600:9000)+Math.random()*(W.wx&&W.wx.kind==='storm'?5000:14000)}
 }
 function weather(T,E,hz){
   if(S.cut&&T-S.cut<320){   // changing cameras: a burst of static
@@ -1754,7 +1837,7 @@ function render(T,E){
   const ca=Math.cos(S.a),sa=Math.sin(S.a);
   ybuf.fill(rows);ZB.fill(1e9);MC.fill(254);ED.fill(0);RF.fill(0);
   const maxD=VIEW,Lx=E.lx,Ly=E.ly,Lz=E.lz,lk=E.lk,amb=E.amb,AC=E.ac,sun=E.sun,hor=E.hor,refl=E.top;
-  const tw=T*.0015,wu=T*.00035,wv=T*.00012,cover=.52-WET*.34,fogK=(LOOK===1?.85:1)*(S.layer||cityR(S.px,S.py)>CR+300?1:.62+WET*.5),shOn=SET.shadows;
+  const tw=T*.0015,wu=T*.00035,wv=T*.00012,cover=.52-WET*.34,fogK=(LOOK===1?.85:1)*(S.layer||cityR(S.px,S.py)>CR+300?1:.62+WET*.5)*(1+W.fogA*3.4),shOn=SET.shadows;
   const sdir=Math.atan2(Ly,Lx),nightK=1-E.day,INB=S.inside?BLD[S.inside.b].id:0;
   for(let c=0;c<cols;c++){const y=S.a+(c/cols-.5)*fov;spc[c]=Math.max(0,1-Math.abs(wrapA(y-sdir))*1.6)}
   if(S.top&&!S.inside)renderTop(T,E);else{
@@ -1797,7 +1880,7 @@ function render(T,E){
       }else{
         const d=Math.max(0,NX[i]*Lx+NY[i]*Ly+NZ[i]*Lz)*lk*cs*(shOn?.28+.72*SH[i]/255:1),a=amb*AO[i];
         let sl=m>=ROAD&&m<=PAD?nightK*.3:0,rc=0;   // street lights warm the city floor at night
-        if(inCityV&&z<190&&(m===ROAD||m===PLAZA)){rc=roadAt(x,y,m,z);if(rc){br=_r0;bgc=_r1;bbc=_r2}sl=nightK*_rl}
+        if(inCityV&&z<190&&(m===ROAD||m===PLAZA)){rc=roadAt(x,y,m,z);if(rc){br=_r0;bgc=_r1;bbc=_r2}sl=nightK*_rl*(LT.on?1:.12)}
         r=br*(a*AC[0]+d*sun[0]+sl*1.15);g=bgc*(a*AC[1]+d*sun[1]+sl*.95);b=bbc*(a*AC[2]+d*sun[2]+sl*.65);
         const rp=RAMP[m],lum=(a+d+sl)*(1-f*.4);
         code=rp[Math.max(1,Math.min(rp.length-1,(lum*(rp.length-1)+.5)|0))];
@@ -1826,11 +1909,11 @@ function render(T,E){
         const u=xf?ey:ex,nd=Math.max(0,nx*Lx+ny*Ly),shd=shOn?.25+.75*SH[li]/255:1,D=nd*lk*cs*shd,a2=amb*.86+nightK*.13,sky=Math.max(0,Lz)*.12*lk;
         const dk=1+E.day*.22,wm=nightK*.7,lr=dk*a2*lerp(AC[0],1,wm)+(D+sky)*sun[0]+nightK*.03,lg=a2*lerp(AC[1],.95,wm)+(D+sky)*sun[1]+nightK*.02,lb=a2*lerp(AC[2],.94,wm)+(D+sky)*sun[2];
         const f2=Math.min(1,Math.pow(zh/maxD,1.3)*1.1*fogK),K=(p,q,s)=>fin(lerp(p*lr,hor[0],f2),lerp(q*lg,hor[1],f2),lerp(s*lb,hor[2],f2)),EM=(p,q,s)=>fin(lerp(p,hor[0],f2*.5),lerp(q,hor[1],f2*.5),lerp(s,hor[2],f2*.5));
-        const W=B.wall,GG=B.gl,nt=nightK>.35,st=B.st,Z=B.zone,ppx=cols/(2*tanH)/zh,ppy=fr/zh;
+        const W=B.wall,GG=B.gl,nt=nightK>.35&&LT.on,st=B.st,Z=B.zone,ppx=cols/(2*tanH)/zh,ppy=fr/zh;
         const bay=B.bay*Math.max(1,Math.ceil(1.9/(B.bay*ppx))),FH=B.fh*Math.max(1,Math.ceil(1.9/(B.fh*ppy))),bu=Math.floor(u/bay),fu=u/bay-bu,fc=xf?1:0;
         const kW=K(W[0],W[1],W[2]),kS=K(W[0]*.7,W[1]*.7,W[2]*.7),kH=K(W[0]*1.18,W[1]*1.18,W[2]*1.18),kD=nt?K(GG[0]*.7+14,GG[1]*.7+16,GG[2]*.7+26):0;
         const gA=nt?kD:fin(lerp(GG[0]*lr*.62+refl[0]*.2,hor[0],f2),lerp(GG[1]*lg*.62+refl[1]*.2,hor[1],f2),lerp(GG[2]*lb*.62+refl[2]*.2,hor[2],f2)),gB=nt?kD:fin(lerp(GG[0]*lr*.7+hor[0]*.3,hor[0],f2),lerp(GG[1]*lg*.7+hor[1]*.3,hor[1],f2),lerp(GG[2]*lb*.7+hor[2]*.3,hor[2],f2));
-        const cr=B.cr,kN=cr?EM(cr[0]*(.75+.25*Math.sin(T*.0012+u*.1)),cr[1]*(.75+.25*Math.sin(T*.0012+u*.1)),cr[2]):0,shop=Z<4&&st!==5&&id!==ST_ID&&id!==AR_ID&&id!==BB_ID,sg=Math.floor(u/9.3),sh0=hash(B.k+sg*7,fc+3),sq=shop?hue(sh0,.6):null;
+        const cr=B.cr&&(LT.rb?hue((u*.01+T*.0001)%1,.6):LT.col||B.cr),kN=cr?EM(cr[0]*(.75+.25*Math.sin(T*.0012+u*.1)),cr[1]*(.75+.25*Math.sin(T*.0012+u*.1)),cr[2]):0,shop=Z<4&&st!==5&&id!==ST_ID&&id!==AR_ID&&id!==BB_ID,sg=Math.floor(u/9.3),sh0=hash(B.k+sg*7,fc+3),sq=shop?hue(sh0,.6):null;
         const rail=ppy>1.2,zf=zh/fr;
         for(let ry=top;ry<yb;ry++){
           const o=ry*cols+c,hw=camZ-(ry+.5-horizon)*zf,rl=hw-CITYZ;let cd=35,kk=kW;
@@ -1857,7 +1940,7 @@ function render(T,E){
               default:cd=fu<.2?124:58;kk=fu<.2?kS:kW}
             if(win){
               const q=hash(B.k*97+fl,bu*13+fc*977),on=nt&&hash(B.k*31+fl*7+bu,(T*.00002+q*9)|0)>B.lp+nightK*.05;
-              if(on){cd=q<.3?64:35;kk=q<.12?EM(150,205,255):q<.8?EM(255,204,118):EM(255,232,186)}
+              if(on){cd=q<.3?64:35;const lc=LT.rb?hue((q+rl*.004+T*.00006)%1,.62):LT.col;kk=lc?EM(lc[0]*(.7+q*.3),lc[1]*(.7+q*.3),lc[2]*(.7+q*.3)):q<.12?EM(150,205,255):q<.8?EM(255,204,118):EM(255,232,186)}
               else{cd=nt?46:q<.12?47:58;kk=q>.82&&!nt?gB:gA}}
           }
           if(SET.words&&cd!==61&&cd!==124){const nm=B.name.toUpperCase().replace(/[^A-Z]/g,'')||'TOWER';const chr=nm[(c+ry*3)%nm.length];cd=(cd===35||!nt?chr:chr.toLowerCase()).charCodeAt(0)}
@@ -2153,6 +2236,7 @@ function hud(T){
       put(1,c0-1,' '+mk.join('')+' ',ink?'#7a1050':'#ff7fbf');
       put(0,c0+W+1,` ${Math.round(bd)}m `,ACC);
     }
+    if(S.way){const rel=wrapA(Math.atan2(wd(S.way.y-S.py),wd(S.way.x-S.px))-S.a),c=Math.abs(rel)<Math.PI/2?Math.round(rel/(Math.PI/2)*half)+half:rel<0?0:W-1;put(1,c0+c,'+',ink?'#1a5a3a':'#7dffb0');put(1,c0+W+1,` ${S.way.name} ${Math.round(Math.hypot(wd(S.way.x-S.px),wd(S.way.y-S.py)))}m `,ink?'#1a5a3a':'#7dffb0')}
     for(const q of MOBS){if(q.dying)continue;const dx=wd(q.x-S.px),dy=wd(q.y-S.py);if(Math.hypot(dx,dy)>140)continue;const rel=wrapA(Math.atan2(dy,dx)-S.a);
       if(Math.abs(rel)<Math.PI/2)put(1,c0+Math.round(rel/(Math.PI/2)*half)+half,'!',ink?'#b0102a':'#ff3b3b')}
     if(!S.layer&&!S.inside){const wh=whereAmI();if(wh)put(2,Math.max(0,(cols-wh.length-2)>>1),' '+wh+' ',ink?'#1a5a3a':'#7dffb0')}
@@ -2172,6 +2256,8 @@ function hud(T){
     if(S.safe&&night)seg(' SAFE IN CIRCLE ',ACC);
     else if(near<45&&!S.inside&&!S.ride){if(blink)put(rows-2,hx,' !! SHADES NEAR ','#fff',ink?'#b0102a':'#c4142a');hx+=17}
     if(S.layer)seg(' HOLLOW EARTH ',ink?'#7a2a5a':'#ff9a6a');
+    if(BRAIN.on)seg(` MIND ${BRAIN.model.slice(0,18)||'ON'} `,ink?'#5a1a8a':'#cf8cff');
+    if(S.race)seg(` RACE ${Math.max(0,(now-S.race.t0)/1000).toFixed(1)}s `,'#fff',ink?'#b0102a':'#c4142a');
     if(NET.room)seg(` ONLINE ${NET.n} `,ink?'#1a5a3a':'#7dffb0');
     if(S.inside){const I=S.inside;seg(` ${BLD[I.b].name.toUpperCase()} - ${I.fl?'SKY DECK':'LOBBY'} `,ACC)}
     else if(S.ride){
@@ -2215,11 +2301,13 @@ function hud(T){
       if((T/250|0)&1){ctx.fillStyle='#fff';ctx.fillText(d,mx(S.px),my(S.py))}
     }
   }
+  if(W.news){const nw=` DUVAL DAILY: ${W.news.text} `.slice(0,cols-2);put(S.live?rows-6:4,Math.max(0,(cols-nw.length)>>1),nw,'#05070f',ink?'#d8c890':'#ffd36b')}
+  drawSpeech(now);
   if(S.live)liveHud(put,cols,rows,T,ink);
   const m=msgs[0];
   if(now-S.flash<400){ctx.fillStyle=`rgba(220,20,30,${.35*(1-(now-S.flash)/400)})`;ctx.fillRect(0,0,innerWidth,innerHeight)}
   if(now-S.pflash<600){ctx.fillStyle=`rgba(190,90,255,${.55*(1-(now-S.pflash)/600)})`;ctx.fillRect(0,0,innerWidth,innerHeight)}
-  if(m&&now<m.until){const t=` ${m.t} `;put(Math.floor(rows*.2),Math.max(0,(cols-t.length)>>1),t,ACC)}
+  if(m&&now<m.until){const w=Math.max(12,cols-4),ls=[''];for(const x of m.t.split(' ')){const i=ls.length-1;if(ls[i]&&ls[i].length+x.length+1>w)ls.push(x);else ls[i]+=(ls[i]?' ':'')+x}ls.forEach((l,i)=>put(Math.floor(rows*.2)+i,Math.max(0,(cols-l.length-2)>>1),` ${l} `,ACC))}
 }
 
 // ================= where you are, the live overlay and the chase camera =================
@@ -2259,11 +2347,14 @@ function withChase(f){
 // ================= input =================
 const keys={};
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||(S.talk&&e.target.tagName==='BUTTON'&&/Enter|Space/.test(e.code)))return;
   keys[e.code]=1;
   if(/^Digit[1-5]$/.test(e.code)){setDetail(DET[+e.code[5]]);return}
   if(e.code==='KeyL'&&!e.repeat){S.live?endLive():startLive(true);return}
   if(S.live&&$('start').hidden){if(e.code==='KeyN'||e.code==='ArrowRight'){nextCam(1);return}if(e.code==='KeyB'||e.code==='ArrowLeft'){nextCam(-1);return}if(e.code==='KeyP'){S.live.hold=!S.live.hold;return}if(e.code==='KeyH'){S.live.bare=!S.live.bare;return}}
+  if(e.code==='KeyE'&&!e.repeat&&talkKey()){e.preventDefault();keys.KeyE=0;return}
+  if(e.code==='KeyO'&&!e.repeat&&S.playing){toggleWho();return}
+  if(S.aboard&&/^Key[FG]$/.test(e.code))return;
   if(e.code==='KeyT'&&S.ride){S.chase=!S.chase;return}
   if(e.code==='KeyF'&&S.playing&&!S.ride&&!S.inside){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}
   if(e.code==='KeyG'&&!e.repeat)toggleRide();
@@ -2305,13 +2396,13 @@ document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()
   else if(act==='fly'){if(!S.ride&&!S.inside){S.fly=!S.fly;S.vz=0;msg(S.fly?'Flying':'Walking',1200)}}else S.map=!S.map;
 }));
 function startPlay(){
-  $('start').hidden=true;$('cambar').hidden=true;document.body.classList.add('playing');S.playing=true;S.live=null;S.fly=false;S.inside=null;S.ride=null;S.top=false;S.pitch=0;
+  $('start').hidden=true;$('cambar').hidden=true;document.body.classList.add('playing');S.playing=true;S.live=null;S.fly=false;S.inside=null;S.ride=null;S.top=false;S.pitch=0;S.aboard=null;
   // start on the Southbank Riverwalk beside the Main Street Bridge, looking across the river at the skyline
   const b=S.back;S.back=null;
   if(b){S.px=b.px;S.py=b.py;S.a=b.a;S.fly=b.fly;S.pitch=b.pitch;S.layer=0}else{S.px=CX+24;S.py=CY+163;S.a=-Math.PI/2-.12;S.pitch=rows*.1}
   streamTiles(300);
   S.pz=b?b.pz:Math.max(ground(S.px,S.py),WL)+FOOT;camZ=S.pz;if(!b){S.sx=S.px;S.sy=S.py;S.hearts=S.maxH}
-  reseed();if(!b)msg('Welcome to Jacksonville. Cross the bridge, drive (G), enter towers, or press L for the live view.',6000);
+  reseed();if(!b)msg(matchMedia('(pointer:coarse)').matches?'Welcome to Jacksonville. Walk up and talk!':'Welcome to Jacksonville. Press E to talk to anyone, O to see who is about, G to drive, L for the live view.',6000);
 }
 // ================= live view: cameras around the city that switch by themselves =================
 const cam=(n,ty,o)=>Object.assign({n,ty,x:0,y:0,z:5,a:0,p:0,pan:.25,dur:14000},o),HP=Math.PI/2;
@@ -2338,6 +2429,7 @@ const CAMS=[
 function startLive(fromUser){
   document.body.classList.remove('playing');
   if(S.inside||S.layer){if(fromUser)msg('The live view needs you outside, on the surface.',2500);return}
+  if(S.talk)closeTalk(true);S.aboard=null;S.race=null;
   if(S.playing){S.back={px:S.px,py:S.py,pz:S.pz,a:S.a,fly:S.fly&&!S.ride,pitch:S.pitch};if(S.ride)toggleRide();S.playing=false}
   if(document.pointerLockElement)document.exitPointerLock();
   if(fromUser){$('start').hidden=true;$('cambar').hidden=false}
@@ -2368,13 +2460,13 @@ $('camplay').addEventListener('click',()=>{const L=S.live;if(!L)return;S.back=nu
 function setDetail(fs){SET.fs=fs;res.value=String(fs);const k=S.pitch/Math.max(1,rows);resize();S.pitch=k*rows;const i=DET.indexOf(fs);msg(i>0?`Ultra fine X${i}: ${cols} x ${rows} = ${(cols*rows).toLocaleString('en-US')} characters`:`${cols} x ${rows} characters`,2200)}
 
 // lab controls
-const look=$('look'),tint=$('tint'),res=$('res'),sh=$('shadows'),ed=$('edges'),ob=$('objects'),mb=$('mobs'),wds=$('words'),tod=$('tod'),spd=$('spd'),fpsEl=$('fps'),wx=$('wx'),rt=$('rt');
-function syncUI(){look.value=SET.look;tint.value=SET.tint;res.value=SET.fs;sh.checked=SET.shadows;ed.checked=SET.edges;ob.checked=SET.objects;mb.checked=SET.mobs;wds.checked=SET.words;wx.value=SET.wx;rt.checked=SET.real}
+const look=$('look'),tint=$('tint'),res=$('res'),sh=$('shadows'),ed=$('edges'),ob=$('objects'),mb=$('mobs'),wds=$('words'),tod=$('tod'),spd=$('spd'),fpsEl=$('fps'),wx=$('wx'),rt=$('rt'),snd=$('snd');
+function syncUI(){look.value=SET.look;tint.value=SET.tint;res.value=SET.fs;sh.checked=SET.shadows;ed.checked=SET.edges;ob.checked=SET.objects;mb.checked=SET.mobs;wds.checked=SET.words;wx.value=SET.wx;rt.checked=SET.real;snd.checked=SET.sound}
 wds.addEventListener('change',()=>{SET.words=wds.checked});
 look.addEventListener('change',()=>{SET.look=+look.value;BGS=new Array(32768)});
 tint.addEventListener('change',()=>{SET.tint=+tint.value;BGS=new Array(32768)});
 res.addEventListener('change',()=>setDetail(+res.value));
-wx.addEventListener('change',()=>{SET.wx=+wx.value});rt.addEventListener('change',()=>{SET.real=rt.checked});
+wx.addEventListener('change',()=>{SET.wx=+wx.value});rt.addEventListener('change',()=>{SET.real=rt.checked});snd.addEventListener('change',()=>{SET.sound=snd.checked});
 sh.addEventListener('change',()=>{SET.shadows=sh.checked});
 ed.addEventListener('change',()=>{SET.edges=ed.checked});
 ob.addEventListener('change',()=>{SET.objects=ob.checked});
@@ -2406,11 +2498,13 @@ function relayRoom(url){
     ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d!=='object')return;
       if(d.t==='hi'){me=String(d.me);peers.clear();const j=[];for(const q of Array.isArray(d.peers)?d.peers:[]){const p=mk(q.id,q.p);peers.set(p.peer,p);j.push(p)}retry=1000;fire(j,[]);send()}
       else if(d.t==='p'){const isNew=!peers.has(String(d.id));const p=mk(d.id,d.p);peers.set(p.peer,p);fire(isNew?[p]:[],[])}
+      else if(d.t==='brain'||d.t==='act'||d.t==='rep')BRAIN.msg(d);
       else if(d.t==='bye'){const p=peers.get(String(d.id));if(p){peers.delete(p.peer);fire([],[p])}}};
-    ws.onclose=()=>{const l=[...peers.values()];peers.clear();if(l.length)fire([],l);setTimeout(open,retry);retry=Math.min(30000,retry*2)};
+    ws.onclose=()=>{const l=[...peers.values()];peers.clear();if(l.length)fire([],l);if(BRAIN.via==='relay')BRAIN.status(false);setTimeout(open,retry);retry=Math.min(30000,retry*2)};
   }
   open();
-  return {presence(patch){for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}send();return Promise.resolve()},
+  return {raw(o){const s=JSON.stringify(o);if(!ws||ws.readyState!==1||s.length>1800)return false;ws.send(s);return true},
+    presence(patch){for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}send();return Promise.resolve()},
     onPeers(f){fns.push(f);setTimeout(()=>f({peers:snap(),joined:[],left:[],updated:[]}),0);return()=>{}}};
 }
 async function netStart(){
@@ -2490,6 +2584,361 @@ function netStep(dt,now){
 }
 function netShot(x,y,z,vx,vy,vz){const r=v=>Math.round(v*10)/10;NET.shot=[Date.now()%1e7,r(x),r(y),r(z),r(vx),r(vy),r(vz)]}
 
+// ================= world powers: the one door through which any brain changes the world =================
+// doAct() runs a cleaned action from shared/actions.json. The built-in director, a resident's special activity and a
+// language model all use it, so anything one of them can do, the others can too. Timed changes undo themselves.
+const NPC_IDS=CAST.map(c=>c.id),PLACE_IDS=Object.keys(PLACES);
+const W={wx:null,fog:0,fogA:0,fogEnd:0,tr:'normal',trEnd:0,lm:'normal',lmEnd:0,sign:'DUUUVAL',sauc:null,saucEnd:0,rk:30,timeTo:null,crowd:null,news:null,q:[],log:[],scare:null};
+const LT={on:true,col:null,rb:false};   // the city's lights, read by the renderer
+const LCOL={teal:[0,230,215],gold:[255,196,60],pink:[255,90,180],red:[255,60,50],blue:[70,130,255],green:[70,255,120],white:[255,255,245]};
+const CARCAP={calm:70,normal:170,rush:230,stopped:170},CARSPD={calm:.8,normal:1,rush:1.12,stopped:0};
+const remember=t=>{W.log.push({t:Date.now(),text:t});if(W.log.length>12)W.log.shift()};
+function doAct(raw,who='director'){
+  const a=cleanAction(raw,ACTIONS,NPC_IDS,PLACE_IDS,who);if(!a)return false;
+  const now=performance.now(),end=now+(a.minutes||0)*60000,P=a.place&&PLACES[a.place],r=a.npc&&resident(a.npc);
+  switch(a.do){
+    case 'weather':W.wx=a.kind==='auto'?null:{kind:a.kind,end};if(a.kind!=='auto')remember(a.kind==='clear'?'the sky cleared':a.kind==='rain'?'it started to rain':'a storm rolled in');break;
+    case 'fog':W.fog=a.amount;W.fogEnd=end;if(a.amount>.2)remember('fog rolled in off the river');break;
+    case 'time':W.timeTo=a.hour/24%1;break;
+    case 'fireworks':for(let i=0;i<a.count;i++)W.q.push({at:now+i*750+Math.random()*400,k:'fw',x:P.x+(Math.random()-.5)*50,y:P.y+(Math.random()-.5)*30});remember('there were fireworks over '+P.name);break;
+    case 'meteors':for(let i=0;i<a.count;i++)W.q.push({at:now+i*420+Math.random()*900,k:'met'});remember('shooting stars crossed the sky');break;
+    case 'dolphins':for(let i=0;i<a.count;i++)W.q.push({at:now+i*600+Math.random()*700,k:'dol'});remember('dolphins came up the river');break;
+    case 'traffic':W.tr=a.mode;W.trEnd=end;if(a.mode!=='normal')remember({calm:'the roads went quiet',rush:'the traffic turned terrible',stopped:'every car in the city stopped'}[a.mode]);break;
+    case 'lights':W.lm=a.mode;W.lmEnd=end;LT.on=a.mode!=='blackout';LT.rb=a.mode==='rainbow';LT.col=LCOL[a.mode]||null;if(a.mode!=='normal')remember(a.mode==='blackout'?'the lights went out all over town':'the whole skyline turned '+a.mode);break;
+    case 'crowd':startCrowd(a.place,a.mood,end);remember('a crowd gathered at '+P.name);break;
+    case 'sign':W.sign=a.text;remember('the stadium board said '+a.text);break;
+    case 'saucers':W.sauc=a.on;W.saucEnd=end;if(a.on)remember('saucers were seen over downtown');break;
+    case 'rocket':W.rk=((64.9-now/1000)%95+95)%95;remember('a rocket went up from Cecil Spaceport');break;
+    case 'music':tune(a.mood);break;
+    case 'headline':W.news={text:a.text,end:now+11000};break;
+    case 'say':speak(r,a.text);break;
+    case 'go':sendTo(r,a.place,end);break;
+    case 'meet':if(a.npc===a.with)return false;meetUp(r,resident(a.with),now);break;
+    case 'gesture':r.act=a.act;r.actEnd=now+5000;break;
+    case 'mood':r.mood=a.mood;break;
+    case 'follow':r.follow=a.on;if(!a.on)r.over=0;break;
+    case 'offer':r.offer=true;break;
+  }
+  return true;
+}
+// several actions in order, with room between spoken lines so they can be read
+function runActs(list,who){let d=0;for(const a of (Array.isArray(list)?list:[]).slice(0,10)){setTimeout(()=>doAct(a,who),d);d+=a&&a.do==='say'?2600:350}}
+function burst(x,y,z,q){if(FX.length>620)return;for(let j=0;j<64;j++){const a=Math.random()*6.283,b=Math.acos(2*Math.random()-1),sp=17+Math.random()*8;FX.push({t:SPARK,x:CX+x,y:CY+y,z,vx:Math.cos(a)*Math.sin(b)*sp,vy:Math.sin(a)*Math.sin(b)*sp,vz:Math.cos(b)*sp,g:6,h:2,life:1.5+Math.random(),col:q,k:j,far:true})}}
+function powersStep(dt,now,E){
+  if(W.wx&&now>W.wx.end)W.wx=null;
+  if(now>W.fogEnd)W.fog=0;W.fogA+=(W.fog-W.fogA)*Math.min(1,dt*.5);
+  if(W.tr!=='normal'&&now>W.trEnd)W.tr='normal';
+  if(W.lm!=='normal'&&now>W.lmEnd){W.lm='normal';LT.on=true;LT.rb=false;LT.col=null}
+  if(W.sauc!==null&&now>W.saucEnd)W.sauc=null;
+  if(W.news&&now>W.news.end)W.news=null;
+  if(W.crowd&&now>W.crowd.end)endCrowd();
+  if(W.timeTo!==null&&!SET.real){const d=((W.timeTo-S.t)%1+1)%1;if(d<.004||d>.996)W.timeTo=null;else S.t=(S.t+Math.min(d,Math.max(.012,d*.9)*dt))%1}
+  for(let i=W.q.length-1;i>=0;i--){const q=W.q[i];if(q.at>now)continue;W.q.splice(i,1);if(S.layer)continue;
+    if(q.k==='fw')burst(q.x,q.y,CITYZ+62+Math.random()*46,hue(Math.random(),.62));
+    else if(q.k==='met'&&E.day<.5){const a=S.a+(Math.random()-.5)*1.5,d=170+Math.random()*130,z=camZ+95+Math.random()*90,s=Math.random()<.5?1:-1;
+      for(let j=0;j<9;j++)FX.push({t:SPARK,x:S.px+Math.cos(a)*d+Math.sin(a)*s*j*2.4,y:S.py+Math.sin(a)*d-Math.cos(a)*s*j*2.4,z:z+j*1.1,vx:-Math.sin(a)*s*95,vy:Math.cos(a)*s*95,vz:-42,g:0,h:2.4-j*.2,life:.9+Math.random()*.1,col:[255,250-j*8,225-j*14],k:j,far:true})}
+    else if(q.k==='dol'){const c=Math.hypot(wd(S.px-CX),wd(S.py-CY))<400?wd(S.px-CX):0,r=riverAt(Rm+c+60+(Math.random()-.5)*150,(Math.random()-.5)*64);
+      for(let j=0;j<4;j++)FX.push({t:SPARK,x:CX+r[0]+j*1.1,y:CY+r[1],z:WL-.6-j*.5,vx:6,vy:0,vz:8.5,g:14,h:1.5,life:1.3,col:[150,166,184],k:j,far:true})}}
+}
+// ---- crowds: some of the people on the streets gather, react, and drift off again ----
+const clear2=(x,y)=>riverD(x,y)>1.8&&matC(x,y)!==BLDG&&matC(x,y)!==WATER;
+function startCrowd(place,mood,end){
+  endCrowd();const P=PLACES[place],far=Math.hypot(wd(S.px-CX)-P.x,wd(S.py-CY)-P.y)>110;W.crowd={place,mood,end};
+  for(let n=60;n<128;n++){const p=PEDS[n];let gx=P.x,gy=P.y,ok=false;
+    for(let k=0;k<12&&!ok;k++){const an=Math.random()*6.283,r=3+Math.random()*(P.area+7);gx=P.x+Math.cos(an)*r;gy=P.y+Math.sin(an)*r;ok=riverD(gx,gy)>1.8&&(far||clear2(gx,gy))}
+    if(!ok)continue;p.goal={x:gx,y:gy,mood};let sx=gx,sy=gy;
+    if(!far)for(let k=0;k<14;k++){const an=Math.random()*6.283,r=26+Math.random()*22,x=gx+Math.cos(an)*r,y=gy+Math.sin(an)*r;let c=true;for(let q=0;q<=1&&c;q+=.12)c=clear2(gx+(x-gx)*q,gy+(y-gy)*q);if(c){sx=x;sy=y;break}}
+    p.lx=sx;p.ly=sy;p.on=true}
+}
+function endCrowd(){W.crowd=null;for(const p of PEDS)if(p.goal){p.goal=null;p.act='';p.bx=Math.floor(p.lx/GP);p.by=Math.floor(p.ly/GP);if(!dryB(p.bx,p.by)){p.on=false;p.x=CX;p.y=CY-3000}else p.q=0}}
+// ---- a small synthesiser for the busker. Nothing sounds until you have clicked or pressed a key, and only when asked ----
+let AC2=null;
+const TUNES={happy:[2.4,[0,4,7,12,7,4,5,9,12,9,7,4,2,5,7,0]],slow:[1.3,[0,7,3,10,7,3,5,8,12,7,3,0]],spooky:[1.7,[0,1,6,1,0,-1,5,6,11,6,1,0]],funk:[3.4,[0,0,10,0,3,5,0,7,0,0,10,12,10,7,5,3]]};
+function tune(mood){
+  if(!SET.sound)return;try{AC2=AC2||new (window.AudioContext||window.webkitAudioContext)();if(AC2.state==='suspended')AC2.resume()}catch(e){return}
+  const [bps,ns]=TUNES[mood]||TUNES.happy,t0=AC2.currentTime+.05;
+  for(let rep=0;rep<2;rep++)ns.forEach((n,i)=>{const t=t0+(i+rep*ns.length)/bps,o=AC2.createOscillator(),g=AC2.createGain();o.type='triangle';o.frequency.value=196*Math.pow(2,n/12);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.5/bps);o.connect(g).connect(AC2.destination);o.start(t);o.stop(t+1.6/bps)});
+}
+// ================= residents: sixteen people with names, routines, moods, friends and something to do with you =================
+// Who they are lives in shared/cast.json, where they go in shared/places.json. Here they walk, react and talk.
+const RES=CAST.map((c,n)=>({t:PED,res:true,id:c.id,def:c,name:c.name,k:n*7+3,c:c.look.shirt,pn:c.look.pants,sk:c.look.skin,h:c.look.h,hat:c.look.hat,hatc:c.look.hatc,prop:c.look.prop,skirt:c.look.skirt,
+  sp:3,x:CX,y:CY-3000,z:CITYZ,lx:0,ly:0,mood:c.mood,place:null,doing:'',path:[],over:0,act:'',actEnd:0,say:null,follow:false,offer:false,mv:0,wt:0,on:false}));
+const resident=id=>RES.find(r=>r.id===id);
+const spot=(r,place)=>{const P=PLACES[place],n=r.k;for(let i=0;i<9;i++){const a=hash(n,i*3+1)*6.283,d=1+hash(n,i*3+2)*P.area,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(place!=='bridge'&&(r.dv<180?clear2(x,y):riverD(x,y)>1.8))return [x,y]}return [P.x,P.y+(n%9)-4]};
+function speak(r,text,ms){r.say={text,end:performance.now()+(ms||Math.min(9000,2200+text.length*55))}}
+// ---- finding the way: over pavements and crossings from corner to corner, and across the bridges ----
+const BWALK=[{a:[0,-1,2],b:[0,3,1],p:[[56.6,9,1],[56.6,183,1]]},{a:[-4,-1,2],b:[-4,4,1],p:[[-199.4,9,1],[-199.4,247,1]]}];
+const XST=[[[-1,0,1],[0,-1,3]],[[1,0,0],[0,-1,2]],[[1,0,3],[0,1,1]],[[-1,0,2],[0,1,0]]],nk=(x,y,q)=>((x+64)*128+(y+64))*4+q;
+function nearCorner(x,y){let b=null,bd=1e9;const X=Math.floor(x/GP),Y=Math.floor(y/GP);for(let j=-2;j<=2;j++)for(let i=-1;i<=1;i++){if(!dryB(X+i,Y+j))continue;for(let q=0;q<4;q++){const c=corner(X+i,Y+j,q),d=Math.hypot(c[0]-x,c[1]-y);if(d<bd){bd=d;b=[X+i,Y+j,q]}}}return b}
+function route(x0,y0,onB,x1,y1,toB){
+  if(!onB&&!toB&&Math.hypot(x1-x0,y1-y0)<26)return [[x1,y1,0]];
+  const pre=[],post=[[x1,y1,toB?1:0]];let a,b;
+  if(onB){const n=y0<96;pre.push(BWALK[0].p[n?0:1]);a=n?BWALK[0].a:BWALK[0].b}else a=nearCorner(x0,y0);
+  if(toB){const n=(a?corner(...a)[1]:y0)<96;post.unshift(BWALK[0].p[n?0:1]);b=n?BWALK[0].a:BWALK[0].b}else b=nearCorner(x1,y1);
+  if(!a||!b)return [[x1,y1,0]];
+  const from=new Map([[nk(...a),null]]),qu=[a],goal=nk(...b);
+  for(let h=0;h<qu.length&&h<5000;h++){const c=qu[h],ck=nk(...c);if(ck===goal)break;const nb=[[c[0],c[1],(c[2]+1)&3],[c[0],c[1],(c[2]+3)&3]];
+    for(const o of XST[c[2]])if(dryB(c[0]+o[0],c[1]+o[1]))nb.push([c[0]+o[0],c[1]+o[1],o[2]]);
+    for(const w of BWALK){if(nk(...w.a)===ck)nb.push([...w.b,w.p]);if(nk(...w.b)===ck)nb.push([...w.a,[...w.p].reverse()])}
+    for(const n of nb){const k=nk(n[0],n[1],n[2]);if(from.has(k)||Math.abs(n[0])>9||Math.abs(n[1])>9)continue;from.set(k,{c,via:n[3]});qu.push([n[0],n[1],n[2]])}}
+  if(!from.has(goal))return [[x1,y1,toB?1:0]];
+  const mid=[];let c=b;while(c){mid.unshift([...corner(c[0],c[1],c[2]),0]);const f=from.get(nk(...c));if(!f)break;if(f.via)mid.unshift(...f.via);c=f.c}
+  return [...pre,...mid,...post];
+}
+function sendTo(r,place,until){const s=spot(r,place);r.path=route(r.lx,r.ly,r.onB,s[0],s[1],place==='bridge');r.place=place;r.over=until||0;r.follow=false;r.doing='on the way to '+PLACES[place].name}
+function meetUp(a,b,now){a.path=route(a.lx,a.ly,a.onB,b.lx+1.8,b.ly+.6,b.onB);a.over=now+90000;a.doing='going to see '+b.name;a.meet=b;b.wait=now+60000}
+const slotOf=r=>{const h=S.t*24,d=r.def.day;let s=d[d.length-1];for(const x of d)if(h>=x[0])s=x;return s};
+function residentsStep(dt,now,E){
+  if(S.layer)return;const vx=wd(S.px-CX),vy=wd(S.py-CY),talk=S.talk;
+  for(const r of RES){
+    const s=slotOf(r);
+    if(!r.on){r.on=true;const p=spot(r,s[1]);r.lx=p[0];r.ly=p[1];r.place=s[1];r.doing=s[2];r.onB=s[1]==='bridge';r.slot=s}
+    if(r.slot!==s&&now>r.over&&!r.follow&&r!==talk){r.slot=s;sendTo(r,s[1],0);r.doing=s[2]}
+    else if(r.over&&now>r.over&&!r.follow&&r!==talk){r.over=0;r.meet=null;sendTo(r,s[1],0);r.doing=s[2]}
+    const dv=Math.hypot(r.lx-vx,r.ly-vy);r.dv=dv;r.mv=0;
+    if(r.act&&now>r.actEnd)r.act='';
+    if(r.follow&&r!==talk){   // walking with you, over bridges too; catches up if you drive or fly off
+      if(S.playing&&!S.inside){if(dv>70&&!S.fly&&!S.ride){r.lx=vx-Math.cos(S.a)*6;r.ly=vy-Math.sin(S.a)*6}
+        if(dv>4.5){const q=Math.min(dv,(dv>16?22:9)*dt);r.lx+=(vx-r.lx)/dv*q;r.ly+=(vy-r.ly)/dv*q;r.mv=1}r.onB=deckNow()>-1e8;r.doing='walking with you'}}
+    else if(r.path.length&&r!==talk&&!(r.wait>now)){
+      let step=(dv>200?46:5.2)*dt;
+      while(step>0&&r.path.length){const p=r.path[0],dx=p[0]-r.lx,dy=p[1]-r.ly,d=Math.hypot(dx,dy);if(p[2]||r.path.length===1)r.onB=!!p[2];if(d<=step){r.lx=p[0];r.ly=p[1];step-=d;r.path.shift();if(r.path.length)r.onB=!!(p[2]&&r.path[0][2])||!!r.path[0][2]&&!!p[2]}else{r.lx+=dx/d*step;r.ly+=dy/d*step;step=0}}
+      r.mv=1;
+      if(!r.path.length){if(r.meet){const m=r.meet;r.meet=null;r.over=now+30000;chatPair(r,m,now)}else{r.doing=r.over?'visiting '+PLACES[r.place].name:s[2];r.onB=r.place==='bridge'}}
+    }else if(r!==talk&&/running|walking|patrol|stretch/.test(r.doing)&&r.place!=='bridge'){   // people on the move keep moving about their patch
+      if(!r.wp||now>r.wt){const P=PLACES[r.place],a=Math.random()*6.283,d=Math.random()*(P.area+2);r.wp=[P.x+Math.cos(a)*d,P.y+Math.sin(a)*d];if(riverD(...r.wp)<2)r.wp=[r.lx,r.ly];r.wt=now+2600+Math.random()*3000}
+      const dx=r.wp[0]-r.lx,dy=r.wp[1]-r.ly,d=Math.hypot(dx,dy);if(d>.4){const q=Math.min(d,(/running/.test(r.doing)?7:2.4)*dt);r.lx+=dx/d*q;r.ly+=dy/d*q;r.mv=1}
+    }
+    r.sp=r.mv?(/running/.test(r.doing)||r.path.length?4.6:3):3;r.umb=WET>.3&&r.hat!=='hard'&&r.id!=='wanda';
+    r.x=(CX+r.lx+N)%N;r.y=(CY+r.ly+N)%N;const dk=r.onB?deckAt(r.x,r.y):-1e9;r.z=dk>-1e8?dk:CITYZ;
+    // small reactions: a wave as you walk up, a dance when there is music, a look at the fireworks
+    if(!r.act&&dv<13&&S.playing&&!r.greet){r.greet=now;r.act='wave';r.actEnd=now+1800;if(!r.say&&Math.random()<.75)speak(r,pick(MEM.npc[r.id]?.n?r.def.lines.again:r.def.lines.hi))}
+    if(dv>45&&r.greet&&now-r.greet>25000)r.greet=0;
+    if(!r.act&&!r.mv&&W.crowd&&W.crowd.mood==='dance'&&W.crowd.place===r.place){r.act='dance';r.actEnd=now+3000}
+  }
+}
+const pick=a=>a[(Math.random()*a.length)|0];
+// two residents talk to each other where you can overhear it
+const SMALL=[["Quiet today.","Don't say that. You'll wake it up."],["You eat yet?","Does coffee count?"],["Nice light on the river.","Always is, about now."],["You hear that?","I hear everything. It's a gift."],["Same time tomorrow?","If the sky holds."]];
+function chatPair(a,b,now){
+  const ev=W.log.length&&Date.now()-W.log[W.log.length-1].t<240000?W.log[W.log.length-1].text:null;let l1,l2;
+  if(ev&&Math.random()<.6){l1=`Did you see? ${ev[0].toUpperCase()+ev.slice(1)}.`;l2=pick(["I saw it. Still thinking about it.","Only in Duval.","Saw it? I nearly dropped my lunch.","And on a weekday."])}
+  else if(b.def.about[a.id]&&Math.random()<.7){l1=pick(a.def.lines.idle);l2=pick(["Hah. You never change.","You say that every single day.","I was just telling somebody about you."])}
+  else [l1,l2]=pick(SMALL);
+  speak(a,l1);a.act='laugh';a.actEnd=now+2500;setTimeout(()=>{speak(b,l2);b.act='wave';b.actEnd=performance.now()+1500},2300);
+}
+// ---- the built-in director: keeps the city lively when no model is running it ----
+let dirNext=9000;
+function director(now,E){
+  if(now<dirNext||S.layer)return;dirNext=now+(BRAIN.on?26000:15000)+Math.random()*14000;
+  const near=RES.filter(r=>r.dv<75&&r!==S.talk&&!(r.say&&r.say.end>now));
+  const pairs=[];for(const a of near)for(const b of near)if(a!==b&&Math.hypot(a.lx-b.lx,a.ly-b.ly)<11)pairs.push([a,b]);
+  if(pairs.length&&Math.random()<.6){chatPair(...pick(pairs),now);return}
+  if(near.length&&Math.random()<.7){const r=pick(near),L=r.def.lines;speak(r,pick(WET>.4&&Math.random()<.5?L.rain:E.day<.3&&Math.random()<.5?L.night:L.idle));return}
+  if(BRAIN.on)return;
+  const q=Math.random(),h=S.t*24;
+  if(q<.16){const a=pick(RES);const f=Object.keys(a.def.about);doAct({do:'meet',npc:a.id,with:pick(f)})}
+  else if(q<.28&&(h>19||h<4))doAct({do:'fireworks',count:5});
+  else if(q<.36&&h>6&&h<20)doAct({do:'dolphins',count:4});
+  else if(q<.44){const j=resident('juno');if(!j.path.length&&j.place!=='bridge'){doAct({do:'crowd',place:j.place,mood:'dance',minutes:1.5});doAct({do:'headline',text:`Busker Juno draws a crowd at ${PLACES[j.place].name}`})}}
+  else if(q<.5&&(h>16&&h<19))doAct({do:'traffic',mode:'rush',minutes:2});
+  else if(q<.55)doAct({do:'sign',text:pick(['DUUUVAL','GO JAX','HELLO','RIVER CITY','LOUDER'])});
+}
+// ---- what they carry, as small solid models ----
+function prop3(o,x,y,T){
+  const z=o.z,p=o.prop,nt=G3.nt>.35;
+  if(p==='rod'){if(o.mv)return;const r=Math.sin(T*.002+o.k)*.4,sd=o.ly>96?-1:1;line3(x+.4,y,z+1.5,x+1,y+sd*4,z+4.2+r*.2,[150,110,70],.09);line3(x+1,y+sd*4,z+4.2+r*.2,x+1.2+r,y+sd*7.5,z-4.5,[200,206,214],.03);box3(x-1.2,y+.4,z,z+.8,.4,.4,0,()=>ink(35,90,140,170))}
+  else if(p==='guitar'){box3(x-.05,y,z+1.2,z+1.68,.3,.13,.5,()=>ink(35,196,120,56));line3(x+.3,y+.15,z+1.5,x+1.25,y+.6,z+2.05,[110,70,40],.1);if(!o.mv)box3(x+1.6,y-1,z,z+.3,.9,.4,.3,()=>ink(61,60,40,50))}
+  else if(p==='scope'){if(o.mv)return;for(const a of [0,2.1,4.2])line3(x+1.6,y,z+1.6,x+1.6+Math.cos(a)*.7,y+Math.sin(a)*.7,z,[90,92,100],.08);line3(x+1,y,z+1.4,x+2.7,y-.3,z+2.6,[226,228,234],.34)}
+  else if(p==='brush'){const q=hue((T*.0002)%1,.62);line3(x+.45,y,z+1.2,x+.9,y,z+2.2,[190,150,100],.08);glowDot(x+.9,y,z+2.3,q,.3)}
+  else if(p==='book')box3(x+.35,y,z+1.5,z+1.95,.1,.3,.4,(f,s,t)=>f<2?ink(61,240,236,220):ink(35,150,40,60));
+  else if(p==='pad')box3(x+.38,y,z+1.4,z+1.85,.06,.24,.3,()=>o.id==='vega'?ink(35,120,230,255,nt?0:1):ink(61,230,220,180));
+  else if(p==='dog'){   // Biscuit
+    const t=T*.001,bx=x+1.9+Math.sin(t*.9)*.5,by=y+1+Math.cos(t*.7)*.5,a=Math.sin(t*.6)*.8,hop=o.act==='wagging'?Math.abs(Math.sin(T*.012))*.4:o.mv?Math.abs(Math.sin(T*.01))*.12:0,c=Math.cos(a),s=Math.sin(a),B=[214,160,96],z0=z+hop;
+    box3(bx,by,z0+.45,z0+.95,.62,.24,a,()=>ink(35,...B));box3(bx+c*.72,by+s*.72,z0+.8,z0+1.28,.27,.2,a,(f,u,v)=>f===0&&v>.5&&(u<.3||u>.7)?ink(111,30,24,20):ink(35,...B));box3(bx+c*1.02,by+s*1.02,z0+.82,z0+1,.12,.1,a,()=>ink(64,40,30,28));
+    for(const [u,w] of [[.45,.16],[.45,-.16],[-.45,.16],[-.45,-.16]])line3(bx+c*u-s*w,by+s*u+c*w,z0+.5,bx+c*u-s*w,by+s*u+c*w,z,[180,130,74],.13);
+    const w=Math.sin(T*(o.act==='wagging'?.04:.016))*.5;line3(bx-c*.6,by-s*.6,z0+.85,bx-c*1-s*w,by-s*1+c*w,z0+1.35,B,.12);line3(x+.35,y,z+1.2,bx+c*.55,by+s*.55,z0+.95,[200,50,60],.04)}
+  if(o.id==='boom'&&!o.mv)for(let i=0;i<3;i++)line3(x+2+i*.8,y+.4,z,x+2.1+i*.8,y+.3,z+1.3,[[210,60,50],[240,200,60],[70,120,220]][i],.34);
+}
+// ================= talking: the conversation panel, what residents remember, and the thing each one does with you =================
+// Memory stays in this browser. Everything typed or spoken is set as text, never as markup.
+let MEM={me:'',npc:{},best:{}};
+try{const m=JSON.parse(localStorage.getItem('asciiworld.mem.v1')||'null');if(m&&typeof m==='object')MEM={me:cleanText(m.me,18),npc:m.npc&&typeof m.npc==='object'?m.npc:{},best:m.best&&typeof m.best==='object'?m.best:{}}}catch(e){}
+const saveMem=()=>{try{localStorage.setItem('asciiworld.mem.v1',JSON.stringify(MEM))}catch(e){}};
+const memOf=r=>{const m=MEM.npc[r.id];return m&&Array.isArray(m.notes)?m:(MEM.npc[r.id]={n:0,last:0,notes:[]})};
+const note=(r,t)=>{const m=memOf(r);t=cleanText(t,90);if(!m.notes.includes(t))m.notes.push(t);if(m.notes.length>8)m.notes.shift();saveMem()};
+const ago=t=>{const m=(Date.now()-t)/60000;return m<3?'a moment ago':m<90?`${Math.round(m)} minutes ago`:m<2000?`${Math.round(m/60)} hours ago`:`${Math.round(m/1440)} days ago`};
+const nearRes=()=>{let b=null,bd=8.5;if(!S.playing||S.inside||S.layer||S.ride||S.aboard)return null;for(const r of RES)if(r.dv<bd&&Math.abs(r.z-(S.pz-FOOT))<5){bd=r.dv;b=r}return b};
+function line(who,text,cls){const p=document.createElement('p');p.className=cls||'';const b=document.createElement('b');b.textContent=who+' ';p.append(b,document.createTextNode(text));const l=$('chatlog');l.append(p);while(l.childElementCount>40)l.firstChild.remove();l.scrollTop=l.scrollHeight;return p}
+let HIST=[];
+function openTalk(r){
+  if(S.talk)closeTalk();S.talk=r;HIST=[];r.greet=performance.now();if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=0;
+  const m=memOf(r),first=!m.n,gap=m.last?ago(m.last):'';m.n++;m.last=Date.now();saveMem();
+  $('chatlog').replaceChildren();$('chatname').textContent=r.name;$('chatrole').textContent=r.def.role;$('chat').hidden=false;mindLabel();
+  let hi=pick(first?r.def.lines.hi:r.def.lines.again);
+  if(!first&&m.notes.length&&Math.random()<.55)hi+=` Last time, ${gap}, ${m.notes[m.notes.length-1]}.`;
+  if(MEM.me&&Math.random()<.5)hi=`${MEM.me}! `+hi;
+  sayBack(r,hi);choices(r);if(matchMedia('(pointer:fine)').matches)$('chattext').focus({preventScroll:true});
+}
+function closeTalk(quiet){const r=S.talk;if(!r)return;S.talk=null;$('chat').hidden=true;GAME.pull=null;if(!quiet)speak(r,pick(r.def.lines.bye));$('chattext').blur()}
+const mindLabel=()=>{$('chatmind').textContent=BRAIN.on?`Thinking with ${BRAIN.model||'a local model'}. What you type is sent to the person running it.`:'Built-in personality. What you type stays in this browser.'};
+function sayBack(r,text){speak(r,text);line(r.name,text);HIST.push({who:r.name,text});if(HIST.length>8)HIST.shift()}
+function buttons(list){const c=$('chatchoices');c.replaceChildren();for(const [t,f,main] of list){const b=document.createElement('button');b.type='button';b.textContent=t;if(main)b.className='main';b.addEventListener('click',f);c.append(b)}}
+function choices(r){
+  const f=pick(Object.keys(r.def.about)),F=resident(f);
+  buttons([[r.def.deal.label,()=>DEALS[r.def.deal.id](r),true],['Any news?',()=>ask(r,'Any news?')],[`What about ${F.name}?`,()=>ask(r,`What do you think of ${F.name}?`)],['Got a tip?',()=>ask(r,'Got any advice for me?')],
+    [r.follow?'Stop following':'Walk with me',()=>{r.follow=!r.follow;if(!r.follow)r.over=1;else note(r,'we went for a walk');sayBack(r,r.follow?pick(['Sure. Lead on.','A walk? Go on, then.','Right behind you.']):pick(['Right. I should get back.','Good walk, that.']));choices(r)}],['Bye',()=>closeTalk()]]);
+}
+async function ask(r,text){
+  text=cleanText(text,240);if(!text||S.talk!==r)return;line(MEM.me||'You',text,'me');HIST.push({who:'Visitor',text});
+  const nm=text.match(/\b(?:my name is|i am called|call me)\s+([A-Za-z][A-Za-z'-]{1,16})/i);if(nm){MEM.me=nm[1];saveMem()}
+  let ans=null;
+  if(BRAIN.on){const w=line(r.name,'...','wait');r.act='think';r.actEnd=performance.now()+20000;try{ans=await BRAIN.talk(r,text)}catch(e){}w.remove();r.act='';if(S.talk!==r)return}
+  if(ans&&ans.text){sayBack(r,cleanText(ans.text,400));runActs(ans.acts,'visitor');if(ans.note)note(r,ans.note)}
+  else sayBack(r,reflex(r,text));
+}
+// ---- the built-in personality: enough to be good company with no model at all ----
+function reflex(r,text){
+  const q=text.toLowerCase(),D=r.def,L=D.lines,E=env(S.t),has=re=>re.test(q);
+  const F=RES.find(o=>o!==r&&new RegExp('\\b'+(o.id==='boom'?'(pete|boom)':o.id==='abby'?'abernathy':o.name.split(' ').pop().toLowerCase())+'\\b').test(q));
+  if(F)return D.about[F.id]||`${F.name}? ${F.def.role[0].toUpperCase()+F.def.role.slice(1)}. ${F.path.length?'Out and about somewhere.':`Last I saw, over at ${PLACES[F.place].name}, ${F.doing}.`}`;
+  const P=PLACE_IDS.find(p=>q.includes(PLACES[p].name.toLowerCase().replace(/^the /,''))||q.includes(p));
+  if(P&&has(/where|how|way|find|get to|direct/)){const p=PLACES[P];S.way={x:CX+p.x,y:CY+p.y,name:p.name};return `${p.name[0].toUpperCase()+p.name.slice(1)}? ${bearing(p.x-r.lx,p.y-r.ly)} of here. I've marked it on your compass.`}
+  if(has(/shard|crystal|treasure/))return shardHint(r);
+  if(has(/\b(name|who are you)\b/)&&!has(/my name/))return `${r.name}. ${D.role[0].toUpperCase()+D.role.slice(1)}.`;
+  if(has(/my name|call me/))return MEM.me?`${MEM.me}. I'll remember that.`:'Good to know you.';
+  if(has(/news|happen|going on|new\?/)){const g=W.log.filter(e=>Date.now()-e.t<900000);return g.length?`Well, ${g[g.length-1].text}, ${ago(g[g.length-1].t)}. ${pick(["You didn't hear it from me.","Whole town's talking.","Make of that what you will."])}`:pick(["Slow news day. I'm "+r.doing+", that's the headline.","Nothing yet. Stick around."])}
+  if(has(/advice|tip|help|secret|know about/))return pick(L.tip);
+  if(has(/weather|rain|storm|sun/))return WET>.3?pick(L.rain):`${E.day>.5?'Clear enough':'Clear night'}, for now. ${pick(L.idle)}`;
+  if(has(/night|dark|shade/))return pick(L.night);
+  if(has(/how are|feel|doing|your day/))return `${{cheerful:'Can\'t complain.',calm:'Steady.',excited:'Never better!',grumpy:'Don\'t ask.',worried:'Bit on edge.',sad:'Been better.',curious:'Full of questions.',proud:'Rather good, in fact.'}[r.mood]} I'm ${r.doing}. ${pick(L.idle)}`;
+  if(has(/follow|come with|walk with/)){r.follow=true;choices(r);return 'All right. Lead the way.'}
+  if(has(/stay|stop following|wait here/)){r.follow=false;r.over=1;choices(r);return 'I\'ll stay put.'}
+  if(has(/thank|thanks/))return pick(['Any time.','Don\'t mention it.','That\'s what I\'m here for.']);
+  if(has(/joke|funny/))return pick(['A drawbridge walks into a bar. Takes it a while to come down.','I\'d tell you one about the river, but it runs the wrong way.','Why did the pelican get thrown out of the restaurant? Enormous bill.']);
+  if(has(/\b(hi|hey|hello|yo|morning|evening)\b/))return pick(L.hi);if(has(/\b(bye|later|goodbye)\b/)){setTimeout(()=>closeTalk(true),1500);return pick(L.bye)}
+  if(has(new RegExp(D.deal.id))||has(/can (i|you|we)|let'?s|do something|play/))return `${pick(L.idle)} ${D.deal.label}? Say the word.`;
+  return pick([...L.idle,...L.tip]);
+}
+const COMP=['east','south-east','south','south-west','west','north-west','north','north-east'],bearing=(dx,dy)=>{const d=Math.hypot(dx,dy);return `${Math.round(d/10)*10||10} metres ${COMP[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8]}`};
+function shardHint(){let b=null,bd=1e9;for(const g of GEMS){if(g.got||g.L)continue;const d=Math.hypot(wd(g.x-S.px),wd(g.y-S.py));if(d<bd){bd=d;b=g}}
+  if(!b)return GEMS.some(g=>!g.got)?'None left up here. The rest are under your feet. Find a cave.':'You have them all. Every one. I am genuinely moved.';
+  S.way={x:b.x,y:b.y,name:'shard'};return `The nearest shard is ${bearing(wd(b.x-S.px),wd(b.y-S.py))} of here. I've marked it on your compass.`}
+// ---- sixteen different things to do ----
+const GAME={pull:null};
+function hop(dx,dy,a,fly){S.cut=performance.now();S.px=(CX+dx+N)%N;S.py=(CY+dy+N)%N;if(a!==undefined)S.a=a;S.fly=false;S.vz=0;streamTiles(300);S.pz=Math.max(ground(S.px,S.py),WL)+FOOT;camZ=S.pz;reseed();for(const r of RES)if(r.follow){r.lx=dx+3;r.ly=dy+2}}
+const dusk=(h=20.7)=>{if(env(S.t).day>.25)doAct({do:'time',hour:h})};
+const DEALS={
+  fish(r){const t=2200+Math.random()*4200,id=GAME.pull={};sayBack(r,'Line\'s in. Wait for the tug. Then pull. Not before.');buttons([['Pull!',()=>{if(GAME.pull!==id)return;GAME.pull=null;sayBack(r,'Too soon. You\'d frighten a rock.');choices(r)},true]]);
+    setTimeout(()=>{if(GAME.pull!==id||S.talk!==r)return;id.hot=performance.now();r.act='cheer';r.actEnd=performance.now()+1500;speak(r,'NOW! PULL!');line(r.name,'NOW! PULL!');
+      buttons([['PULL!',()=>{if(GAME.pull!==id)return;GAME.pull=null;const ms=performance.now()-id.hot,w=Math.round((3+Math.random()*9+Math.max(0,900-ms)/60)*10)/10,k=pick(['redfish','flounder','sheepshead','black drum','mullet']),b=w>(+MEM.best.fish||0);if(b){MEM.best.fish=w;saveMem()}S.matter+=Math.round(w);note(r,`you landed a ${w} pound ${k}`);sayBack(r,`${w} pound ${k}. ${b?'That\'s your best yet.':`Your best's still ${MEM.best.fish}.`} I\'ll be telling people it was twice that.`);choices(r)},true]]);
+      setTimeout(()=>{if(GAME.pull===id){GAME.pull=null;if(S.talk===r){sayBack(r,'Gone. That was the big one. It\'s always the big one.');choices(r)}}},1500)},t)},
+  ferry(r){note(r,'we crossed the river');closeTalk(true);const n=wd(S.py-CY)<96;S.aboard={k:'ferry',t0:performance.now(),n,r,dest:n?[14,162,-1.5]:[30,22,1.4]};speak(r,'All aboard! Hold on to your hat!');msg('River taxi. Look around as you cross. Space to hop off early.',4200)},
+  song(r){buttons([['Something happy','happy'],['Slow one','slow'],['Spooky','spooky'],['Funk','funk']].map(([t,m])=>[t,()=>{sayBack(r,pick(['One, two, a one two three.','This one\'s for you.','Oh, I like you.']));note(r,`you asked for a ${m} song`);doAct({do:'music',mood:m});r.act='strum';r.actEnd=performance.now()+13000;if(!r.path.length&&PLACES[r.place]&&!r.onB)doAct({do:'crowd',place:r.place,mood:m==='slow'?'watch':'dance',minutes:1});choices(r)}]))},
+  weather(r){buttons([['Clear skies',{do:'weather',kind:'clear',minutes:6}],['Rain',{do:'weather',kind:'rain',minutes:5}],['A proper storm',{do:'weather',kind:'storm',minutes:4}],['Fog',{do:'fog',amount:.8,minutes:4}]].map(([t,a])=>[t,()=>{doAct(a);r.act='point';r.actEnd=performance.now()+3000;note(r,`you ordered ${t.toLowerCase()}`);sayBack(r,pick(['And we\'re live. Watch the sky.','I\'m not saying I control it. I\'m just never wrong.','Bringing that in from the west now.']));choices(r)}]))},
+  stars(r){dusk(21.5);doAct({do:'weather',kind:'clear',minutes:5});setTimeout(()=>doAct({do:'meteors',count:24}),4500);note(r,'we watched the shooting stars');sayBack(r,'Come, stand here. Let the sky get dark. Now look up. There, and there!');S.pitch=rows*.3;choices(r)},
+  race(r){const o=['plaza','fountain','museum','cityhall','southwalk','park','hyatt'].map(p=>[p,Math.hypot(PLACES[p].x-r.lx,PLACES[p].y-r.ly)]).filter(q=>q[1]>90).sort((a,b)=>a[1]-b[1]);const p=(o[(Math.random()*Math.min(3,o.length))|0]||['plaza'])[0],P=PLACES[p];closeTalk(true);
+    sendTo(r,p,performance.now()+180000);r.doing='racing you';S.race={p,r,x:CX+P.x,y:CY+P.y,t0:performance.now()+3000};S.way={x:S.race.x,y:S.race.y,name:P.name};speak(r,`First to ${P.name}! Three! Two! One!`);msg(`Race to ${P.name}! Follow the + on your compass. Hold Shift to run.`,5000)},
+  paint(r){buttons(['pink','teal','gold','rainbow','blackout'].map(m=>[m==='blackout'?'Lights out':m[0].toUpperCase()+m.slice(1),()=>{dusk();doAct({do:'lights',mode:m,minutes:4});note(r,m==='blackout'?'you turned the city off':`you painted the skyline ${m}`);sayBack(r,m==='blackout'?'You turned it OFF? Bold. I respect it.':pick(['YES. Look at it!','Oh, that\'s going in the portfolio.','The mayor will be furious. Beautiful.']));choices(r)}]))},
+  traffic(r){buttons([['Rush hour','rush'],['Quiet roads','calm'],['Stop everything','stopped'],['Back to normal','normal']].map(([t,m])=>[t,()=>{doAct({do:'traffic',mode:m,minutes:3});r.act='point';r.actEnd=performance.now()+3500;note(r,`you called for ${t.toLowerCase()}`);sayBack(r,{rush:'Against my better judgement.',calm:'Lovely. You can hear the signals change.',stopped:'All units, hold. Goodness. The power.',normal:'Resuming service.'}[m]);choices(r)}]))},
+  fireworks(r){dusk();note(r,'you lit the fuse');sayBack(r,'FUSE IS LIT! WALK, DON\'T RUN! ACTUALLY, RUN!');r.act='cheer';r.actEnd=performance.now()+9000;setTimeout(()=>doAct({do:'fireworks',count:11,place:'plaza'}),3800);setTimeout(()=>doAct({do:'crowd',place:r.onB?'plaza':r.place,mood:'cheer',minutes:1}),1500);choices(r)},
+  dolphins(r){note(r,'the dolphins came when you called');sayBack(r,'Low whistle. Two short, one long. Now watch the middle of the river.');doAct({do:'dolphins',count:11});r.act='point';r.actEnd=performance.now()+7000;choices(r)},
+  skyway(r){note(r,'you rode the Skyway');closeTalk(true);const t=TRAINS[0];t.s=SKST[2][0];t.dir=1;t.last=2;t.hold=performance.now()+2600;t.v=0;S.a=0;S.aboard={k:'sky',t0:performance.now(),t,r,dest:null};speak(r,'Mmm. Doors closing. Enjoy the river.');msg('The Skyway. Look around as you ride. Space to step off at any time.',4200)},
+  shard(r){note(r,'I pointed you at a shard');sayBack(r,shardHint());choices(r)},
+  dog(r){r.act='wagging';r.actEnd=performance.now()+6000;S.hearts=S.maxH;note(r,'you petted Biscuit');sayBack(r,pick(['Oh, he loves that. Behind the ears. That\'s it.','Look at that tail. You\'ve made a friend for life.'])+' '+(S.way?'':'He\'s pulling. He smells something. ')+shardHint());choices(r)},
+  taxi(r){buttons(['fountain','plaza','theatre','stadium','park','sanmarco'].map(p=>[PLACES[p].name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),()=>{note(r,`I drove you to ${PLACES[p].name}`);const P=PLACES[p];closeTalk(true);hop(P.x,P.y);msg(`${PLACES[p].name.replace(/^./,c=>c.toUpperCase())}. "And that, boss, is a shortcut."`,3500)}]))},
+  rocket(r){sayBack(r,'We are go for launch. Ten seconds, on my mark. Want to see it up close?');note(r,'you gave the go for launch');buttons([['Take me to the pad',()=>{closeTalk(true);hop(-560,-224,Math.PI);S.pitch=rows*.12;doAct({do:'rocket'})},true],['Launch, I\'ll watch from here',()=>{doAct({do:'rocket'});S.way={x:PADX,y:PADY,name:'launch pad'};sayBack(r,'Mark. Face west. It\'s on your compass.');choices(r)}]])},
+  saucers(r){dusk(22);doAct({do:'saucers',on:true,minutes:4});setTimeout(()=>doAct({do:'lights',mode:'green',minutes:.4}),4000);note(r,'we signalled them, and they answered');r.act='point';r.actEnd=performance.now()+8000;sayBack(r,'Three long, one short. Now wait. Above the tall towers. They\'re coming. I\'m not crying.');choices(r)},
+};
+// riding along: the river taxi and the Skyway carry you, and you can look about
+const FERRY={kd:'taxi',fix:1,x:CX+10,y:CY+40,a:0,z:WL,k:99};
+function stepAboard(now){
+  const A=S.aboard,t=(now-A.t0)/1000;let done=keys.Space&&t>1.2;
+  if(A.k==='ferry'){const u=clamp((t-1)/17,0,1),q=sm(u),y0=A.n?38:150,y1=A.n?150:38,x=22-Math.sin(u*Math.PI)*46,y=y0+(y1-y0)*q;FERRY.a=Math.atan2((y1-y0)*.9,-Math.cos(u*Math.PI)*46);FERRY.x=CX+x;FERRY.y=CY+y;FERRY.z=WL+.1*Math.sin(now*.002);S.px=CX+x-Math.cos(FERRY.a)*2.5;S.py=CY+y-Math.sin(FERRY.a)*2.5;S.pz=WL+1.6+FOOT;if(u>=1)done=true;A.r.lx=x+2;A.r.ly=y;A.r.z=WL+1.4;A.r.over=now+20000}
+  else{const p=skyAt(clamp(A.t.s+4.6*A.t.dir,0,SKL));S.px=(CX+p[0]+N)%N;S.py=(CY+p[1]+N)%N;S.pz=p[3]+3.1;if(t>62||A.t.s>SKST[4][0]-10)done=true}
+  camZ=S.pz;S.spd=0;
+  if(done){keys.Space=0;S.aboard=null;if(A.dest){hop(A.dest[0],A.dest[1],A.dest[2]);A.r.lx=A.dest[0]+4;A.r.ly=A.dest[1]+1;A.r.onB=false}else{const x=wd(S.px-CX),y=wd(S.py-CY);hop(riverD(x,y)<4?-170:x+3,riverD(x,y)<4?262:y+3)}}
+}
+function raceStep(now){const R=S.race;if(!R)return;const d=Math.hypot(wd(R.x-S.px),wd(R.y-S.py)),t=(now-R.t0)/1000;
+  if(!R.lost&&!R.r.path.length&&t>2){R.lost=true;speak(R.r,'HA! Beat you! Finish strong!')}
+  if(d<9){const s=Math.round(t*10)/10,b=!MEM.best.race||s<MEM.best.race;if(b){MEM.best.race=s;saveMem()}S.race=null;S.way=null;note(R.r,R.lost?'I beat you in a race':'you beat me fair and square');msg(R.lost?`Second place, ${s} seconds. Coach Ray is unbearable about it.`:`You win! ${s} seconds.${b?' A new best.':''}`,5000);if(!R.lost){speak(R.r,'WHAT A FINISH! That\'s my champion!');S.matter+=20}}
+  else if(t>170){S.race=null;S.way=null}}
+// speech over people's heads, and names when you are close
+function drawSpeech(now){
+  if(S.top||S.inside||S.layer||!(G3.kx>1))return;const c=hctx,fs=HG.fs,lh=Math.round(fs*1.25),ink2=SET.look===3;
+  const list=[...RES,...PEDS.filter(p=>p.say&&p.on)].map(r=>({r,x:wd(r.x-G3.cx),y:wd(r.y-G3.cy)})).map(o=>({...o,w:o.x*G3.ca+o.y*G3.sa,s:-o.x*G3.sa+o.y*G3.ca})).filter(o=>o.w>1.2&&o.w<62).sort((a,b)=>b.w-a.w);
+  c.textBaseline='top';
+  for(const {r,w,s} of list){
+    const say=r.say&&r.say.end>now?r.say.text:'';if(r.say&&!say)r.say=null;if(!say&&(w>26||!r.res))continue;
+    const cc=cols/2+s/w*G3.kx,top=G3.hz-(r.z+r.h*(r.umb?1.45:1.1)-G3.cz)/w*G3.fr,mid=G3.hz-(r.z+r.h*.6-G3.cz)/w*G3.fr;if(cc<-10||cc>cols+10)continue;
+    const mi=(clamp(mid|0,0,rows-1))*cols+clamp(cc|0,0,cols-1);if(ZB[mi]<w-2.5)continue;   // someone or something is in the way
+    const X=ox+cc*cw;let Y=oy+top*chh-4;const L=[];
+    if(say){let l='';for(const q of say.split(' ')){if((l+' '+q).trim().length>30){L.push(l.trim());l=q}else l+=' '+q}L.push(l.trim())}
+    const head=r.res?r.name:'';if(head){c.font=FONT(fs-1);const wd2=c.measureText(head).width;Y-=lh;c.fillStyle=ink2?'rgba(236,228,208,.9)':'rgba(3,5,12,.72)';c.fillRect(X-wd2/2-4,Y,wd2+8,lh);c.fillStyle=ink2?'#1a5a3a':'#7dffb0';c.fillText(head,X-wd2/2,Y+2)}
+    if(L.length){c.font=FONT(fs);const wm=Math.max(...L.map(q=>c.measureText(q).width)),hh=L.length*lh+8;Y=Math.max(4,Y-hh-4);const x0=clamp(X-wm/2-8,4,innerWidth-wm-20);c.fillStyle=ink2?'rgba(27,26,23,.94)':'rgba(238,242,255,.95)';c.fillRect(x0,Y,wm+16,hh);c.fillStyle=ink2?'#f4ecd8':'#05070f';L.forEach((q,i)=>c.fillText(q,x0+8,Y+5+i*lh))}
+  }
+  c.font=FONT(HG.fs);
+}
+// people without names answer too, briefly
+const BARKS=['Evening.','Hey there.','Nice staff.','Duuuval!','Hot one today.','You lost? Me too.','Mind the pelicans.','Going to the game?','Love this river.','Is that a real light staff?'];
+function talkKey(){const r=nearRes();if(r){S.talk===r?closeTalk():openTalk(r);return true}
+  if(!S.playing||S.inside||S.layer||S.ride||S.fly)return false;let b=null,bd=6;for(const p of PEDS)if(p.on){const d=Math.hypot(wd(p.x-S.px),wd(p.y-S.py));if(d<bd){bd=d;b=p}}
+  if(b){speak(b,WET>.4?pick(['No umbrella? Brave.','It\'ll pass in ten minutes.']):pick(BARKS));b.act='wave';b.actEnd=performance.now()+1600;return true}return false}
+function toggleWho(){const w=$('who');if(!w.hidden){w.hidden=true;return}if(document.pointerLockElement)document.exitPointerLock();const l=$('wholist');l.replaceChildren();
+  for(const r of [...RES].sort((a,b)=>a.dv-b.dv)){const b=document.createElement('button');b.type='button';const n=document.createElement('b'),s=document.createElement('span');n.textContent=r.name;s.textContent=`${r.def.role}. ${r.path.length?'Walking':PLACES[r.place]?PLACES[r.place].name:''}, ${Math.round(r.dv)} m`;b.append(n,s);b.addEventListener('click',()=>{S.way={r,name:r.name};w.hidden=true;msg(`${r.name} is marked with a + on your compass.`,2600)});l.append(b)}w.hidden=false}
+let nearT=null;
+function talkStep(now){
+  const r=S.talk;if(r&&(!S.playing||S.inside||S.ride||S.layer||r.dv>20))closeTalk();
+  const q=S.talk?null:nearRes();if(q!==nearT){nearT=q;const b=$('talkbtn');b.hidden=!q;if(q)b.textContent=`Talk to ${q.name} (E)`}
+  if(S.way&&S.way.r){S.way.x=S.way.r.x;S.way.y=S.way.r.y}
+  if(S.way&&!S.race&&Math.hypot(wd(S.way.x-S.px),wd(S.way.y-S.py))<(S.way.r?7:9))S.way=null;
+  raceStep(now);
+}
+$('chatform').addEventListener('submit',e=>{e.preventDefault();const t=$('chattext'),v=t.value;t.value='';if(S.talk)ask(S.talk,v)});
+$('chatx').addEventListener('click',()=>closeTalk());$('talkbtn').addEventListener('click',()=>{const r=nearRes();if(r)openTalk(r)});
+$('whox').addEventListener('click',()=>{$('who').hidden=true});
+addEventListener('keydown',e=>{if(e.code==='Escape'){if(S.talk)closeTalk();$('who').hidden=true}});
+// ================= brains: who is thinking for the city =================
+// built-in  - always there: reflex() and director(), no model needed
+// local     - the page is served by brain/server.mjs on this computer: plain requests to /brain/*
+// relay     - the public site, when the owner's brain is connected to the Cloudflare relay: messages over the game's WebSocket
+// A model only ever returns words and actions. Both are cleaned here again before use. Protocol: docs/PROTOCOL.md
+const BRAIN={on:false,via:'',model:'',wait:new Map(),n:0,next:0,busy:false,
+  ctx(r,text){const m=memOf(r);return {npc:r.id,text,name:MEM.me,met:m.n,notes:m.notes.slice(-3),mood:r.mood,doing:cleanText(r.doing,60),place:r.place,hist:HIST.slice(-5,-1).map(h=>({who:h.who==='Visitor'?'Visitor':'You',text:h.text.slice(0,140)})),obs:observe(true)}},
+  async talk(r,text){
+    const c=this.ctx(r,text);
+    if(this.via==='local'){const q=await fetch('/brain/talk',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(c),signal:AbortSignal.timeout(45000)});return q.ok?q.json():null}
+    if(!NET.room||!NET.room.raw)return null;const id=++this.n;
+    return new Promise(ok=>{this.wait.set(id,ok);setTimeout(()=>{if(this.wait.delete(id))ok(null)},45000);if(!NET.room.raw({t:'say',q:id,c})){this.wait.delete(id);ok(null)}});
+  },
+  status(on,model,via){const was=this.on;this.on=!!on;this.model=cleanText(model,40);this.via=on?via:'';if(this.on&&!was){this.next=performance.now()+4000;if(S.playing)msg('The residents are now thinking with a model.',3000)}if(S.talk)mindLabel()},
+  msg(d){   // from the relay. A page served by the brain itself already has it, so the relay's copy is ignored there
+    if(this.via==='local')return;
+    if(d.t==='brain')this.status(d.on===true,d.model,'relay');
+    else if(d.t==='act')runActs(d.acts,'director');
+    else if(d.t==='rep'){const f=this.wait.get(d.q);if(f){this.wait.delete(d.q);f({text:typeof d.text==='string'?d.text:'',acts:d.acts,note:typeof d.note==='string'?d.note:''})}}
+  },
+};
+// what a brain may know: ids and numbers only, nothing a player typed
+function observe(short){
+  const h=Math.round(S.t*240)/10,o={hour:h,wet:Math.round(WET*10)/10,at:nearPlace(),near:RES.filter(r=>r.dv<40).map(r=>r.id).slice(0,6),traffic:W.tr,lights:W.lm};
+  if(!short){o.online=NET.n;o.res=RES.map(r=>[r.id,r.place,r.mood,r.path.length?1:0]);}return o;
+}
+function nearPlace(){if(!S.playing||S.layer)return '';const x=wd(S.px-CX),y=wd(S.py-CY);let b='',bd=90;for(const p of PLACE_IDS){const d=Math.hypot(PLACES[p].x-x,PLACES[p].y-y);if(d<bd){bd=d;b=p}}return b}
+async function brainStep(now){
+  if(!BRAIN.on||now<BRAIN.next||document.hidden)return;BRAIN.next=now+30000;
+  if(BRAIN.via==='relay'){NET.room&&NET.room.raw&&NET.room.raw({t:'obs',o:observe()});return}
+  if(BRAIN.busy)return;BRAIN.busy=true;
+  try{const q=await fetch('/brain/director',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(observe()),signal:AbortSignal.timeout(90000)});if(q.ok){const d=await q.json();runActs(d.acts,'director')}else if(q.status===503)BRAIN.status(false)}
+  catch(e){}finally{BRAIN.busy=false}
+}
+async function brainStart(){
+  if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;   // only the brain server's own page looks for it
+  const look2=async()=>{try{const q=await fetch('/brain/health',{signal:AbortSignal.timeout(4000)});if(q.ok){const d=await q.json();BRAIN.status(d.ok===true,d.model,'local')}}catch(e){BRAIN.status(false)}};
+  await look2();setInterval(look2,20000);
+}
+function mindStep(dt,now,E){powersStep(dt,now,E);residentsStep(dt,now,E);talkStep(now);director(now,E);brainStep(now)}
 // ================= loop =================
 let last=performance.now(),fpsAcc=0,fpsN=0,fpsT=0;
 function step(now){
@@ -2503,7 +2952,8 @@ function step(now){
     // top-down: keys move north/south/east/west on the map and you face where you walk
     if(topV){mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0);my=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0);ml=Math.hypot(mx,my);if(ml)S.a=Math.atan2(my,mx)}
     if(ml>0){mx/=ml;my/=ml}
-    if(S.inside)stepInside(dt,mx,my,run,now);
+    if(S.aboard)stepAboard(now);
+    else if(S.inside)stepInside(dt,mx,my,run,now);
     else{
     const rv=S.ride,swim=!S.fly&&!rv&&matAt(S.px,S.py)===WATER&&deckNow()<-1e8;
     let sp=rv?(rv.fly?(run?170:80):(run?62:34)):S.fly?(run?150:60):(run?(S.upg>=3?50:38):15);if(swim)sp*=.55;
@@ -2566,6 +3016,7 @@ function step(now){
   }
   const E=env(S.t);
   updateCity(now,dt,E);
+  mindStep(dt,now,E);
   netStep(dt,now);
   if(SET.shadows)updShadow(E.lx,E.ly,E.lz,20);
   withChase(()=>render(now,E));
@@ -2584,10 +3035,11 @@ function start(d){
   resize();addEventListener('resize',resize);
   // warm the shadow map so the first frames are shaded
   const E=env(S.t);updShadow(E.lx,E.ly,E.lz,Q);
+  brainStart();
   netStart();   // join everyone else who has this page open, if the page can
   requestAnimationFrame(t=>{last=t;step(t)});
 }
-window.claude?.hot?.snapshot?.(()=>({S:{...S,live:null,back:null,ride:null,fly:S.ride?false:S.fly},SET:{...SET},got:GEMS.map(g=>g.got)}));
+window.claude?.hot?.snapshot?.(()=>({S:{...S,live:null,back:null,talk:null,way:null,race:null,aboard:null,ride:null,fly:S.ride?false:S.fly},SET:{...SET},got:GEMS.map(g=>g.got)}));
 const go=d=>document.fonts.load(FONT(12)).catch(()=>{}).then(()=>start(d));
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{});
 }

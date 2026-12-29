@@ -4,8 +4,8 @@
   "name": "ascii-world",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  // index.html at the top of the repo is the game: copy it in before every deploy
-  "build": { "command": "node -e \"const f=require('fs');f.mkdirSync('public',{recursive:true});f.copyFileSync('../index.html','public/index.html')\"" },
+  // Every deploy first runs the tests and checks that index.html was rebuilt; a failure stops the deploy. Then it copies the page in.
+  "build": { "command": "node ../tools/predeploy.mjs" },
   "assets": { "directory": "./public" },
   "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],

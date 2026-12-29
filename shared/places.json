@@ -1,0 +1,18 @@
+{
+  "fountain":   {"name": "Friendship Fountain", "x": 32, "y": 246, "area": 4},
+  "southwalk":  {"name": "the Southbank Riverwalk", "x": 14, "y": 162, "area": 4},
+  "northwalk":  {"name": "the Northbank Riverwalk", "x": 34, "y": 22, "area": 4},
+  "plaza":      {"name": "Riverfront Plaza", "x": -14, "y": 17, "area": 5},
+  "park":       {"name": "James Weldon Johnson Park", "x": -21, "y": -279, "area": 7},
+  "theatre":    {"name": "the Florida Theatre", "x": 160, "y": -119, "area": 5},
+  "cityhall":   {"name": "City Hall", "x": -32, "y": -329, "area": 6},
+  "library":    {"name": "the Main Library", "x": 32, "y": -264, "area": 6},
+  "stadium":    {"name": "the stadium", "x": 360, "y": -183, "area": 7},
+  "bay":        {"name": "Bay and Laura", "x": -9, "y": -55, "area": 3},
+  "central":    {"name": "Central Skyway station", "x": -55, "y": -84, "area": 2},
+  "museum":     {"name": "the Museum of Science and History", "x": -32, "y": 201, "area": 5},
+  "basilica":   {"name": "the Basilica", "x": 96, "y": -263, "area": 5},
+  "bridge":     {"name": "the Main Street Bridge", "x": 56.4, "y": 90, "area": 1},
+  "sanmarco":   {"name": "San Marco", "x": 9, "y": 311, "area": 3},
+  "hyatt":      {"name": "the riverfront hotels", "x": 160, "y": -9, "area": 5}
+}

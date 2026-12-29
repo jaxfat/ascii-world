@@ -1,0 +1,29 @@
+# Runs on every pull request and on main. It only checks: Cloudflare does the deploying.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/test.mjs
+      - name: HANDOFF.md was updated too
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          if echo "$changed" | grep -qE '^(src|shared|brain|cloudflare|tools)/' && ! echo "$changed" | grep -qx 'HANDOFF.md'; then
+            echo "::error::The code changed but HANDOFF.md did not. Add an entry to its Log."; exit 1
+          fi

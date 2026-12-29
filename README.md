@@ -2,7 +2,12 @@
 
 A playable 3D world drawn entirely in ASCII characters, rendered live in the browser with a `<canvas>` (WebGL for the final output, with a 2D fallback) and no libraries.
 
-- `index.html`: **version 8.0**, downtown Jacksonville, Florida, at the centre of the world
+- `index.html`: **version 9.0**, built from `src/` and `shared/`. Do not edit it by hand
+- `src/`, `shared/`: the game's source, and the residents, places and actions as plain data
+- `brain/`: connects a local language model to the residents and the city
+- `tools/`: build and tests
+- `docs/`, `AGENTS.md`: how it works, how to run it and how to hand it over
+- `v8.html`: version 8.0, downtown Jacksonville
 - `cloudflare/`: the online relay and hosting for playing outside Claude
 - `v7.html`: version 7.0, a huge metropolis at the centre of the world
 - `v6.html`: version 6.0, online multiplayer
@@ -14,7 +19,24 @@ A playable 3D world drawn entirely in ASCII characters, rendered live in the bro
 
 ## Run it
 
-Open `index.html` in any modern browser. No build step or server needed.
+Open `index.html` in any modern browser. To let a local model drive the residents, start `start-brain.cmd` (or `node brain/server.mjs`) and open http://localhost:8787. See [docs/BRAIN.md](docs/BRAIN.md).
+
+## Documents
+
+| Read | For |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Rules and map for anyone changing the code, person or model |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the pieces fit and how a frame is made |
+| [docs/PROTOCOL.md](docs/PROTOCOL.md) | Every action a model can take, and all message formats |
+| [docs/BRAIN.md](docs/BRAIN.md) | Setting up a local model, for you or for the public site |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploys, rollback, secrets, backups |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | Recipes for common changes, and known limits |
+| [HANDOFF.md](HANDOFF.md) | Where things stand, what is next, and how Copilot or a local model picks it up |
+| [docs/CODEMAP.md](docs/CODEMAP.md) | Every function and where it is (generated) |
+
+## What's new in v9: the residents
+
+Sixteen people live in the city, each with a routine, friends, opinions, a memory of you and something to do together. Press **E** to talk and **O** to see who is about. They work without a model; with one, they can answer anything, and it can direct the weather, lights, traffic, crowds and events through one checked list of actions.
 
 ## Online play outside Claude (Cloudflare)
 
@@ -27,7 +49,7 @@ cd cloudflare
 npx wrangler deploy
 ```
 
-The deploy copies the top-level `index.html` into `public/` first, so that file is the only one to edit.
+The deploy runs the tests, checks that `index.html` was rebuilt from `src/`, and copies it into `public/`.
 
 The game is then at `https://ascii-world.kifer-ai.workers.dev/`.
 

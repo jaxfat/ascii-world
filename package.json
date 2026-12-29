@@ -1,0 +1,9 @@
+{
+  "name": "ascii-world",
+  "version": "9.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A walkable ASCII Jacksonville whose residents can be driven by a local language model.",
+  "engines": { "node": ">=22" },
+  "scripts": { "build": "node tools/build.mjs", "test": "node tools/test.mjs", "brain": "node brain/server.mjs", "fake-model": "node tools/fake-model.mjs" }
+}

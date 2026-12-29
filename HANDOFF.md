@@ -1,0 +1,106 @@
+# Handoff
+
+Where the project stands and what comes next. GitHub Copilot, a local model or a person can pick it up from here. **Whoever changes the project updates this file in the same change**; the checks fail if they don't.
+
+Rules are in [AGENTS.md](AGENTS.md). This file is the state of play.
+
+<!-- facts:start (written by tools/build.mjs, do not edit) -->
+| Fact | Now |
+| --- | --- |
+| Version | 9.0.0 |
+| Residents, places, model actions | 16, 16, 21 |
+| Source files in `src/` | 27 |
+| Built page | 255 KB |
+<!-- facts:end -->
+
+## Right now
+
+- Live site: https://ascii-world.kifer-ai.workers.dev/, updated by itself from `main`
+- The last site before 9.0 is kept as the tag and release `v8.0`; the one before that as the tag `v7.0`
+- The public site uses the built-in personalities. No model is connected to it: `BRAIN_KEY` is not set
+- Nothing is half finished
+
+## Next
+
+Pick from the top. Move a finished item to the log. Add what you find.
+
+1. **Try a real local model** (owner). Everything so far was tested with a pretend one. Note the model's name, how fast it answers and how often it gives no usable answer
+2. **Protect `main` on GitHub** (owner), before any tool gets write access. See "Before a tool gets write access"
+3. Two new rainy-day lines for Earl in `shared/cast.json`. A good first task for a new helper
+4. Residents walk through each other and sometimes clip trees. Start at `residentsStep` in `src/21b-residents.js`
+5. Time of day differs between players, so two people can see a resident in different places. Sharing it needs the relay
+6. A word filter for model replies, before a model runs the public site. `talkResult` in `brain/mind.mjs`
+
+Known limits that are accepted for now are at the end of `docs/MAINTENANCE.md`.
+
+## Log
+
+Newest first. One entry per change: what, why, how it was checked, and anything left open.
+
+### 9.0.0, 2026-12-29
+- Sixteen residents, a checked action list for models, the `brain/` server, source split into `src/`, tests, documents
+- Checked: all tests; a pretend model on one computer and through a local copy of the relay with two players; rides and race to the end; desktop and phone screens
+- Not checked: a real model; the relay with a model on the public site; real phones
+
+## Pick it up: GitHub Copilot
+
+Nothing to install in the repository. Copilot reads `.github/copilot-instructions.md` and `AGENTS.md` by itself.
+
+- **On GitHub:** open an issue with one task from the list above and assign it to Copilot. It works on a branch and opens a pull request. The "Checks" workflow runs the tests. Look at the game before you merge: merging can make it live
+- **In VS Code:** open the folder, use agent mode, and start with the prompt below
+
+## Pick it up: local setup
+
+```
+git clone https://github.com/jaxfat/ascii-world.git
+cd ascii-world
+node tools/test.mjs         # needs Node 22 or newer, nothing else
+node brain/server.mjs       # the game at http://localhost:8787, with your model if one is running
+```
+
+On Windows, `start-brain.cmd` does the last step. Choosing a model is in `docs/BRAIN.md`.
+
+There are two separate jobs a local model can have:
+
+| Job | How |
+| --- | --- |
+| Being the residents and the city | Works now: run the brain with a model server on the same computer |
+| Maintaining the code | Point any coding agent that can use your model at this folder. It needs to read and write files and run `node` and `git` |
+
+## Prompt to start with
+
+```
+Read AGENTS.md, then HANDOFF.md. Do only item N under "Next" in HANDOFF.md.
+Use docs/CODEMAP.md to find the code and open only the files you need.
+Work on a new branch. Run node tools/build.mjs and node tools/test.mjs until everything passes.
+Update HANDOFF.md: move the item to the Log with what you did, how you checked it and what is left.
+Do not push to main. Finish by telling me what to look at in the browser.
+```
+
+## Before a tool gets write access
+
+- [ ] `main` is protected on GitHub: pull request required, and the "Checks" workflow must pass
+- [ ] A local agent has its own access token, for this repository only, that can push branches and open pull requests and nothing more
+- [ ] It works in its own folder, without your other files, browser sessions or keys
+- [ ] It has no Cloudflare access. It does not need any
+
+## How much to trust it with
+
+| Level | Work | Move on when |
+| --- | --- | --- |
+| 1 | Words and data in `shared/` | Five changes in a row needed no fixing |
+| 2 | A new activity or action | It works to the end, and the documents were updated unasked |
+| 3 | A bug, from a description | It found the cause, not just a place to hide it |
+| 4 | Drawing and movement: `src/06`, `14`, `15`, `16` | A person compared before and after pictures |
+
+Keep a person approving merges at every level. The tests cannot judge whether something looks right, reads well or is kind.
+
+## Handing over for good
+
+| What | Who holds it now | To pass on |
+| --- | --- | --- |
+| GitHub `jaxfat/ascii-world` | the owner | Add a collaborator, or transfer it. After a transfer, reconnect it under Builds in Cloudflare |
+| Cloudflare Worker `ascii-world` | the owner | Invite a member limited to Workers |
+| `BRAIN_KEY` | not set | Never pass one on. Make a new one, see `docs/OPERATIONS.md` |
+
+It is done when the newcomer has put a small visible change live and rolled it back, using only these documents.

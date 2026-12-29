@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII world 9.0: Jacksonville</title>
+<meta name="claude:search" content="Sixteen residents with routines, memories and their own activities, who can be driven by a local language model. An online multiplayer 3D world drawn entirely with ASCII characters, with a detailed downtown Jacksonville, Florida at its centre: the St. Johns River, the Main Street, Acosta, Hart, Mathews, Fuller Warren and Dames Point bridges, the Bank of America Tower, 1 Independent Square, EverBank Center, Riverplace Tower, Friendship Fountain, the football stadium, the Skyway monorail, traffic that obeys signals, pedestrians, boats, rain and fireworks. A live view switches between city cameras. Ultra fine detail settings X1 to X5. Drive cars, fly, enter towers, explore psychedelic regions and a hollow earth, and find twelve shards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--glass:rgba(6,9,20,.78);--ink:#eef2ff;--dim:#a8b1cf;--acc:#5ae6ff;--acc2:#ff5fa2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#03050c;color:var(--ink);font:15px/1.45 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+#hud{position:fixed;inset:0;pointer-events:none;cursor:default}
+#cambar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
+#cambar[hidden]{display:none}
+#cambar button{background:var(--glass);border-color:#2f6b57;color:#9dffcf;border-radius:3px;font-size:13px;letter-spacing:1px}
+#cambar button.main{background:#7dffb0;color:#03140a;border-color:#7dffb0}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
+.panel{position:fixed;background:var(--glass);backdrop-filter:blur(8px);border-radius:10px}
+#start{inset:0;margin:auto;width:min(560px,calc(100vw - 32px));height:fit-content;padding:26px 28px;border:1px solid rgba(90,230,255,.35)}
+#start h1{margin:0 0 6px;font-size:40px;line-height:1.05;font-weight:700}
+#start h1 span{color:var(--acc)}
+#start p{margin:8px 0;color:var(--dim)}
+#start .row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--dim);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.main{background:var(--acc);color:#001820;border-color:var(--acc);font-weight:700;padding:8px 26px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.keys{font-size:13px}
+.keys b{color:var(--ink)}
+#lab{top:12px;right:12px;padding:6px 14px;font-size:13px;width:250px;max-height:calc(100vh - 24px);overflow:auto}
+#lab summary{cursor:pointer;padding:6px 0;font-weight:700;list-style:none}
+#lab summary::after{content:" +";color:var(--acc)}
+#lab[open] summary::after{content:" -"}
+#lab label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0}
+#lab select{font-size:13px;padding:4px 8px;min-height:34px;width:128px}
+#lab input[type=range]{width:128px;accent-color:var(--acc)}
+#lab input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+#lab .note{color:var(--dim);margin:8px 0 6px;font-size:12px}
+#fps{color:var(--dim)}
+#pad,#alt{position:fixed;bottom:14px;display:none;gap:6px}
+#pad{left:14px;grid-template-columns:repeat(3,54px)}
+#alt{right:14px;grid-template-columns:repeat(2,54px)}
+#pad button,#alt button{width:54px;height:54px;padding:0;border:0;background:var(--glass);font-weight:700;font-size:18px;touch-action:none}
+@media (pointer:coarse){.playing #pad,.playing #alt{display:grid}}
+#lab:not([open]){width:auto}
+@media(max-width:640px){#start h1{font-size:32px}#lab{width:200px}#lab select,#lab input[type=range]{width:96px}}
+#talkbtn{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#7dffb0;color:#03140a;border-color:#7dffb0;font-weight:700}
+#talkbtn[hidden],#chat[hidden],#who[hidden]{display:none}
+#chat,#who{right:12px;bottom:56px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 130px));display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid rgba(125,255,176,.4);background:rgba(6,9,20,.92)}
+#chat header,#who header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#chat h2,#who h2{margin:0;font-size:20px;color:#7dffb0}
+#chatrole,#chatmind{color:var(--dim);font-size:13px;margin:0}
+#chatx,#whox{min-height:36px;padding:2px 12px}
+#chatlog{overflow:auto;min-height:90px;flex:1 1 auto}
+#chatlog p{margin:0 0 8px;overflow-wrap:anywhere}#chatlog b{color:#7dffb0}#chatlog .me b{color:var(--acc)}#chatlog .wait{color:var(--dim)}
+#chatchoices{display:flex;flex-wrap:wrap;gap:6px}
+#chatchoices button{font-size:13px;min-height:36px;padding:5px 11px}
+#chatform{display:flex;gap:8px}#chatform label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#chattext{flex:1;font:inherit;font-size:16px;color:var(--ink);background:#03050c;border:1px solid var(--dim);border-radius:8px;padding:8px 10px;min-height:44px}
+#wholist{overflow:auto;display:flex;flex-direction:column;gap:6px}
+#wholist button{text-align:left;display:flex;flex-direction:column;gap:2px;font-size:13px}#wholist span{color:var(--dim)}
+@media(max-width:640px){#chat,#who{bottom:12px;max-height:62dvh;z-index:3}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="ASCII 3D view of Jacksonville"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+
+<div class="panel" id="start">
+  <h1>ASCII world <span>9.0</span></h1>
+  <p>Jacksonville, Florida, in ASCII. Now <b style="color:var(--ink)">sixteen residents</b> live here. Each has a routine, friends, opinions and something to do with you, and they remember you.</p>
+  <p>Fish with Earl, race Coach Ray, ride Captain Coral's boat, or let Pix repaint the skyline.</p>
+  <div class="row">
+    <button class="main" id="play">Play</button>
+    <button id="watch">Live view</button>
+  </div>
+  <p class="keys"><b>E</b> talk · <b>O</b> who is about · <b>WASD</b> move · <b>mouse</b> look (click to capture) · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> fly · <b>G</b> get in / out of cars · <b>T</b> car view · <b>1</b> to <b>5</b> ultra fine detail · <b>L</b> live view · <b>M</b> world map · <b>V</b> top-down · <b>click</b> or <b>X</b> fire staff</p>
+  <p class="keys">Beyond the city: twelve shards, caves to the hollow earth and stranger lands, and shades after dark. Everyone with this page open plays in the same world.</p>
+</div>
+
+<div id="cambar" hidden>
+  <button id="camprev" aria-label="Previous camera">&lt;</button><button id="camnext">Next &gt;</button><button id="camhold">Hold</button><button class="main" id="camplay">Play here</button>
+</div>
+
+<details class="panel" id="lab">
+  <summary>Lab</summary>
+  <label>Look <select id="look"><option value="0">Natural</option><option value="1" selected>Vivid</option><option value="2">Phosphor</option><option value="3">Ink on paper</option></select></label>
+  <label>Cell tint <select id="tint"><option value="0">Off</option><option value="1" selected>Soft</option><option value="2">Rich</option></select></label>
+  <label>Detail <select id="res"><option value="16">Chunky</option><option value="12">Normal</option><option value="9">Ultra fine X1</option><option value="7">Ultra fine X2</option><option value="5.6">Ultra fine X3</option><option value="4.6">Ultra fine X4</option><option value="3.8">Ultra fine X5</option></select></label>
+  <label>Sun shadows <input type="checkbox" id="shadows" checked></label>
+  <label>Outlines <input type="checkbox" id="edges" checked></label>
+  <label>Objects <input type="checkbox" id="objects" checked></label>
+  <label>Night creatures <input type="checkbox" id="mobs" checked></label>
+  <label>Words <input type="checkbox" id="words"></label>
+  <label>Weather <select id="wx"><option value="0">Changing</option><option value="1">Clear</option><option value="2">Rain</option></select></label>
+  <label>Jacksonville time <input type="checkbox" id="rt"></label>
+  <label>Sound <input type="checkbox" id="snd" checked></label>
+  <label>Time <input id="tod" type="range" min="0" max="1" step="0.001" value="0.4"></label>
+  <label>Day speed <input id="spd" type="range" min="0" max="1" step="0.01" value="0.12"></label>
+  <p class="note" id="fps">-- fps</p>
+</details>
+
+<button id="talkbtn" hidden></button>
+<section class="panel" id="chat" aria-label="Conversation" hidden>
+  <header><div><h2 id="chatname"></h2><span id="chatrole"></span></div><button id="chatx" aria-label="End the conversation">x</button></header>
+  <div id="chatlog" role="log" aria-live="polite"></div>
+  <div id="chatchoices"></div>
+  <form id="chatform" autocomplete="off"><label for="chattext">Say something</label><input id="chattext" maxlength="240" placeholder="Say anything"><button>Say</button></form>
+  <p id="chatmind"></p>
+</section>
+<section class="panel" id="who" aria-label="Who is about" hidden>
+  <header><h2>Who is about</h2><button id="whox" aria-label="Close">x</button></header>
+  <div id="wholist"></div>
+</section>
+
+<div id="pad">
+  <span></span><button data-k="KeyW" aria-label="Forward">^</button><span></span>
+  <button data-k="ArrowLeft" aria-label="Turn left">&lt;</button><button data-k="KeyS" aria-label="Back">v</button><button data-k="ArrowRight" aria-label="Turn right">&gt;</button>
+</div>
+<div id="alt">
+  <button data-k="Space" aria-label="Jump or fly up">J</button><button data-act="fly" aria-label="Toggle fly">F</button>
+  <button data-k="KeyE" aria-label="Fly down">-</button><button data-act="map" aria-label="Toggle map">M</button>
+  <button data-act="fire" aria-label="Fire staff">*</button><button data-act="ride" aria-label="Get in or out of a vehicle">G</button>
+  <button data-act="view" aria-label="Switch between 3D and top-down view">V</button><button data-act="live" aria-label="Switch the live city cameras on or off">L</button>
+</div>
+
+<script>
+{
+/*@@GAME@@*/
+}
+</script>
+</body>
+</html>

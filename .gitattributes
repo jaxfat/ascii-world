@@ -1,0 +1,3 @@
+# Same line endings everywhere, so the built page matches on Windows too
+* text=auto eol=lf
+*.cmd text eol=crlf

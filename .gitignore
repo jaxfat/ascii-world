@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+brain/key.txt
+brain/config.local.json
+brain/data/
